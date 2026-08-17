@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-SistemaEsteticaApplication<sistema_estetica>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "tcc.sistema_estetica.SistemaEsteticaApplication",
+            "projectName": "sistema_estetica",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
