@@ -22,9 +22,22 @@ public class Categoria {
     @OneToMany(mappedBy = "categoria")
     private List<Servico> servicos;
 
+    
     public Categoria() {
     }
+    
+    public Categoria(String descricao) {
+        this.descricao = descricao;
+    }
+    
+    public List<Servico> getServicos() {
+        return servicos;
+    }
 
+    public void setServicos(List<Servico> servicos) {
+        this.servicos = servicos;
+    }
+    
     public Long getIdCategoria() {
         return idCategoria;
     }
