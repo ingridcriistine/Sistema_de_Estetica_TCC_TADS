@@ -2,6 +2,8 @@ package tcc.sistema_estetica.Models;
 
 import java.time.LocalDate;
 
+import org.hibernate.envers.Audited;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -10,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+@Audited
 @Entity
 @Table(name = "estoques")
 public class Estoque {
@@ -31,6 +34,9 @@ public class Estoque {
         this.quantidade = quantidade;
         this.dataValidade = dataValidade;
         this.produto = produto;
+    }
+
+    public Estoque() {
     }
 
     public Long getIdEstoque() {
