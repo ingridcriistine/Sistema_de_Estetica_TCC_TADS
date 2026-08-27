@@ -26,6 +26,9 @@ public class Tipo {
         this.descricao = descricao;
     }
 
+    public Tipo() {
+    }
+
     public Long getIdTipo() {
         return idTipo;
     }
@@ -36,5 +39,13 @@ public class Tipo {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public List<Produto> getProdutos() {
+        return produtos;
+    }
+
+    public void setProdutos(List<Produto> produtos) {
+        this.produtos = produtos;
     }
 }
