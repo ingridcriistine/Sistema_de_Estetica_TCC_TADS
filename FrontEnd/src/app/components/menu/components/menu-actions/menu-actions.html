@@ -1,0 +1,10 @@
+<a
+   [routerLink]="routerLink"
+   routerLinkActive="bg-[#8C52FF] text-white"
+   [routerLinkActiveOptions]="{ exact: true }"
+   class="rounded mt-2 h-10 flex items-center cursor-pointer px-3 hover:bg-[#C2ABE4] hover:text-white transition-colors duration-200">
+
+  <mat-icon class="mr-2">{{ icon }}</mat-icon>
+  <span>{{ label }}</span>
+
+</a>
