@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { Menu } from '../../components/menu/menu';
 import { Table } from "../../components/table/table";
 
-
 @Component({
   selector: 'app-home',
   imports: [CommonModule, Menu, Table],
@@ -11,6 +10,9 @@ import { Table } from "../../components/table/table";
   styleUrl: './home.css',
 })
 export class Home {
+
+  modalAberto = false;
+
   columns = [
   {
     title: 'Nome',
@@ -48,4 +50,16 @@ export class Home {
     { nome: 'Cliente 11', email: 'cliente11@email.com', telefone: '(11) 7890-1234', cidade: 'Goiânia', estado: 'GO' },
     { nome: 'Cliente 12', email: 'cliente12@email.com', telefone: '(22) 6543-2109', cidade: 'Campinas', estado: 'SP' }
   ];
+
+  visualizarCliente(cliente: any) {
+    console.log('Visualizar cliente:', cliente);
+  }
+
+  editarCliente(cliente: any) {
+    console.log('Editar cliente:', cliente);
+  }
+
+  excluirCliente(cliente: any) {
+    console.log('Excluir cliente:', cliente);
+  }
 }
