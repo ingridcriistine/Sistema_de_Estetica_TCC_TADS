@@ -34,7 +34,7 @@ export class Table {
   @Output() excluir = new EventEmitter<any>();
 
   currentPage = 1;
-  itemsPerPage = 5;
+  itemsPerPage = 4;
 
   modalExclusaoAberto = false;
   itemParaExcluir: any = null;
