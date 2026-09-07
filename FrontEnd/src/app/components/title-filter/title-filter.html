@@ -1,0 +1,48 @@
+<div class="w-full mb-8">
+    <div class="flex items-start justify-between">
+        <div>
+            <h2 class="text-[20px] font-semibold text-gray-900">
+                {{ titulo }}
+            </h2>
+
+            @if (descricao) {
+            <p class="mt-4 text-gray-500">
+                {{ descricao }}
+            </p>
+            }
+        </div>
+
+        <button type="button" (click)="onBotaoClick()"
+            class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md hover:bg-[#acadf3] transition cursor-pointer">
+            {{ tituloBotao }}
+        </button>
+    </div>
+
+    <div class="flex items-center gap-3 mt-7">
+        <div class="flex-1">
+            <input type="text" [value]="busca" (input)="onBuscaChange($event)" [placeholder]="placeholder" class="w-full border border-gray-300 rounded-md px-4 py-2.5
+                       text-gray-700 placeholder-gray-400
+                       focus:outline-none focus:ring-1 focus:ring-gray-400">
+        </div>
+
+        @if (mostrarFiltro) {
+        <div class="relative w-64">
+            <select [value]="filtro" (change)="onFiltroChange($event)" class="appearance-none w-full border border-gray-300
+                           rounded-md px-4 py-2.5 pr-10
+                           text-gray-500 bg-white
+                           focus:outline-none focus:ring-1 focus:ring-gray-400">
+                <option value="">
+                    {{ placeholderFiltro }}
+                </option>
+
+                @for (opcao of opcoesFiltro; track opcao.value) {
+                <option [value]="opcao.value">
+                    {{ opcao.label }}
+                </option>
+                }
+            </select>
+            <mat-icon class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-700">keyboard_arrow_down</mat-icon>
+        </div>
+        }
+    </div>
+</div>

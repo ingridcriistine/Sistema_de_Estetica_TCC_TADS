@@ -2,10 +2,11 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Menu } from '../../components/menu/menu';
 import { Table } from "../../components/table/table";
+import { TitleFilter } from "../../components/title-filter/title-filter";
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, Menu, Table],
+  imports: [CommonModule, Menu, Table, TitleFilter],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -61,5 +62,13 @@ export class Home {
 
   excluirCliente(cliente: any) {
     console.log('Excluir cliente:', cliente);
+  }
+
+  adicionarCliente() {
+    console.log('Adicionar cliente');
+  }
+
+  buscarClientes(valor: string) {
+    console.log('Buscar:', valor);
   }
 }
