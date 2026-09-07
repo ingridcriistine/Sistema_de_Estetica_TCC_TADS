@@ -31,6 +31,9 @@ public class Cliente {
     @OneToMany(mappedBy = "cliente")
     private List<Agendamento> agendamentos;
 
+    public Cliente() {
+    }
+
     public Cliente(String nome, LocalDate dataNasc, String telefone, String cpf, String cep, String logradouro, String cidade, String estado, String numero) {
         this.nome = nome;
         this.dataNasc = dataNasc;
@@ -117,6 +120,10 @@ public class Cliente {
 
     public void setNumero(String numero) {
         this.numero = numero;
+    }
+
+    public List<Agendamento> getAgendamentos() {
+        return agendamentos;
     }
 
     
