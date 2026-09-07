@@ -5,7 +5,16 @@
 
     <div class="w-full bg-white rounded-lg p-6 shadow-md">
       <!-- <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1> -->
-      <app-table [itens]="clientes" [columns]="columns" [actions]="{ view: true, edit: true, delete: true }">
+      <app-table 
+      [itens]="clientes" 
+      [columns]="columns" 
+      [actions]="{ view: true, edit: true, delete: true }"
+      tituloExclusao="Excluir cliente"
+      mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
+      textoBotaoExclusao="Excluir cliente"
+      (visualizar)="visualizarCliente($event)"
+      (editar)="editarCliente($event)"
+      (excluir)="excluirCliente($event)">
       </app-table>
     </div>
 

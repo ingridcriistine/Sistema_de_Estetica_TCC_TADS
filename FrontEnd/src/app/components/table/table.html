@@ -4,41 +4,43 @@
             <thead class="text-gray-700 sticky top-0 text-[0.8rem]">
                 <tr class="border-b border-gray-200 shadow-sm rounded-t-[5px] bg-gray-100">
                     @for (column of columns; track column.field) {
-                        <th class="px-6 py-2 font-semibold text-left">{{ column.title }}</th>
+                    <th class="px-6 py-2 font-semibold text-left">{{ column.title }}</th>
                     }
                     @if (hasActions) {
-                        <th class="py-2 w-40 font-semibold text-center">Ações</th>
+                    <th class="py-2 w-40 font-semibold text-center">Ações</th>
                     }
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-200 bg-white">
                 @for (item of paginatedItems; track $index) {
-                    <tr class="transition border-b border-gray-200 hover:bg-gray-50 cursor-pointer">
-                        @for (column of columns; track column.field) {
-                            <td class="px-6 py-4 text-left">{{ item[column.field] }}</td>
-                        }
-                        @if (hasActions) {
-                            <td class="pr-4 py-4">
-                                <div class="flex justify-end gap-4">
-                                    @if (actions.view) {
-                                        <button (click)="visualizarItem(item)" class="rounded cursor-pointer">
-                                            <mat-icon class="!text-[20px] opacity-70 hover:opacity-100">visibility</mat-icon>
-                                        </button>
-                                    }
-                                    @if (actions.edit) {
-                                        <button (click)="editarItem(item)" class="rounded cursor-pointer">
-                                            <mat-icon class="!text-[20px] !text-blue-500 opacity-60 hover:opacity-100">edit</mat-icon>
-                                        </button>
-                                    }
-                                    @if (actions.delete) {
-                                        <button (click)="excluirItem(item)" class="rounded cursor-pointer">
-                                            <mat-icon class="!text-[20px] !text-red-500 opacity-60 hover:opacity-100">delete</mat-icon>
-                                        </button>
-                                    }
-                                </div>
-                            </td>
-                        }
-                    </tr>
+                <tr class="transition border-b border-gray-200 hover:bg-gray-50 cursor-pointer">
+                    @for (column of columns; track column.field) {
+                    <td class="px-6 py-4 text-left">{{ item[column.field] }}</td>
+                    }
+                    @if (hasActions) {
+                    <td class="pr-4 py-4">
+                        <div class="flex justify-end gap-4">
+                            @if (actions.view) {
+                            <button (click)="visualizarItem(item)" class="rounded cursor-pointer">
+                                <mat-icon class="!text-[20px] opacity-70 hover:opacity-100">visibility</mat-icon>
+                            </button>
+                            }
+                            @if (actions.edit) {
+                            <button (click)="editarItem(item)" class="rounded cursor-pointer">
+                                <mat-icon
+                                    class="!text-[20px] !text-blue-500 opacity-60 hover:opacity-100">edit</mat-icon>
+                            </button>
+                            }
+                            @if (actions.delete) {
+                            <button (click)="excluirItem(item)" class="rounded cursor-pointer">
+                                <mat-icon
+                                    class="!text-[20px] !text-red-500 opacity-60 hover:opacity-100">delete</mat-icon>
+                            </button>
+                            }
+                        </div>
+                    </td>
+                    }
+                </tr>
                 }
             </tbody>
         </table>
@@ -59,4 +61,14 @@
             <mat-icon>chevron_right</mat-icon>
         </button>
     </div>
+
+    <app-modal-exclusao
+        [isOpen]="modalExclusaoAberto"
+        [titulo]="tituloExclusao"
+        [mensagem]="mensagemExclusao"
+        [textoBotao]="textoBotaoExclusao"
+        (fechar)="fecharModalExclusao()"
+        (confirmar)="confirmarExclusao()">
+    </app-modal-exclusao>
+
 </div>
