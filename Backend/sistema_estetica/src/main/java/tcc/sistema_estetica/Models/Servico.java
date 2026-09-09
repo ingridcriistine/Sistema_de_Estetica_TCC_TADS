@@ -31,6 +31,9 @@ public class Servico {
     @ManyToMany(mappedBy = "servicos")
     private List<Agendamento> agendamentos;
 
+    public Servico() {
+    }
+    
     public Servico(String nome, String descricao, BigDecimal preco, Categoria categoria) {
         this.nome = nome;
         this.descricao = descricao;
@@ -64,5 +67,21 @@ public class Servico {
 
     public void setPreco(BigDecimal preco) {
         this.preco = preco;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public void setCategoria(Categoria categoria) {
+        this.categoria = categoria;
+    }
+
+    public List<Agendamento> getAgendamentos() {
+        return agendamentos;
+    }
+
+    public void setAgendamentos(List<Agendamento> agendamentos) {
+        this.agendamentos = agendamentos;
     }
 }
