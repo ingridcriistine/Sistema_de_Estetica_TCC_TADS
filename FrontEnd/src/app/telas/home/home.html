@@ -1,10 +1,31 @@
 <div class="h-screen w-full flex overflow-hidden">
   <app-menu></app-menu>
 
-  <main class="bg-[#F3F4F6] h-full w-full overflow-y-auto flex flex-col gap-6 p-8">
+  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
 
-    <div class="w-full">
-      <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1>
+    <div class="w-full h-full bg-white rounded-lg p-6 shadow-md">
+      <!-- <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1> -->
+       <app-title-filter
+        titulo="Todos os clientes"
+        descricao="Lista de clientes cadastrados."
+        tituloBotao="Adicionar cliente"
+        placeholder="Buscar cliente"
+        [mostrarFiltro]="false"
+        (botaoClick)="adicionarCliente()"
+        (buscaChange)="buscarClientes($event)">
+      </app-title-filter>
+
+      <app-table 
+      [itens]="clientes" 
+      [columns]="columns" 
+      [actions]="{ view: true, edit: true, delete: true }"
+      tituloExclusao="Excluir cliente"
+      mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
+      textoBotaoExclusao="Excluir cliente"
+      (visualizar)="visualizarCliente($event)"
+      (editar)="editarCliente($event)"
+      (excluir)="excluirCliente($event)">
+      </app-table>
     </div>
 
   </main>
