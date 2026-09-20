@@ -3,39 +3,41 @@ import { CommonModule } from '@angular/common';
 import { Menu } from '../../components/menu/menu';
 import { Table } from "../../components/table/table";
 import { TitleFilter } from "../../components/title-filter/title-filter";
+import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, Menu, Table, TitleFilter],
+  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
 
-  modalAberto = false;
+  modalExclusirAberto = false;
+  modalAdicionarAberto = false;
 
   columns = [
-  {
-    title: 'Nome',
-    field: 'nome'
-  },
-  {
-    title: 'E-mail',
-    field: 'email'
-  },
-  {
-    title: 'Telefone',
-    field: 'telefone'
-  },
-  {
-    title: 'Cidade',
-    field: 'cidade'
-  },
-  {
-    title: 'Estado',
-    field: 'estado'
-  }
-];
+    {
+      title: 'Nome',
+      field: 'nome'
+    },
+    {
+      title: 'E-mail',
+      field: 'email'
+    },
+    {
+      title: 'Telefone',
+      field: 'telefone'
+    },
+    {
+      title: 'Cidade',
+      field: 'cidade'
+    },
+    {
+      title: 'Estado',
+      field: 'estado'
+    }
+  ];
 
   clientes = [
     { nome: 'Cliente 1', email: 'cliente1@email.com', telefone: '(11) 1234-5678', cidade: 'São Paulo', estado: 'SP' },
@@ -52,6 +54,75 @@ export class Home {
     { nome: 'Cliente 12', email: 'cliente12@email.com', telefone: '(22) 6543-2109', cidade: 'Campinas', estado: 'SP' }
   ];
 
+  clientFields: ModalField[] = [
+
+    {
+      name: 'cpf',
+      label: 'CPF',
+      type: 'text'
+    },
+
+    {
+      name: 'dataNascimento',
+      label: 'Data de Nascimento',
+      type: 'date'
+    },
+
+    {
+      name: 'nome',
+      label: 'Nome',
+      type: 'text',
+      required: true,
+      colSpan: 2
+    },
+
+    {
+      name: 'email',
+      label: 'E-mail',
+      type: 'email',
+      required: true,
+      colSpan: 2
+    },
+
+    {
+      name: 'cep',
+      label: 'CEP',
+      type: 'text'
+    },
+
+    {
+      name: 'telefone',
+      label: 'Telefone',
+      type: 'text',
+      required: true
+    },
+
+    {
+      name: 'logradouro',
+      label: 'Logradouro',
+      type: 'text'
+    },
+
+    {
+      name: 'numero',
+      label: 'Número',
+      type: 'number'
+    },
+
+    {
+      name: 'cidade',
+      label: 'Cidade',
+      type: 'text'
+    },
+
+    {
+      name: 'estado',
+      label: 'Estado',
+      type: 'text'
+    }
+
+  ];
+
   visualizarCliente(cliente: any) {
     console.log('Visualizar cliente:', cliente);
   }
@@ -64,11 +135,19 @@ export class Home {
     console.log('Excluir cliente:', cliente);
   }
 
-  adicionarCliente() {
-    console.log('Adicionar cliente');
+  adicionarCliente(cliente: any) {
+    console.log('Adicionar cliente:', cliente);
   }
 
   buscarClientes(valor: string) {
     console.log('Buscar:', valor);
+  }
+
+  abrirModalAdicionarCliente() {
+    this.modalAdicionarAberto = true;
+  }
+
+  fecharModalAdicionarCliente() {
+    this.modalAdicionarAberto = false;
   }
 }
