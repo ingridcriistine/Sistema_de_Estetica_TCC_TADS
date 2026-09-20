@@ -16,7 +16,10 @@ public class Sessao {
     private Long idSessao;
 
     private int quantidade;
-    private int sessaoAtual;
+
+    private int numeroSessao;
+
+    private Long idPacote;
 
     @OneToOne(mappedBy = "sessao")
     private Agendamento agendamento;
@@ -24,9 +27,10 @@ public class Sessao {
     public Sessao() {
     }
 
-    public Sessao(int quantidade, int sessaoAtual) {
+    public Sessao(int quantidade, int numeroSessao, Long idPacote) {
         this.quantidade = quantidade;
-        this.sessaoAtual = sessaoAtual;
+        this.numeroSessao = numeroSessao;
+        this.idPacote = idPacote;
     }
 
     public Long getIdSessao() {
@@ -41,13 +45,27 @@ public class Sessao {
         this.quantidade = quantidade;
     }
 
-    public int getSessaoAtual() {
-        return sessaoAtual;
+    public int getNumeroSessao() {
+        return numeroSessao;
     }
 
-    public void setSessaoAtual(int sessaoAtual) {
-        this.sessaoAtual = sessaoAtual;
+    public void setNumeroSessao(int numeroSessao) {
+        this.numeroSessao = numeroSessao;
     }
 
-    
+    public Long getIdPacote() {
+        return idPacote;
+    }
+
+    public void setIdPacote(Long idPacote) {
+        this.idPacote = idPacote;
+    }
+
+    public Agendamento getAgendamento() {
+        return agendamento;
+    }
+
+    public void setAgendamento(Agendamento agendamento) {
+        this.agendamento = agendamento;
+    }
 }
