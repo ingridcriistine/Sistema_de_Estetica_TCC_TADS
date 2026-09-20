@@ -27,6 +27,16 @@
         </app-modal-cadastro>
       }
 
+      @if (modalVisualizacaoAberto) {
+        <app-modal-visualizacao
+          title="Detalhes do cliente"
+          icon="person"
+          [fields]="clientFields"
+          [item]="clienteSelecionado"
+          (close)="fecharrModalVisualizacao()">
+        </app-modal-visualizacao>
+      }
+
       <app-table 
       [itens]="clientes" 
       [columns]="columns" 
