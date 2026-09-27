@@ -4,13 +4,15 @@ public class CategoriaResponseDTO {
 
     private Long idCategoria;
     private String descricao;
+    private String cor;
 
     public CategoriaResponseDTO() {
     }
 
-    public CategoriaResponseDTO(Long idCategoria, String descricao) {
+    public CategoriaResponseDTO(Long idCategoria, String descricao, String cor) {
         this.idCategoria = idCategoria;
         this.descricao = descricao;
+        this.cor = cor;
     }
 
     public Long getIdCategoria() {
@@ -19,5 +21,9 @@ public class CategoriaResponseDTO {
 
     public String getDescricao() {
         return descricao;
+    }
+
+    public String getCor() {
+        return cor;
     }
 }
