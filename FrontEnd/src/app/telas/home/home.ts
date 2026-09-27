@@ -5,10 +5,11 @@ import { Table } from "../../components/table/table";
 import { TitleFilter } from "../../components/title-filter/title-filter";
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 import { ModalVisualizacao } from '../../components/modal-visualizacao/modal-visualizacao';
+import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao],
+  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
@@ -17,6 +18,7 @@ export class Home {
   modalExclusirAberto = false;
   modalAdicionarAberto = false;
   modalVisualizacaoAberto = false;
+  modalEdicaoAberto = false;
 
   clienteSelecionado: any = null;
 
@@ -128,12 +130,11 @@ export class Home {
   ];
 
   visualizarCliente(cliente: any) {
-    this.clienteSelecionado = cliente;
-    this.modalVisualizacaoAberto = true;
+    console.log('VVisualizar cliente:', cliente);
   }
 
   editarCliente(cliente: any) {
-    console.log('Editar cliente:', cliente);
+    console.log('Cliente editado:', cliente);
   }
 
   excluirCliente(cliente: any) {
@@ -152,12 +153,27 @@ export class Home {
     this.modalAdicionarAberto = true;
   }
 
+  abrirModalVisualizacao(cliente: any) {
+    this.clienteSelecionado = cliente;
+    this.modalVisualizacaoAberto = true;
+  }
+
+  abrirModalEdicao(cliente: any) {
+    this.clienteSelecionado = cliente;
+    this.modalEdicaoAberto = true;
+  }
+
   fecharModalAdicionarCliente() {
     this.modalAdicionarAberto = false;
   }
 
-  fecharrModalVisualizacao() {
+  fecharModalVisualizacao() {
     this.modalVisualizacaoAberto = false;
+    this.clienteSelecionado = null;
+  }
+
+  fecharModalEdicao() {
+    this.modalEdicaoAberto = false;
     this.clienteSelecionado = null;
   }
 }

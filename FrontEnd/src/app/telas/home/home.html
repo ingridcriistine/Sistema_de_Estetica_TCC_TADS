@@ -33,8 +33,20 @@
           icon="person"
           [fields]="clientFields"
           [item]="clienteSelecionado"
-          (close)="fecharrModalVisualizacao()">
+          (close)="fecharModalVisualizacao()">
         </app-modal-visualizacao>
+      }
+
+      @if (modalEdicaoAberto) {
+        <app-modal-edicao
+          title="Editar cliente"
+          icon="person"
+          [fields]="clientFields"
+          [item]="clienteSelecionado"
+          buttonText="EDITAR"
+          (save)="editarCliente($event)"
+          (close)="fecharModalEdicao()">
+        </app-modal-edicao>
       }
 
       <app-table 
@@ -44,8 +56,8 @@
       tituloExclusao="Excluir cliente"
       mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
       textoBotaoExclusao="Excluir cliente"
-      (visualizar)="visualizarCliente($event)"
-      (editar)="editarCliente($event)"
+      (visualizar)="abrirModalVisualizacao($event)"
+      (editar)="abrirModalEdicao($event)"
       (excluir)="excluirCliente($event)">
       </app-table>
     </div>
