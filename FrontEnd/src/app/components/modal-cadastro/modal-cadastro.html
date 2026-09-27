@@ -1,0 +1,62 @@
+<div class="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-lg w-[600px] max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between px-8 pt-6 pb-6">
+            <div class="flex items-center gap-2">
+                <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">{{ icon }}</mat-icon>
+                <h2 class="font-semibold text-sm">{{ title }}</h2>
+            </div>
+
+            <button type="button" (click)="fecharModal()" class="cursor-pointer">
+                <mat-icon class="!text-[20px]">close</mat-icon>
+            </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSave()" class="px-8 pb-6">
+            <div class="grid grid-cols-2 gap-x-3 gap-y-4">
+                @for (field of fields; track field.name) {
+                <div [class]="getFieldClass(field)">
+                    <label class="block text-xs text-gray-700 mb-1">
+                        {{ field.label }}
+                        @if (field.required) {
+                        <span>*</span>
+                        }
+                    </label>
+
+                    @if (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type ===
+                    'date') {
+                    <input [type]="field.type" [formControlName]="field.name" [placeholder]="field.placeholder || ''"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500" />
+                    }
+
+                    @if (field.type === 'select') {
+                    <select [formControlName]="field.name"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                        <option value="">
+                            Selecione
+                        </option>
+
+                        @for (option of field.options; track option.value) {
+                            <option [value]="option.value">
+                                {{ option.label }}
+                            </option>
+                        }
+                    </select>
+                    }
+
+                    @if (field.type === 'textarea') {
+                    <textarea [formControlName]="field.name" [placeholder]="field.placeholder || ''"
+                        class="w-full h-20 px-2 py-1 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500"></textarea>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="flex justify-center items-center mt-6">
+                <button type="submit"
+                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer">
+                    {{ buttonText }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

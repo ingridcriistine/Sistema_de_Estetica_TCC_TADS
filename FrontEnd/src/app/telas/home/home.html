@@ -11,9 +11,21 @@
         tituloBotao="Adicionar cliente"
         placeholder="Buscar cliente"
         [mostrarFiltro]="false"
-        (botaoClick)="adicionarCliente()"
+        (botaoClick)="abrirModalAdicionarCliente()"
         (buscaChange)="buscarClientes($event)">
       </app-title-filter>
+
+      @if (modalAdicionarAberto) {
+        <app-modal-cadastro
+          title="Adicionar cliente"
+          icon="person"
+          [fields]="clientFields"
+          buttonText="SALVAR"
+
+          (save)="adicionarCliente($event)"
+          (close)="fecharModalAdicionarCliente()">
+        </app-modal-cadastro>
+      }
 
       <app-table 
       [itens]="clientes" 
