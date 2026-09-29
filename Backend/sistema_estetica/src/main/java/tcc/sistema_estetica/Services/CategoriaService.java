@@ -24,7 +24,8 @@ public class CategoriaService {
 
         return new CategoriaResponseDTO(
             categoria.getIdCategoria(),
-            categoria.getDescricao()
+            categoria.getDescricao(),
+            categoria.getCor()
         );
     }
 
@@ -62,6 +63,7 @@ public class CategoriaService {
 
         Categoria categoria = new Categoria();
         categoria.setDescricao(dto.getDescricao());
+        categoria.setCor(dto.getCor());
 
         Categoria categoriaSalva =
                 categoriaRepository.save(categoria);
@@ -82,7 +84,8 @@ public class CategoriaService {
         }
 
         categoria.setDescricao(dto.getDescricao());
-
+        categoria.setCor(dto.getCor());
+        
         Categoria categoriaAtualizada =
                 categoriaRepository.save(categoria);
 

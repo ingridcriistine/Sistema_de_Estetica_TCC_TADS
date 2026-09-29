@@ -20,4 +20,6 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
     List<Agendamento> findBySessaoIdSessao(Long idSessao);
 
     List<Agendamento> findBySessaoIdPacote(Long idPacote);
+
+    List<Agendamento> findByPagoTrueAndDataBetween(LocalDate dataInicial, LocalDate dataFim);
 }

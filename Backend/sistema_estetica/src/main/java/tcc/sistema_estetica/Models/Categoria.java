@@ -18,6 +18,7 @@ public class Categoria {
     private Long idCategoria;
 
     private String descricao;
+    private String cor;
 
     @OneToMany(mappedBy = "categoria")
     private List<Servico> servicos;
@@ -26,8 +27,9 @@ public class Categoria {
     public Categoria() {
     }
     
-    public Categoria(String descricao) {
+    public Categoria(String descricao, String cor) {
         this.descricao = descricao;
+        this.cor = cor;
     }
     
     public List<Servico> getServicos() {
@@ -48,6 +50,14 @@ public class Categoria {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getCor() {
+        return cor;
+    }
+
+    public void setCor(String cor) {
+        this.cor = cor;
     }
 }
 
