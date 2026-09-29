@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Home } from './telas/home/home';
+import { Categoria } from './telas/categoria/categoria';
 import { Agenda } from './telas/agenda/agenda';
 
 export const routes: Routes = [
@@ -8,7 +9,11 @@ export const routes: Routes = [
         component: Home,
     },
     {
-        path: '/agenda',
+        path: 'agenda',
         component: Agenda,
+    },
+    {
+        path: 'categorias',
+        component: Categoria,
     },
 ];
