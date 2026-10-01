@@ -1,0 +1,66 @@
+<div class="h-screen w-full flex overflow-hidden">
+  <app-menu></app-menu>
+
+  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
+
+    <div class="w-full h-full bg-white rounded-lg p-6 shadow-md">
+      <!-- <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1> -->
+       <app-title-filter
+        titulo="Todos os clientes"
+        descricao="Lista de clientes cadastrados."
+        tituloBotao="Adicionar cliente"
+        placeholder="Buscar cliente"
+        [mostrarFiltro]="false"
+        (botaoClick)="abrirModalAdicionarCliente()"
+        (buscaChange)="buscarClientes($event)">
+      </app-title-filter>
+
+      @if (modalAdicionarAberto) {
+        <app-modal-cadastro
+          title="Adicionar cliente"
+          icon="person"
+          [fields]="clientFields"
+          buttonText="SALVAR"
+
+          (save)="adicionarCliente($event)"
+          (close)="fecharModalAdicionarCliente()">
+        </app-modal-cadastro>
+      }
+
+      @if (modalVisualizacaoAberto) {
+        <app-modal-visualizacao
+          title="Detalhes do cliente"
+          icon="person"
+          [fields]="clientFields"
+          [item]="clienteSelecionado"
+          (close)="fecharModalVisualizacao()">
+        </app-modal-visualizacao>
+      }
+
+      @if (modalEdicaoAberto) {
+        <app-modal-edicao
+          title="Editar cliente"
+          icon="person"
+          [fields]="clientFields"
+          [item]="clienteSelecionado"
+          buttonText="EDITAR"
+          (save)="editarCliente($event)"
+          (close)="fecharModalEdicao()">
+        </app-modal-edicao>
+      }
+
+      <app-table 
+      [itens]="clientes" 
+      [columns]="columns" 
+      [actions]="{ view: true, edit: true, delete: true }"
+      tituloExclusao="Excluir cliente"
+      mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
+      textoBotaoExclusao="Excluir cliente"
+      (visualizar)="abrirModalVisualizacao($event)"
+      (editar)="abrirModalEdicao($event)"
+      (excluir)="excluirCliente($event)">
+      </app-table>
+    </div>
+
+  </main>
+</div>
