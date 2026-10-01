@@ -23,7 +23,8 @@ public class TipoService {
     private TipoResponseDTO toResponseDTO(Tipo tipo) {
         return new TipoResponseDTO(
             tipo.getIdTipo(),
-            tipo.getDescricao()
+            tipo.getDescricao(),
+            tipo.getCor()
         );
     }
 
@@ -61,6 +62,7 @@ public class TipoService {
 
         Tipo tipo = new Tipo();
         tipo.setDescricao(dto.getDescricao());
+        tipo.setCor(dto.getCor());
 
         Tipo tipoSalvo = tipoRepository.save(tipo);
 
@@ -76,6 +78,7 @@ public class TipoService {
         }
 
         tipo.setDescricao(dto.getDescricao());
+        tipo.setCor(dto.getCor());
 
         Tipo tipoAtualizado = tipoRepository.save(tipo);
 
