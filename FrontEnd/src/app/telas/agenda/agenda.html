@@ -1,101 +1,120 @@
 <div class="h-screen w-full flex overflow-hidden">
-    <app-menu></app-menu>
+  <app-menu></app-menu>
 
-    <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
-        <div class="h-full w-full flex flex-col bg-white rounded-lg">
-            <div class="flex items-center justify-between px-6 py-4">
-                <div class="flex items-center justify-center gap-6">
-                    <h1 class="text-xl font-semibold text-gray-900">Agenda</h1>
-                    <div class="flex items-center justify-center gap-2">
-                        <button type="button" (click)="semanaAnterior()"
-                            class="w-10 h-7 flex items-center justify-center bg-gray-200 rounded hover:bg-gray-300 transition cursor-pointer">
-                            <mat-icon class="!text-[18px] !h-[18px]">chevron_left</mat-icon>
-                        </button>
+  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col p-8 px-12">
+    <div class="w-full h-full bg-white rounded-lg p-6 shadow-md flex flex-col">
+      <div class="flex items-center justify-between w-full mb-4">
+        <div class="flex items-center gap-2">
+          <h2 class="text-[20px] font-semibold text-gray-900 mr-2">
+            Agenda
+          </h2>
 
-                        <button type="button" (click)="proximaSemana()"
-                            class="w-10 h-7 flex items-center justify-center bg-[#c1c2f1] rounded hover:bg-[#acadf3] transition cursor-pointer">
-                            <mat-icon class="!text-[18px] !h-[18px]">chevron_right</mat-icon>
-                        </button>
-                    </div>
+          <button type="button" (click)="dataAnterior()"
+            class="w-8 h-8 flex items-center justify-center bg-gray-200 rounded-md hover:bg-gray-300 cursor-pointer">
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">
+              chevron_left
+            </mat-icon>
+          </button>
 
-                    <button type="button"
-                        class="flex items-center gap-2 px-3 py-2 border border-gray-300 rounded text-xs font-semibold hover:bg-gray-50 cursor-pointer">
-                        {{ getPeriodoSemana() }}
-                        <mat-icon class="!text-[17px] !h-[17px]">calendar_month</mat-icon>
-                    </button>
-                    <button type="button" (click)="irParaHoje()"
-                        class="px-5 py-2 border border-gray-300 rounded-md text-xs font-semibold shadow-sm hover:bg-gray-50 transition cursor-pointer">Hoje</button>
-                    <select
-                        class="px-4 py-2 border border-gray-300  rounded-md text-xs font-medium  bg-white outline-none cursor-pointer">
-                        <option>Semana</option>
-                        <option>Dia</option>
-                        <option>Mês</option>
-                    </select>
-                </div>
-                <div class="flex items-center gap-6">
-                    <button type="button" (click)="novoAgendamento()"
-                        class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md text-xs font-semibold hover:bg-[#acadf3] transition cursor-pointer">Novo
-                        agendamento</button>
-                </div>
-            </div>
+          <button type="button" (click)="proximaData()"
+            class="w-8 h-8 flex items-center justify-center bg-[#c1c2f1] rounded-md hover:bg-[#acadf3] cursor-pointer">
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">
+              chevron_right
+            </mat-icon>
+          </button>
 
-            <div class="flex-1 overflow-auto px-6 pb-6">
-                <div class="min-w-[900px]">
-                    <div class="grid
-                       grid-cols-[55px_repeat(7,minmax(120px,1fr))]
-                       border-l border-t
-                       border-gray-300">
-                        <div class="h-[45px]
-                           border-r border-b
-                           border-gray-300
-                           bg-white">
-                        </div>
+          <div class="relative ml-1">
+            <button type="button" (click)="abrirCalendario()"
+              class="h-8 flex items-center gap-1 px-3 border border-gray-300 rounded-md bg-white text-[11px] font-semibold hover:bg-gray-50 cursor-pointer">
 
-                        @for (dia of semanaAtual; track dia.toISOString()) {
-                        <div class="h-[45px] flex items-center justify-center gap-1 border-r border-b border-gray-300 bg-white text-xs font-semibold"
-                            [class.bg-[#f5f3ff]]="isHoje(dia)">
-                            <span class="text-[#acadf3] text-[18px] mr-6" [class.text-[#7462c4]]="isHoje(dia)">{{ dia.getDate() }}</span>
-                            <span class="text-gray-600 mr-8">{{ getNomeDia(dia) }}</span>
-                        </div>
-                        }
-                    </div>
+              {{ tituloPeriodo }}
 
-                    <div class="grid grid-cols-[55px_repeat(7,minmax(120px,1fr))] border-l border-gray-300">
-                        <div>
-                            @for (horario of horarios; track horario ) {
-                            <div class="h-[60px] flex justify-center pt-1 border-r border-b  border-gray-300 text-[11px] text-gray-600">
-                                {{ horario }}
-                            </div>
-                            }
-                        </div>
+              <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">
+                {{ calendarioAberto ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+              </mat-icon>
 
-                        @for (dia of semanaAtual; track dia.toISOString()) {
-                        <div class="relative h-[1020px] border-r border-gray-300" [class.bg-[#faf9ff]]="isHoje(dia)">
-                            @for (horario of horarios; track horario) {
-                            <div class="h-[60px] border-b border-gray-300 hover:bg-gray-50 cursor-pointer" (click)="selecionarHorario(dia, horario)"></div>
-                            }
+            </button>
 
-                            @for (agendamento of getAgendamentosDoDia(dia); track agendamento.id) {
-                            <div class="absolute left-1 right-1 rounded-md px-2 py-1 overflow-hidden cursor-pointer shadow-sm hover:brightness-95 transition text-[10px]" [class]="agendamento.cor || 'bg-[#c1c2f1]'"
-                                [style.top.px]="getTop(agendamento)" [style.height.px]="getHeight(agendamento)" (click)="
-                                    $event.stopPropagation();
-                                    abrirAgendamento(agendamento)
-                                ">
+            @if (calendarioAberto) {
+            <app-modal-calendario [dataSelecionada]="dataAtual" (selecionar)="selecionarData($event)"
+              (fechar)="fecharCalendario()">
+            </app-modal-calendario>
+            }
 
-                                <div class="font-semibold text-gray-800 truncate">
-                                    {{ agendamento.servico }}
-                                </div>
+          </div>
 
-                                <div class="text-gray-700 truncate">
-                                    {{ agendamento.cliente }}
-                                </div>
-                            </div>
-                            }
-                        </div>
-                        }
-                    </div>
-                </div>
-            </div>
+          <button type="button" (click)="voltarHoje()"
+            class="h-8 w-[95px] ml-6 border border-gray-300 rounded-md shadow-sm text-[11px] font-semibold hover:bg-gray-50 cursor-pointer">
+            Hoje
+          </button>
+  
+          <div class="relative ml-6">
+  
+            <select [value]="tipoVisualizacao" (change)="alterarVisualizacao($event)"
+              class="appearance-none h-8 w-[105px] border border-gray-300 rounded-md bg-white px-3 pr-8 text-[11px] text-gray-700 font-semibold focus:outline-none cursor-pointer">
+  
+              <option value="dia">
+                Dia
+              </option>
+  
+              <option value="semana">
+                Semana
+              </option>
+  
+              <option value="mes">
+                Mês
+              </option>
+  
+            </select>
+  
+            <mat-icon
+              class="absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none !text-[16px] !w-[16px] !h-[16px] text-gray-600">
+              keyboard_arrow_down
+            </mat-icon>
+  
+          </div>
         </div>
-    </main>
+
+        <div class="flex items-center gap-3">
+
+
+          <button type="button" (click)="abrirModalAgendamento()"
+            class="h-8 px-4 bg-[#c1c2f1] rounded-md shadow-md hover:bg-[#acadf3] transition cursor-pointer text-[11px] font-semibold">
+            Novo agendamento
+          </button>
+
+        </div>
+
+      </div>
+
+      <div class="flex-1 min-h-0 overflow-hidden">
+
+        @if (tipoVisualizacao === 'dia') {
+        <app-agenda-dia [data]="dataAtual" [agendamentos]="agendamentos"
+          (agendamentoClick)="selecionarAgendamento($event)">
+        </app-agenda-dia>
+        }
+
+        @if (tipoVisualizacao === 'semana') {
+        <app-agenda-semana [data]="dataAtual" [agendamentos]="agendamentos"
+          (agendamentoClick)="selecionarAgendamento($event)">
+        </app-agenda-semana>
+        }
+
+        @if (tipoVisualizacao === 'mes') {
+        <app-agenda-mes [data]="dataAtual" [agendamentos]="agendamentos"
+          (agendamentoClick)="selecionarAgendamento($event)">
+        </app-agenda-mes>
+        }
+
+      </div>
+
+    </div>
+
+  </main>
 </div>
+
+@if (modalAgendamentoAberto) {
+<app-modal-agendamento (close)="fecharModalAgendamento()" (save)="salvarAgendamento($event)">
+</app-modal-agendamento>
+}

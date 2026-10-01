@@ -13,7 +13,17 @@ export const routes: Routes = [
         component: Agenda,
     },
     {
+        path: 'clientes',
+        component: Categoria,
+    },
+    {
+        path: 'serviços',
+        component: Categoria,
+    },
+    {
         path: 'categorias',
         component: Categoria,
     },
+
+    
 ];

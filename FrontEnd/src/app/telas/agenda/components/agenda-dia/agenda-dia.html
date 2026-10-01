@@ -1,0 +1,26 @@
+<div class="w-full h-full border border-gray-200 rounded-lg overflow-auto">
+    <div class="grid grid-cols-[70px_1fr] min-w-[700px]">
+        <div class="border-r border-gray-200 bg-gray-50"></div>
+        <div class="h-12 flex items-center justify-center border-b border-gray-200 text-sm font-semibold text-gray-700">
+            {{ data | date:'EEEE, dd/MM' }}
+        </div>
+
+        @for (hora of horas; track hora) {
+        <div
+            class="h-16 border-r border-b border-gray-200 flex items-start justify-center pt-1 text-[10px] text-gray-500">
+            {{ hora }}:00
+        </div>
+
+        <div class="h-16 border-b border-gray-200 relative">
+            @if (buscarAgendamento(hora); as agendamento) {
+            <button type="button" (click)="selecionarAgendamento(agendamento)"
+                class="absolute left-2 right-2 top-1 h-14 bg-[#dcdcf7] border-l-4 border-[#8d8edb] rounded px-3 py-2 text-left hover:bg-[#d0d0f2] cursor-pointer">
+                <p class="text-[10px] font-semibold text-gray-800">{{ agendamento.titulo }}</p>
+                <p class="text-[9px] text-gray-600">{{ agendamento.cliente }}</p>
+                <p class="text-[9px] text-gray-500">{{ agendamento.inicio }} - {{ agendamento.fim }}</p>
+            </button>
+            }
+        </div>
+        }
+    </div>
+</div>

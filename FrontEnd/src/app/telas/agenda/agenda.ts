@@ -1,238 +1,201 @@
 import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-import { Menu } from '../../components/menu/menu';
 
-export interface Agendamento {
-  id: number;
-  data: Date;
-  inicio: string;
-  fim: string;
-  cliente: string;
-  servico: string;
-  cor?: string;
-}
+import { Menu } from '../../components/menu/menu';
+import { AgendaDia } from './components/agenda-dia/agenda-dia';
+import { AgendaSemana } from './components/agenda-semana/agenda-semana';
+import { AgendaMes } from './components/agenda-mes/agenda-mes';
+import { ModalCalendario } from './components/modal-calendario/modal-calendario';
+import { ModalAgendamento } from './components/modal-agendamento/modal-agendamento';
+import { Agendamento } from './models/agendamento';
 
 @Component({
   selector: 'app-agenda',
-  imports: [MatIconModule, Menu],
+  imports: [
+    CommonModule,
+    MatIconModule,
+    Menu,
+    AgendaDia,
+    AgendaSemana,
+    AgendaMes,
+    ModalCalendario,
+    ModalAgendamento
+  ],
   templateUrl: './agenda.html',
-  styleUrl: './agenda.css',
+  styleUrl: './agenda.css'
 })
 export class Agenda {
-  horaInicio = 6;
-  horaFim = 22;
-  alturaHora = 60;
-
-  diasSemana = [
-    'Domingo',
-    'Segunda',
-    'Terça',
-    'Quarta',
-    'Quinta',
-    'Sexta',
-    'Sábado'
-  ];
-
-  meses = [
-    'Janeiro',
-    'Fevereiro',
-    'Março',
-    'Abril',
-    'Maio',
-    'Junho',
-    'Julho',
-    'Agosto',
-    'Setembro',
-    'Outubro',
-    'Novembro',
-    'Dezembro'
-  ];
 
   dataAtual = new Date();
-  semanaAtual: Date[] = [];
-  horarios: string[] = [];
+
+  calendarioAberto = false;
+
+  modalAgendamentoAberto = false;
+
+  tipoVisualizacao: 'dia' | 'semana' | 'mes' = 'semana';
 
   agendamentos: Agendamento[] = [
-
     {
       id: 1,
-      data: new Date(2026, 4, 24),
+      titulo: 'Corte de cabelo',
+      cliente: 'Maria Silva',
+      profissional: 'Ana Souza',
+      data: new Date(2026, 8, 29),
       inicio: '08:00',
-      fim: '08:30',
-      cliente: 'Maria da Silva',
-      servico: 'Massagem',
-      cor: 'bg-[#91ddd4]'
+      fim: '09:00',
+      tipo: 'Corte',
+      observacao: 'Cliente prefere corte curto.'
     },
-
     {
       id: 2,
-      data: new Date(2026, 4, 24),
+      titulo: 'Limpeza de pele',
+      cliente: 'Juliana Costa',
+      profissional: 'Carla Oliveira',
+      data: new Date(2026, 8, 29),
       inicio: '10:00',
       fim: '11:00',
-      cliente: 'Júlia Rafaela',
-      servico: 'Botox',
-      cor: 'bg-[#efaddc]'
-    },
-
-    {
-      id: 3,
-      data: new Date(2026, 4, 26),
-      inicio: '14:00',
-      fim: '15:00',
-      cliente: 'Ana Paula',
-      servico: 'Limpeza de pele',
-      cor: 'bg-[#c1c2f1]'
-    },
-
-    {
-      id: 4,
-      data: new Date(2026, 4, 27),
-      inicio: '09:30',
-      fim: '10:30',
-      cliente: 'Carolina',
-      servico: 'Massagem',
-      cor: 'bg-[#91ddd4]'
+      tipo: 'Estética',
+      observacao: ''
     }
   ];
 
-  ngOnInit() {
-    this.gerarHorarios();
-    this.gerarSemana();
-  }
-
-  gerarHorarios() {
-    this.horarios = [];
-
-    for (let hora = this.horaInicio; hora <= this.horaFim; hora++) {
-      this.horarios.push(
-        `${hora.toString().padStart(2, '0')}:00`
-      );
+  get tituloPeriodo(): string {
+    if (this.tipoVisualizacao === 'dia') {
+      return this.formatarData(this.dataAtual);
     }
-  }
 
-  gerarSemana() {
-    const data = new Date(this.dataAtual);
-    const diaSemana = data.getDay();
-
-    data.setDate(
-      data.getDate() - diaSemana
-    );
-
-    this.semanaAtual = [];
-
-    for (let i = 0; i < 7; i++) {
-      const dia = new Date(data);
-
-      dia.setDate(
-        data.getDate() + i
-      );
-
-      this.semanaAtual.push(dia);
+    if (this.tipoVisualizacao === 'mes') {
+      return this.formatarMes(this.dataAtual);
     }
+
+    const inicioSemana = this.inicioDaSemana(this.dataAtual);
+    const fimSemana = this.fimDaSemana(this.dataAtual);
+
+    return `${inicioSemana.getDate()}-${fimSemana.getDate()} de ${this.nomeMes(fimSemana)} de ${fimSemana.getFullYear()}`;
   }
 
-  semanaAnterior() {
-    const novaData = new Date(this.dataAtual);
-    novaData.setDate(novaData.getDate() - 7);
-
-    this.dataAtual = novaData;
-    this.gerarSemana();
+  abrirCalendario() {
+    this.calendarioAberto = !this.calendarioAberto;
   }
 
-  proximaSemana() {
-    const novaData = new Date(this.dataAtual);
-    novaData.setDate(novaData.getDate() + 7);
-
-    this.dataAtual = novaData;
-    this.gerarSemana();
+  fecharCalendario() {
+    this.calendarioAberto = false;
   }
 
-  irParaHoje() {
+  selecionarData(data: Date) {
+    this.dataAtual = new Date(data);
+    this.calendarioAberto = false;
+  }
+
+  voltarHoje() {
     this.dataAtual = new Date();
-    this.gerarSemana();
+    this.calendarioAberto = false;
   }
 
-  getNomeDia(data: Date): string {
-    return this.diasSemana[data.getDay()];
-  }
+  dataAnterior() {
+    const novaData = new Date(this.dataAtual);
 
-  getPeriodoSemana(): string {
-
-    if (this.semanaAtual.length === 0) {
-      return '';
+    if (this.tipoVisualizacao === 'dia') {
+      novaData.setDate(novaData.getDate() - 1);
     }
 
-    const inicio = this.semanaAtual[0];
-    const fim = this.semanaAtual[this.semanaAtual.length - 1];
-
-    // meses iguais
-    if (inicio.getMonth() === fim.getMonth() && inicio.getFullYear() === fim.getFullYear()) {
-      return `${inicio.getDate()}–${fim.getDate()} de ${this.meses[inicio.getMonth()]} de ${inicio.getFullYear()}`;
+    if (this.tipoVisualizacao === 'semana') {
+      novaData.setDate(novaData.getDate() - 7);
     }
 
-    // meses diferentes
-    if (inicio.getFullYear() === fim.getFullYear()) {
-      return `${inicio.getDate()} de ${this.meses[inicio.getMonth()]} – ${fim.getDate()} de ${this.meses[fim.getMonth()]} de ${fim.getFullYear()}`;
+    if (this.tipoVisualizacao === 'mes') {
+      novaData.setMonth(novaData.getMonth() - 1);
     }
 
-    // anos diferentes
-    return `${inicio.getDate()} de ${this.meses[inicio.getMonth()]} de ${inicio.getFullYear()} – ${fim.getDate()} de ${this.meses[fim.getMonth()]} de ${fim.getFullYear()}`;
+    this.dataAtual = novaData;
   }
 
-  isHoje(data: Date): boolean {
-    const hoje = new Date();
+  proximaData() {
+    const novaData = new Date(this.dataAtual);
 
-    return (
-      data.getDate() === hoje.getDate() &&
-      data.getMonth() === hoje.getMonth() &&
-      data.getFullYear() === hoje.getFullYear()
-    );
+    if (this.tipoVisualizacao === 'dia') {
+      novaData.setDate(novaData.getDate() + 1);
+    }
+
+    if (this.tipoVisualizacao === 'semana') {
+      novaData.setDate(novaData.getDate() + 7);
+    }
+
+    if (this.tipoVisualizacao === 'mes') {
+      novaData.setMonth(novaData.getMonth() + 1);
+    }
+
+    this.dataAtual = novaData;
   }
 
-  mesmaData(data1: Date, data2: Date): boolean {
-    return (
-      data1.getDate() === data2.getDate() &&
-      data1.getMonth() === data2.getMonth() &&
-      data1.getFullYear() === data2.getFullYear()
-    );
+  alterarVisualizacao(event: Event) {
+    const select = event.target as HTMLSelectElement;
+
+    this.tipoVisualizacao = select.value as 'dia' | 'semana' | 'mes';
   }
 
-  getAgendamentosDoDia(dia: Date): Agendamento[] {
-    return this.agendamentos.filter(
-      agendamento =>
-        this.mesmaData(agendamento.data, dia)
-    );
+  abrirModalAgendamento() {
+    this.modalAgendamentoAberto = true;
   }
 
-  converterMinutos(horario: string): number {
-    const [hora, minuto] = horario.split(':').map(Number);
-    return (hora * 60 + minuto);
+  fecharModalAgendamento() {
+    this.modalAgendamentoAberto = false;
   }
 
-  getTop(agendamento: Agendamento): number {
-    const inicio = this.converterMinutos(agendamento.inicio);
-    const inicioAgenda = this.horaInicio * 60;
+  salvarAgendamento(agendamento: Agendamento) {
+    console.log('Novo agendamento:', agendamento);
 
-    return ((inicio - inicioAgenda));
+    agendamento.id = this.agendamentos.length + 1;
+
+    this.agendamentos.push(agendamento);
+
+    this.modalAgendamentoAberto = false;
   }
 
-  getHeight(agendamento: Agendamento): number {
-    const inicio = this.converterMinutos(agendamento.inicio);
-    const fim = this.converterMinutos(agendamento.fim);
-
-    return (fim - inicio);
-  }
-
-  novoAgendamento() {
-    console.log('Abrir modal de novo agendamento');
-  }
-
-  abrirAgendamento(agendamento: Agendamento) {
+  selecionarAgendamento(agendamento: Agendamento) {
     console.log('Agendamento selecionado:', agendamento);
   }
 
-  selecionarHorario(dia: Date, horario: string) {
-    console.log('Novo agendamento:', dia, horario);
+  private inicioDaSemana(data: Date): Date {
+    const resultado = new Date(data);
+    const dia = resultado.getDay();
+
+    const diferenca = dia === 0 ? -6 : 1 - dia;
+
+    resultado.setDate(resultado.getDate() + diferenca);
+    resultado.setHours(0, 0, 0, 0);
+
+    return resultado;
   }
 
+  private fimDaSemana(data: Date): Date {
+    const resultado = this.inicioDaSemana(data);
+
+    resultado.setDate(resultado.getDate() + 6);
+    resultado.setHours(0, 0, 0, 0);
+
+    return resultado;
+  }
+
+  private formatarData(data: Date): string {
+    return data.toLocaleDateString('pt-BR', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  private formatarMes(data: Date): string {
+    return data.toLocaleDateString('pt-BR', {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+
+  private nomeMes(data: Date): string {
+    return data.toLocaleDateString('pt-BR', {
+      month: 'long'
+    });
+  }
 }
