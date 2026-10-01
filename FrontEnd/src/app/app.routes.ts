@@ -3,6 +3,7 @@ import { Home } from './telas/home/home';
 import { Categoria } from './telas/categoria/categoria';
 import { Agenda } from './telas/agenda/agenda';
 import { Tipo } from './telas/tipo/tipo';
+import { Clientes } from './telas/clientes/clientes';
 
 export const routes: Routes = [
     {
@@ -15,7 +16,7 @@ export const routes: Routes = [
     },
     {
         path: 'clientes',
-        component: Categoria,
+        component: Clientes,
     },
     {
         path: 'serviços',
