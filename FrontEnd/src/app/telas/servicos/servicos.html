@@ -1,0 +1,55 @@
+<div class="h-screen w-full flex overflow-hidden">
+  <app-menu></app-menu>
+
+  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
+
+    <div class="w-full h-full bg-white rounded-lg p-6 shadow-md">
+      <!-- <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1> -->
+       <app-title-filter
+        titulo="Todos os serviços"
+        descricao="Lista de serviços cadastrados."
+        tituloBotao="Adicionar serviço"
+        placeholder="Buscar serviço"
+        [mostrarFiltro]="false"
+        (botaoClick)="abrirModalAdicionarServico()"
+        (buscaChange)="buscarServicos($event)">
+      </app-title-filter>
+
+      @if (modalAdicionarAberto) {
+        <app-modal-cadastro
+          title="Adicionar serviço"
+          icon="spa"
+          [fields]="servicoFields"
+          buttonText="SALVAR"
+
+          (save)="adicionarServico($event)"
+          (close)="fecharModalAdicionarServico()">
+        </app-modal-cadastro>
+      }
+
+      @if (modalEdicaoAberto) {
+        <app-modal-edicao
+          title="Editar serviço"
+          icon="spa"
+          [fields]="servicoFields"
+          [item]="servicoSelecionado"
+          buttonText="EDITAR"
+          (save)="editarServico($event)"
+          (close)="fecharModalEdicao()">
+        </app-modal-edicao>
+      }
+
+      <app-table 
+      [itens]="servicos" 
+      [columns]="columns" 
+      [actions]="{ view: false, edit: true, delete: true }"
+      tituloExclusao="Excluir serviço"
+      mensagemExclusao="Esta ação removerá permanentemente os dados do serviço. Tem certeza de que deseja prosseguir?"
+      textoBotaoExclusao="Excluir serviço"
+      (editar)="abrirModalEdicao($event)"
+      (excluir)="excluirServico($event)">
+      </app-table>
+    </div>
+
+  </main>
+</div>

@@ -4,6 +4,7 @@ import { Categoria } from './telas/categoria/categoria';
 import { Agenda } from './telas/agenda/agenda';
 import { Tipo } from './telas/tipo/tipo';
 import { Clientes } from './telas/clientes/clientes';
+import { Servicos } from './telas/servicos/servicos';
 
 export const routes: Routes = [
     {
@@ -19,8 +20,8 @@ export const routes: Routes = [
         component: Clientes,
     },
     {
-        path: 'serviços',
-        component: Categoria,
+        path: 'servicos',
+        component: Servicos,
     },
     {
         path: 'categorias',
