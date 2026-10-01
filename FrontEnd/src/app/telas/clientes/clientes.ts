@@ -15,7 +15,7 @@ import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 })
 export class Clientes {
 
-  modalExclusirAberto = false;
+  modalExcluirAberto = false;
   modalAdicionarAberto = false;
   modalVisualizacaoAberto = false;
   modalEdicaoAberto = false;
