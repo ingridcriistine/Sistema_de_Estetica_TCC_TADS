@@ -19,11 +19,14 @@ public class Tipo {
 
     private String descricao;
 
+    private String cor;
+
     @OneToMany(mappedBy = "tipo")
     private List<Produto> produtos;
 
-    public Tipo(String descricao) {
+    public Tipo(String descricao, String cor) {
         this.descricao = descricao;
+        this.cor = cor;
     }
 
     public Tipo() {
@@ -39,6 +42,14 @@ public class Tipo {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
+    }
+
+    public String getCor() {
+        return cor;
+    }
+
+    public void setCor(String cor) {
+        this.cor = cor;
     }
 
     public List<Produto> getProdutos() {
