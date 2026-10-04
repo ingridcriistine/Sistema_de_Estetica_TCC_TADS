@@ -1,0 +1,29 @@
+<div class="w-full h-full border border-gray-200 rounded-lg overflow-auto">
+    <div class="grid grid-cols-[55px_repeat(7,minmax(120px,1fr))] min-w-[950px]">
+        <div class="h-14 border-r border-b border-gray-200 bg-gray-50"></div>
+        @for (dia of diasSemana; track dia.getTime()) {
+            <div class="h-14 border-b border-r border-gray-200 flex items-center justify-around bg-gray-50">
+                <span class="text-[16px] font-semibold text-[#8d8edb]">{{ dia | date:'dd' }}</span>
+                <span class="text-[10px] text-gray-500 mr-8">{{ dia | date:'EEE' }}</span>
+            </div>
+        }
+
+        @for (hora of horas; track hora) {
+            <div class="h-16 border-r border-b border-gray-200 flex items-start justify-center pt-1 text-[10px] text-gray-500">
+                {{ hora }}:00
+            </div>
+
+            @for (dia of diasSemana; track dia.getTime()) {
+                <div class="h-16 border-r border-b border-gray-200 relative">
+
+                    @if (getAgendamento(dia, hora); as agendamento) {
+                        <button type="button" (click)="selecionarAgendamento(agendamento)" class="absolute inset-x-1 top-1 h-14 bg-[#dcf6f7] border-l-4 border-[#8dd7db] rounded px-2 py-1 text-left hover:bg-[#8dd7db] cursor-pointer">
+                            <p class="text-[9px] font-semibold text-gray-800 truncate">{{ agendamento.titulo }}</p>
+                            <p class="text-[8px] text-gray-600 truncate">{{ agendamento.cliente }}</p>
+                        </button>
+                    }
+                </div>
+            }
+        }
+    </div>
+</div>
