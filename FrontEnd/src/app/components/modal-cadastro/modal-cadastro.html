@@ -36,9 +36,9 @@
                         </option>
 
                         @for (option of field.options; track option.value) {
-                            <option [value]="option.value">
-                                {{ option.label }}
-                            </option>
+                        <option [value]="option.value">
+                            {{ option.label }}
+                        </option>
                         }
                     </select>
                     }
@@ -46,6 +46,20 @@
                     @if (field.type === 'textarea') {
                     <textarea [formControlName]="field.name" [placeholder]="field.placeholder || ''"
                         class="w-full h-20 px-2 py-1 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500"></textarea>
+                    }
+
+                    @if (field.type === 'color') {
+                    <div class="flex items-center gap-3">
+
+                        <div class="w-8 h-8 rounded-full border border-gray-300"
+                            [style.background-color]="getCorSelecionada(field)"></div>
+
+                        <button type="button" (click)="abrirModalCor(field)"
+                            class="text-[10px] text-gray-600 border border-gray-300 rounded px-3 py-1.5 cursor-pointer hover:bg-gray-50">
+                            Escolher cor
+                        </button>
+
+                    </div>
                     }
                 </div>
                 }
@@ -60,3 +74,7 @@
         </form>
     </div>
 </div>
+
+<app-modal-cores [isOpen]="mostrarModalCor"
+    [corSelecionada]="campoCorAtual ? getCorSelecionada(campoCorAtual) : '#7FE6E1'" (fechar)="fecharModalCor()"
+    (confirmar)="receberCor($event)"></app-modal-cores>

@@ -8,4 +8,7 @@ export interface Agendamento {
   fim: string;
   tipo: string;
   observacao: string;
+  procedimento?: string;
+  pago?: boolean;
+  finalizado?: boolean;
 }
