@@ -9,6 +9,8 @@ import { AgendaMes } from './components/agenda-mes/agenda-mes';
 import { ModalCalendario } from './components/modal-calendario/modal-calendario';
 import { ModalAgendamento } from './components/modal-agendamento/modal-agendamento';
 import { Agendamento } from './models/agendamento';
+import { ModalEditarAgendamento } from './components/modal-editar-agendamento/modal-editar-agendamento';
+import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 
 @Component({
   selector: 'app-agenda',
@@ -20,7 +22,9 @@ import { Agendamento } from './models/agendamento';
     AgendaSemana,
     AgendaMes,
     ModalCalendario,
-    ModalAgendamento
+    ModalAgendamento,
+    ModalEditarAgendamento,
+    ModalExclusao
   ],
   templateUrl: './agenda.html',
   styleUrl: './agenda.css'
@@ -28,12 +32,13 @@ import { Agendamento } from './models/agendamento';
 export class Agenda {
 
   dataAtual = new Date();
-
   calendarioAberto = false;
-
   modalAgendamentoAberto = false;
+  modalEditarAberto = false;
+  modalExcluirAberto = false;
 
   tipoVisualizacao: 'dia' | 'semana' | 'mes' = 'semana';
+  agendamentoSelecionado: Agendamento | null = null;
 
   agendamentos: Agendamento[] = [
     {
@@ -153,8 +158,43 @@ export class Agenda {
     this.modalAgendamentoAberto = false;
   }
 
-  selecionarAgendamento(agendamento: Agendamento) {
-    console.log('Agendamento selecionado:', agendamento);
+  selecionarAgendamento(agendamento: Agendamento): void {
+    this.agendamentoSelecionado = agendamento;
+    this.modalEditarAberto = true;
+  }
+
+  fecharModalEdicao(): void {
+    this.modalEditarAberto = false;
+    this.agendamentoSelecionado = null;
+  }
+
+  salvarEdicao(dados: any): void {
+    this.agendamentos = this.agendamentos.map(item =>
+      item.id === dados.id ? dados : item
+    );
+
+    this.fecharModalEdicao();
+  }
+
+  abrirModalExclusao(agendamento: Agendamento): void {
+    this.agendamentoSelecionado = agendamento;
+    this.modalEditarAberto = false;
+    this.modalExcluirAberto = true;
+  }
+
+  fecharModalExclusao(): void {
+    this.modalExcluirAberto = false;
+    this.agendamentoSelecionado = null;
+  }
+
+  confirmarExclusao(): void {
+    if (!this.agendamentoSelecionado) return;
+
+    const id = this.agendamentoSelecionado.id;
+
+    this.agendamentos = this.agendamentos.filter(item => item.id !== id);
+
+    this.fecharModalExclusao();
   }
 
   private inicioDaSemana(data: Date): Date {

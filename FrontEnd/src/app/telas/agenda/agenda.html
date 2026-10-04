@@ -118,3 +118,21 @@
 <app-modal-agendamento (close)="fecharModalAgendamento()" (save)="salvarAgendamento($event)">
 </app-modal-agendamento>
 }
+
+@if (modalEditarAberto && agendamentoSelecionado) {
+    <app-modal-editar-agendamento
+        [agendamento]="agendamentoSelecionado"
+        (close)="fecharModalEdicao()"
+        (save)="salvarEdicao($event)"
+        (delete)="abrirModalExclusao($event)">
+    </app-modal-editar-agendamento>
+}
+
+<app-modal-exclusao
+    [isOpen]="modalExcluirAberto"
+    titulo="Excluir agendamento"
+    mensagem="Esta ação removerá permanentemente o agendamento. Tem certeza de que deseja prosseguir?"
+    textoBotao="Excluir agendamento"
+    (fechar)="fecharModalExclusao()"
+    (confirmar)="confirmarExclusao()">
+</app-modal-exclusao>
