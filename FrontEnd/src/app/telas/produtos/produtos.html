@@ -1,0 +1,89 @@
+<div class="h-screen w-full flex overflow-hidden">
+    <app-menu></app-menu>
+
+    <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
+        <div class="w-full h-full flex flex-col bg-white rounded-lg p-6 shadow-md">
+            <app-title-filter titulo="Produtos" descricao="Lista de produtos cadastrados."
+                tituloBotao="Adicionar produto" placeholder="Buscar produto ou tipo" [mostrarFiltro]="true"
+                placeholderFiltro="Filtrar por tipo" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarProduto()"
+                (buscaChange)="buscar($event)" (filtroChange)="filtrar($event)">
+            </app-title-filter>
+
+            <div class="border-b border-gray-200">
+                <div class="flex items-center">
+                    <button type="button" (click)="selecionarAba('produtos')"
+                        [class.border-b-2]="abaSelecionada === 'produtos'"
+                        [class.border-gray-400]="abaSelecionada === 'produtos'"
+                        [class.text-gray-900]="abaSelecionada === 'produtos'"
+                        [class.text-gray-500]="abaSelecionada !== 'produtos'"
+                        class="px-5 py-2 text-xs cursor-pointer hover:text-gray-900">
+                        Produtos
+                    </button>
+
+                    <button type="button" (click)="selecionarAba('tipos')"
+                        [class.border-b-2]="abaSelecionada === 'tipos'"
+                        [class.border-gray-400]="abaSelecionada === 'tipos'"
+                        [class.text-gray-900]="abaSelecionada === 'tipos'"
+                        [class.text-gray-500]="abaSelecionada !== 'tipos'"
+                        class="px-5 py-2 text-xs cursor-pointer hover:text-gray-900">
+                        Tipo
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between mt-4 mb-3">
+                @if (abaSelecionada === 'tipos') {
+                <p class="text-xs text-gray-500">Lista de tipos de produtos cadastrados.</p>
+                <button type="button" (click)="abrirModalAdicionarTipo()"
+                    class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md hover:bg-[#acadf3] transition cursor-pointer text-xs">
+                    Adicionar tipo de produto
+                </button>
+                }
+            </div>
+
+            <div class="flex-1 min-h-0 w-full">
+                @if (abaSelecionada === 'produtos') {
+                <app-table class="block w-full h-full" [itens]="itensTabela" [columns]="colunasTabela"
+                    [actions]="{ view: false, edit: true, delete: true }" tituloExclusao="Excluir produto"
+                    mensagemExclusao="Esta ação removerá permanentemente os dados do produto. Tem certeza de que deseja prosseguir?"
+                    textoBotaoExclusao="Excluir produto" (editar)="abrirModalEdicaoProduto($event)"
+                    (excluir)="excluirProduto($event)">
+                </app-table>
+                } @else {
+                <app-table class="block w-full h-full" [itens]="itensTabela" [columns]="colunasTabela"
+                    [actions]="{ view: false, edit: true, delete: true }" tituloExclusao="Excluir tipo"
+                    mensagemExclusao="Esta ação removerá permanentemente o tipo selecionado. Tem certeza de que deseja prosseguir?"
+                    textoBotaoExclusao="Excluir tipo" (editar)="abrirModalEdicaoTipo($event)"
+                    (excluir)="excluirTipo($event)">
+                </app-table>
+                }
+            </div>
+
+            @if (modalAdicionarProdutoAberto) {
+            <app-modal-cadastro title="Adicionar produto" icon="inventory" [fields]="produtoFields" buttonText="SALVAR"
+                (save)="adicionarProduto($event)" (close)="fecharModalAdicionarProduto()">
+            </app-modal-cadastro>
+            }
+
+            @if (modalAdicionarTipoAberto) {
+            <app-modal-cadastro title="Adicionar tipo" icon="category" [fields]="tipoFields"
+                buttonText="SALVAR" (save)="adicionarTipo($event)" (close)="fecharModalAdicionarTipo()">
+            </app-modal-cadastro>
+            }
+
+            @if (modalEdicaoProdutoAberto) {
+            <app-modal-edicao title="Editar produto" icon="inventory" [fields]="produtoFields" [item]="produtoSelecionado"
+                buttonText="EDITAR" (save)="editarProduto($event)" (close)="fecharModalEdicaoProduto()">
+            </app-modal-edicao>
+            }
+
+            @if (modalEdicaoTipoAberto) {
+            <app-modal-edicao title="Editar tipo" icon="category" [fields]="tipoFields"
+                [item]="tipoSelecionado" buttonText="EDITAR" (save)="editarTipo($event)"
+                (close)="fecharModalEdicaoTipo()">
+            </app-modal-edicao>
+            }
+
+        </div>
+    </main>
+</div>

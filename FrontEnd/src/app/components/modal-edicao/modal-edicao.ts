@@ -1,13 +1,15 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ModalField } from '../modal-cadastro/modal-cadastro';
+import { ModalCores } from '../modal-cores/modal-cores';
 
 @Component({
   selector: 'app-modal-edicao',
   imports: [
     ReactiveFormsModule,
-    MatIconModule
+    MatIconModule,
+    ModalCores
   ],
   templateUrl: './modal-edicao.html',
   styleUrl: './modal-edicao.css',
@@ -23,6 +25,9 @@ export class ModalEdicao {
 
   @Output() save = new EventEmitter<any>();
   @Output() close = new EventEmitter<void>();
+
+  campoCorAtual: ModalField | null = null;
+  mostrarModalCor = false;
 
   form = new FormGroup({});
 
@@ -62,5 +67,27 @@ export class ModalEdicao {
 
   fecharModal() {
     this.close.emit();
+  }
+
+  getCorSelecionada(field: ModalField): string {
+    return this.form.get(field.name)?.value || '#7FE6E1';
+  }
+
+  abrirModalCor(field: ModalField) {
+    this.campoCorAtual = field;
+    this.mostrarModalCor = true;
+  }
+
+  fecharModalCor() {
+    this.mostrarModalCor = false;
+    this.campoCorAtual = null;
+  }
+
+  receberCor(cor: string) {
+    if (this.campoCorAtual) {
+      this.form.get(this.campoCorAtual.name)?.setValue(cor);
+    }
+
+    this.fecharModalCor();
   }
 }
