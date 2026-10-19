@@ -1,179 +1,100 @@
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
 import { Menu } from '../../components/menu/menu';
-import { Table } from "../../components/table/table";
-import { TitleFilter } from "../../components/title-filter/title-filter";
-import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
-import { ModalVisualizacao } from '../../components/modal-visualizacao/modal-visualizacao';
-import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
+
+interface AgendamentoHoje {
+  id: number;
+  horario: string;
+  cliente: string;
+  servico: string;
+  categoria: {
+    nome: string;
+    cor: string;
+  };
+}
+
+interface AlertaEstoque {
+  id: number;
+  produto: string;
+  mensagem: string;
+  tipo: 'quantidade' | 'vencimento';
+}
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
+  imports: [Menu, MatIconModule],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
 export class Home {
 
-  modalExclusirAberto = false;
-  modalAdicionarAberto = false;
-  modalVisualizacaoAberto = false;
-  modalEdicaoAberto = false;
+  nomeUsuario = 'Cristina';
 
-  clienteSelecionado: any = null;
+  dataAtual = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long'
+  }).format(new Date());
 
-  columns = [
+  agendamentosHoje: AgendamentoHoje[] = [
     {
-      title: 'Nome',
-      field: 'nome'
+      id: 1,
+      horario: '09:00',
+      cliente: 'Ana Paula',
+      servico: 'Massagem',
+      categoria: {
+        nome: 'Massoterapia',
+        cor: '#7FE6E1'
+      }
     },
     {
-      title: 'E-mail',
-      field: 'email'
+      id: 2,
+      horario: '10:30',
+      cliente: 'Beatriz',
+      servico: 'Botox',
+      categoria: {
+        nome: 'Botox',
+        cor: '#F5AAE1'
+      }
     },
     {
-      title: 'Telefone',
-      field: 'telefone'
-    },
-    {
-      title: 'Cidade',
-      field: 'cidade'
-    },
-    {
-      title: 'Estado',
-      field: 'estado'
+      id: 3,
+      horario: '16:40',
+      cliente: 'Letícia Siqueira',
+      servico: 'Limpeza de pele',
+      categoria: {
+        nome: 'Pele',
+        cor: '#B8C7E6'
+      }
     }
   ];
 
-  clientes = [
-    { nome: 'Cliente 1', email: 'cliente1@email.com', telefone: '(11) 1234-5678', cidade: 'São Paulo', estado: 'SP' },
-    { nome: 'Cliente 2', email: 'cliente2@email.com', telefone: '(22) 9876-5432', cidade: 'Rio de Janeiro', estado: 'RJ' },
-    { nome: 'Cliente 3', email: 'cliente3@email.com', telefone: '(33) 4567-8901', cidade: 'Brasília', estado: 'DF' },
-    { nome: 'Cliente 4', email: 'cliente4@email.com', telefone: '(44) 3210-9876', cidade: 'Salvador', estado: 'BA' },
-    { nome: 'Cliente 5', email: 'cliente5@email.com', telefone: '(55) 7890-1234', cidade: 'Fortaleza', estado: 'CE' },
-    { nome: 'Cliente 6', email: 'cliente6@email.com', telefone: '(66) 6543-2109', cidade: 'Manaus', estado: 'AM' },
-    { nome: 'Cliente 7', email: 'cliente7@email.com', telefone: '(77) 9876-5432', cidade: 'Curitiba', estado: 'PR' },
-    { nome: 'Cliente 8', email: 'cliente8@email.com', telefone: '(88) 1234-5678', cidade: 'Recife', estado: 'PE' },
-    { nome: 'Cliente 9', email: 'cliente9@email.com', telefone: '(99) 4567-8901', cidade: 'Porto Alegre', estado: 'RS' },
-    { nome: 'Cliente 10', email: 'cliente10@email.com', telefone: '(00) 3210-9876', cidade: 'Belo Horizonte', estado: 'MG' },
-    { nome: 'Cliente 11', email: 'cliente11@email.com', telefone: '(11) 7890-1234', cidade: 'Goiânia', estado: 'GO' },
-    { nome: 'Cliente 12', email: 'cliente12@email.com', telefone: '(22) 6543-2109', cidade: 'Campinas', estado: 'SP' }
-  ];
-
-  clientFields: ModalField[] = [
-
+  alertasEstoque: AlertaEstoque[] = [
     {
-      name: 'cpf',
-      label: 'CPF',
-      type: 'text'
+      id: 1,
+      produto: 'Óleo de massagem',
+      mensagem: 'restam 2 unidades',
+      tipo: 'quantidade'
     },
-
     {
-      name: 'dataNascimento',
-      label: 'Data de Nascimento',
-      type: 'date'
+      id: 2,
+      produto: 'Cera depilatória',
+      mensagem: 'perto da data de vencimento',
+      tipo: 'vencimento'
     },
-
     {
-      name: 'nome',
-      label: 'Nome',
-      type: 'text',
-      required: true,
-      colSpan: 2
-    },
-
-    {
-      name: 'email',
-      label: 'E-mail',
-      type: 'email',
-      required: true,
-      colSpan: 2
-    },
-
-    {
-      name: 'cep',
-      label: 'CEP',
-      type: 'text'
-    },
-
-    {
-      name: 'telefone',
-      label: 'Telefone',
-      type: 'text',
-      required: true
-    },
-
-    {
-      name: 'logradouro',
-      label: 'Logradouro',
-      type: 'text'
-    },
-
-    {
-      name: 'numero',
-      label: 'Número',
-      type: 'number'
-    },
-
-    {
-      name: 'cidade',
-      label: 'Cidade',
-      type: 'text'
-    },
-
-    {
-      name: 'estado',
-      label: 'Estado',
-      type: 'text'
+      id: 3,
+      produto: 'Toalhas descartáveis',
+      mensagem: 'restam 8 unidades',
+      tipo: 'quantidade'
     }
-
   ];
 
-  visualizarCliente(cliente: any) {
-    console.log('VVisualizar cliente:', cliente);
+  get quantidadeAgendamentos(): number {
+    return this.agendamentosHoje.length;
   }
 
-  editarCliente(cliente: any) {
-    console.log('Cliente editado:', cliente);
-  }
-
-  excluirCliente(cliente: any) {
-    console.log('Excluir cliente:', cliente);
-  }
-
-  adicionarCliente(cliente: any) {
-    console.log('Adicionar cliente:', cliente);
-  }
-
-  buscarClientes(valor: string) {
-    console.log('Buscar:', valor);
-  }
-
-  abrirModalAdicionarCliente() {
-    this.modalAdicionarAberto = true;
-  }
-
-  abrirModalVisualizacao(cliente: any) {
-    this.clienteSelecionado = cliente;
-    this.modalVisualizacaoAberto = true;
-  }
-
-  abrirModalEdicao(cliente: any) {
-    this.clienteSelecionado = cliente;
-    this.modalEdicaoAberto = true;
-  }
-
-  fecharModalAdicionarCliente() {
-    this.modalAdicionarAberto = false;
-  }
-
-  fecharModalVisualizacao() {
-    this.modalVisualizacaoAberto = false;
-    this.clienteSelecionado = null;
-  }
-
-  fecharModalEdicao() {
-    this.modalEdicaoAberto = false;
-    this.clienteSelecionado = null;
+  get quantidadeAlertas(): number {
+    return this.alertasEstoque.length;
   }
 }

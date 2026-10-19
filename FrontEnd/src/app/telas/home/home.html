@@ -1,66 +1,101 @@
 <div class="h-screen w-full flex overflow-hidden">
+
   <app-menu></app-menu>
 
-  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
+  <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col p-8 px-12 overflow-hidden">
+    <div class="mb-8">
+      <h1 class="text-xl font-semibold text-gray-900">
+        Bem vinda, {{ nomeUsuario }}
+      </h1>
 
-    <div class="w-full h-full bg-white rounded-lg p-6 shadow-md">
-      <!-- <h1 class="text-[20px] font-semibold text-gray-800">Bem vinda!</h1> -->
-       <app-title-filter
-        titulo="Todos os clientes"
-        descricao="Lista de clientes cadastrados."
-        tituloBotao="Adicionar cliente"
-        placeholder="Buscar cliente"
-        [mostrarFiltro]="false"
-        (botaoClick)="abrirModalAdicionarCliente()"
-        (buscaChange)="buscarClientes($event)">
-      </app-title-filter>
-
-      @if (modalAdicionarAberto) {
-        <app-modal-cadastro
-          title="Adicionar cliente"
-          icon="person"
-          [fields]="clientFields"
-          buttonText="SALVAR"
-
-          (save)="adicionarCliente($event)"
-          (close)="fecharModalAdicionarCliente()">
-        </app-modal-cadastro>
-      }
-
-      @if (modalVisualizacaoAberto) {
-        <app-modal-visualizacao
-          title="Detalhes do cliente"
-          icon="person"
-          [fields]="clientFields"
-          [item]="clienteSelecionado"
-          (close)="fecharModalVisualizacao()">
-        </app-modal-visualizacao>
-      }
-
-      @if (modalEdicaoAberto) {
-        <app-modal-edicao
-          title="Editar cliente"
-          icon="person"
-          [fields]="clientFields"
-          [item]="clienteSelecionado"
-          buttonText="EDITAR"
-          (save)="editarCliente($event)"
-          (close)="fecharModalEdicao()">
-        </app-modal-edicao>
-      }
-
-      <app-table 
-      [itens]="clientes" 
-      [columns]="columns" 
-      [actions]="{ view: true, edit: true, delete: true }"
-      tituloExclusao="Excluir cliente"
-      mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
-      textoBotaoExclusao="Excluir cliente"
-      (visualizar)="abrirModalVisualizacao($event)"
-      (editar)="abrirModalEdicao($event)"
-      (excluir)="excluirCliente($event)">
-      </app-table>
+      <p class="text-xs text-gray-600 mt-2 first-letter:uppercase">
+        {{ dataAtual }}
+      </p>
     </div>
 
+    <div class="flex-1 min-h-0 grid grid-cols-2 grid-rows-[100px_1fr] gap-x-14 gap-y-8 px-4">
+      <div class="bg-white rounded-2xl shadow-md flex flex-col items-center justify-center">
+
+        <span class="text-sm text-gray-500">
+          Agendamentos hoje
+        </span>
+
+        <span class="text-2xl text-gray-900 mt-1">
+          {{ quantidadeAgendamentos }}
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md flex flex-col items-center justify-center">
+        <span class="text-sm text-gray-500">
+          Itens em alerta
+        </span>
+
+        <span class="text-2xl text-red-500 mt-1">
+          {{ quantidadeAlertas }}
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden">
+        <h2 class="text-sm font-semibold text-gray-500 mb-8">
+          Agendamentos do dia
+        </h2>
+
+        <div class="w-full">
+
+          @for (agendamento of agendamentosHoje; track agendamento.id) {
+          <div class="grid grid-cols-[60px_1fr_auto] items-center min-h-[60px] border-b border-gray-200">
+
+            <span class="text-sm text-gray-400">
+              {{ agendamento.horario }}
+            </span>
+
+            <div class="min-w-0 px-2">
+              <p class="text-xs font-semibold text-gray-900 truncate">
+                {{ agendamento.cliente }}
+              </p>
+
+              <p class="text-[10px] text-gray-600 mt-0.5 truncate">
+                {{ agendamento.servico }}
+              </p>
+            </div>
+
+            <span class="min-w-[70px] text-center px-2 rounded-full text-[9px] text-gray-700"
+              [style.background-color]="agendamento.categoria.cor">
+              {{ agendamento.categoria.nome }}
+            </span>
+          </div>
+          }
+        </div>
+
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden">
+        <h2 class="text-sm font-semibold text-gray-500 mb-8">
+          Alertas de estoque
+        </h2>
+
+        <div class="w-full">
+
+          @for (alerta of alertasEstoque; track alerta.id) {
+          <div class="grid grid-cols-[1fr_auto] items-center min-h-[60px] border-b border-gray-200">
+
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-gray-900 truncate">
+                {{ alerta.produto }}
+              </p>
+
+              <p class="text-[10px] text-gray-600 mt-0.5">
+                {{ alerta.mensagem }}
+              </p>
+            </div>
+
+            <mat-icon class="!text-[18px] !w-[18px] !h-[18px] !text-red-500">
+              warning
+            </mat-icon>
+          </div>
+          }
+        </div>
+      </div>
+    </div>
   </main>
 </div>
