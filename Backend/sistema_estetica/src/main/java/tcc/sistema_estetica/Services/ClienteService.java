@@ -10,6 +10,7 @@ import tcc.sistema_estetica.Exceptions.ClienteAlreadyExistsException;
 import tcc.sistema_estetica.Exceptions.ClienteNotFoundException;
 import tcc.sistema_estetica.Models.Cliente;
 import tcc.sistema_estetica.Repositories.ClienteRepository;
+import br.com.caelum.stella.validation.CPFValidator;
 
 @Service
 public class ClienteService {
@@ -64,13 +65,14 @@ public class ClienteService {
 
     public ClienteResponseDTO cadastrar(ClienteDTO dto) {
 
-        verificarCpfDuplicado(dto.getCpf());
+        String cpfValidado = validarCpf(dto.getCpf());
+        verificarCpfDuplicado(cpfValidado);
 
         Cliente cliente = new Cliente(
                 dto.getNome(),
                 dto.getDataNasc(),
                 dto.getTelefone(),
-                dto.getCpf(),
+                cpfValidado,
                 dto.getCep(),
                 dto.getLogradouro(),
                 dto.getCidade(),
@@ -85,16 +87,17 @@ public class ClienteService {
 
     public ClienteResponseDTO atualizar(Long id, ClienteDTO dto) {
 
+        String cpfValidado = validarCpf(dto.getCpf());
         Cliente cliente = buscarEntidadePorId(id);
 
-        if (!cliente.getCpf().equals(dto.getCpf())) {
-            verificarCpfDuplicado(dto.getCpf());
+        if (!cliente.getCpf().equals(cpfValidado)) {
+            verificarCpfDuplicado(cpfValidado);
         }
 
         cliente.setNome(dto.getNome());
         cliente.setDataNasc(dto.getDataNasc());
         cliente.setTelefone(dto.getTelefone());
-        cliente.setCpf(dto.getCpf());
+        cliente.setCpf(cpfValidado);
         cliente.setCep(dto.getCep());
         cliente.setLogradouro(dto.getLogradouro());
         cliente.setCidade(dto.getCidade());
@@ -134,5 +137,21 @@ public class ClienteService {
                     "Já existe um cliente cadastrado com esse CPF."
             );
         }
+    }
+
+    private String validarCpf(String cpf) {
+        if (cpf == null || cpf.isBlank()) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+
+        String cpfLimpo = cpf.replaceAll("\\D", "");
+
+        try {
+            new CPFValidator().assertValid(cpfLimpo);
+        } catch (Exception e) {
+            throw new IllegalArgumentException("CPF inválido.");
+        }
+
+        return cpfLimpo;
     }
 }
