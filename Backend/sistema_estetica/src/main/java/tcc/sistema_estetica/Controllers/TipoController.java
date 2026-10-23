@@ -19,7 +19,7 @@ import tcc.sistema_estetica.DTOs.TipoDTO;
 import tcc.sistema_estetica.Services.TipoService;
 
 @RestController
-@RequestMapping("/tipos")
+@RequestMapping("/produtos/tipos")
 public class TipoController {
 
     private final TipoService tipoService;
