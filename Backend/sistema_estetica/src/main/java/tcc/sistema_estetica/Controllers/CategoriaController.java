@@ -19,7 +19,7 @@ import tcc.sistema_estetica.DTOs.Response.CategoriaResponseDTO;
 import tcc.sistema_estetica.Services.CategoriaService;
 
 @RestController
-@RequestMapping("/categorias")
+@RequestMapping("/servicos/categorias")
 public class CategoriaController {
 
     private final CategoriaService categoriaService;

@@ -24,8 +24,17 @@
 
                     @if (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type ===
                     'date') {
-                    <input [type]="field.type" [formControlName]="field.name" [placeholder]="field.placeholder || ''"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500" />
+                       <input
+                            [type]="field.type"
+                            [formControlName]="field.name"
+                            [placeholder]="field.placeholder || ''"
+                            (input)="aoDigitarCampo(field)"
+                            (blur)="aoSairDoCampo(field)"
+                            class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        />
+                        @if (field.name === 'cep' && mensagemCep) {
+                            <p class="text-xs text-red-600 mt-1">{{ mensagemCep }}</p>
+                        }
                     }
 
                     @if (field.type === 'select') {

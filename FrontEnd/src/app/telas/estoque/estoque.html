@@ -1,0 +1,73 @@
+<div class="h-screen w-full flex overflow-hidden">
+    <app-menu></app-menu>
+
+    <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
+
+        <div class="w-full h-full flex flex-col bg-white rounded-lg p-6 shadow-md overflow-hidden">
+
+            <app-title-filter titulo="Estoque" descricao="Lista de itens do estoque" tituloBotao="Entrada de item"
+                placeholder="Buscar produto ou tipo" [mostrarFiltro]="false" (botaoClick)="abrirEntradaItem()"
+                (buscaChange)="buscar($event)">
+            </app-title-filter>
+
+            <div class="border-b border-gray-200">
+                <div class="flex items-center">
+                    <button type="button" (click)="selecionarAba('estoque')"
+                        [class.border-b-2]="abaSelecionada === 'estoque'"
+                        [class.border-gray-400]="abaSelecionada === 'estoque'"
+                        [class.text-gray-900]="abaSelecionada === 'estoque'"
+                        [class.text-gray-500]="abaSelecionada !== 'estoque'"
+                        class="px-5 py-2 text-xs cursor-pointer hover:text-gray-900">
+                        Estoque
+                    </button>
+
+                    <button type="button" (click)="selecionarAba('historico')"
+                        [class.border-b-2]="abaSelecionada === 'historico'"
+                        [class.border-gray-400]="abaSelecionada === 'historico'"
+                        [class.text-gray-900]="abaSelecionada === 'historico'"
+                        [class.text-gray-500]="abaSelecionada !== 'historico'"
+                        class="px-5 py-2 text-xs cursor-pointer hover:text-gray-900">
+                        Histórico
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-4 mb-3"></div>
+            <div class="flex-1 min-h-0 w-full overflow-hidden">
+
+                @if (abaSelecionada === 'estoque') {
+
+                <app-tabela-estoque class="block w-full h-full overflow-hidden" [itens]="itens"
+                    (darBaixa)="abrirDarBaixa($event)" (editar)="abrirModalEdicao($event)" (excluir)="excluirLote($event)">
+                </app-tabela-estoque>
+
+                } @else {
+
+                <app-table class="block w-full h-full" [itens]="historico" [columns]="colunasHistorico">
+                </app-table>
+
+                }
+
+            </div>
+
+        </div>
+
+    </main>
+</div>
+
+@if (modalEntradaAberto) {
+<app-modal-cadastro title="Entrada de item" icon="inventory_2" [fields]="estoqueFields" buttonText="SALVAR"
+    (save)="salvarEntrada($event)" (close)="fecharEntradaItem()">
+</app-modal-cadastro>
+}
+
+@if (modalBaixaAberto) {
+<app-modal-baixa [lote]="loteSelecionado" (confirmar)="confirmarDarBaixa($event)" (close)="fecharDarBaixa()">
+</app-modal-baixa>
+}
+
+@if (modalEdicaoAberto) {
+<app-modal-edicao title="Editar item" icon="inventory_2" [fields]="estoqueFields" [item]="loteSelecionado"
+    buttonText="EDITAR" (save)="editarLote($event)" (close)="fecharModalEdicao()">
+</app-modal-edicao>
+}

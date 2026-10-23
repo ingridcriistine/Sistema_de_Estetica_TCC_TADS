@@ -5,6 +5,7 @@ import { Cliente } from './telas/cliente/cliente';
 import { Clientes } from './telas/clientes/clientes';
 import { Servicos } from './telas/servicos/servicos';
 import { Produtos } from './telas/produtos/produtos';
+import { Estoque } from './telas/estoque/estoque';
 
 export const routes: Routes = [
     {
@@ -26,5 +27,9 @@ export const routes: Routes = [
     {
         path: 'produtos',
         component: Produtos,
+    },
+    {
+        path: 'estoque',
+        component: Estoque,
     }
 ];
