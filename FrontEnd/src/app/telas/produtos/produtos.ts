@@ -8,6 +8,7 @@ import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 import { TipoService } from '../../services/tipo/tipo.service';
 import { TipoResponseDTO } from '../../models/tipo/tipo-response.dto';
+import { TipoDTO } from '../../models/tipo/tipo.dto';
 
 @Component({
   selector: 'app-produtos',
@@ -89,10 +90,10 @@ export class Produtos {
       quantidadeMinima: 15
     }
   ];
-  
+
   tipos: TipoResponseDTO[] = [];
 
-  constructor(private tipoService: TipoService) {}
+  constructor(private tipoService: TipoService) { }
 
   ngOnInit(): void {
     this.listarTipos();
@@ -315,8 +316,19 @@ export class Produtos {
     console.log('Abrir modal de adicionar produto', produto);
   }
 
-  adicionarTipo(tipo: any) {
-    console.log('Abrir modal de adicionar tipo', tipo);
+  adicionarTipo(tipo: TipoDTO) {
+    this.tipoService.cadastrar(tipo).subscribe({
+      next: () => {
+        this.listarTipos();
+        this.fecharModalAdicionarTipo();
+      },
+      error: (erro) => {
+        console.error('Erro ao cadastrar tipo:', erro);
+        alert(
+          erro.error?.message || 'Não foi possível cadastrar o tipo.'
+        );
+      }
+    });
   }
 
   visualizarProduto(item: any) {
@@ -335,11 +347,38 @@ export class Produtos {
     console.log('Visualizar tipo:', item);
   }
 
-  editarTipo(item: any) {
-    this.tipoSelecionado = item;
+  editarTipo(tipo: TipoDTO) {
+    if (!this.tipoSelecionado) {
+      return;
+    }
+
+    const id = this.tipoSelecionado.idTipo;
+
+    this.tipoService.atualizar(id, tipo).subscribe({
+      next: () => {
+        this.listarTipos();
+        this.fecharModalEdicaoTipo();
+      },
+      error: (erro) => {
+        console.error('Erro ao editar tipo:', erro);
+        alert(
+          erro.error?.message || 'Não foi possível editar o tipo.'
+        );
+      }
+    });
   }
 
-  excluirTipo(item: any) {
-    console.log('Excluir tipo:', item);
+  excluirTipo(tipo: TipoResponseDTO) {
+    this.tipoService.excluir(tipo.idTipo).subscribe({
+      next: () => {
+        this.listarTipos();
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir tipo:', erro);
+        alert(
+          erro.error?.message || 'Não foi possível excluir o tipo.'
+        );
+      }
+    });
   }
 }
