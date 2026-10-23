@@ -13,13 +13,14 @@ public class ClienteDTO {
     private String cidade;
     private String estado;
     private String numero;
+    private String email;
 
     public ClienteDTO() {
     }
 
     public ClienteDTO(String nome, LocalDate dataNasc, String telefone, String cpf,
-                      String cep, String logradouro, String cidade,
-                      String estado, String numero) {
+            String cep, String logradouro, String cidade,
+            String estado, String numero, String email) {
         this.nome = nome;
         this.dataNasc = dataNasc;
         this.telefone = telefone;
@@ -29,6 +30,7 @@ public class ClienteDTO {
         this.cidade = cidade;
         this.estado = estado;
         this.numero = numero;
+        this.email = email;
     }
 
     public String getNome() {
@@ -101,5 +103,13 @@ public class ClienteDTO {
 
     public void setNumero(String numero) {
         this.numero = numero;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
     }
 }
