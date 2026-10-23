@@ -6,6 +6,8 @@ import { Table, TableColumn } from '../../components/table/table';
 import { TitleFilter } from '../../components/title-filter/title-filter';
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
+import { TipoService } from '../../services/tipo/tipo.service';
+import { TipoResponseDTO } from '../../models/tipo/tipo-response.dto';
 
 @Component({
   selector: 'app-produtos',
@@ -87,19 +89,25 @@ export class Produtos {
       quantidadeMinima: 15
     }
   ];
+  
+  tipos: TipoResponseDTO[] = [];
 
-  tipos = [
-    {
-      id: 1,
-      cor: '#7FE6E1',
-      descricao: 'Descartáveis'
-    },
-    {
-      id: 2,
-      cor: '#A200FF',
-      descricao: 'Cosméticos'
-    }
-  ];
+  constructor(private tipoService: TipoService) {}
+
+  ngOnInit(): void {
+    this.listarTipos();
+  }
+
+  listarTipos(): void {
+    this.tipoService.listar().subscribe({
+      next: (tipos) => {
+        this.tipos = tipos;
+      },
+      error: (erro) => {
+        console.error('Erro ao listar tipos:', erro);
+      }
+    });
+  }
 
   produtoColumns: TableColumn[] = [
     {
