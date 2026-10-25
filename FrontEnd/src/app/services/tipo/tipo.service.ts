@@ -11,7 +11,7 @@ import { TipoDTO } from '../../models/tipo/tipo.dto';
 })
 export class TipoService {
 
-  private apiUrl = `${environment.apiUrl}/tipos`;
+  private apiUrl = `${environment.apiUrl}/produtos/tipos`;
 
   constructor(private http: HttpClient) {}
 

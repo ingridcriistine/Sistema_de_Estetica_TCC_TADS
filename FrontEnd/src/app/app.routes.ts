@@ -1,8 +1,7 @@
 import { Routes } from '@angular/router';
 import { Home } from './telas/home/home';
 import { Agenda } from './telas/agenda/agenda';
-import { Tipo } from './telas/tipo/tipo';
-import { Clientes } from './telas/clientes/clientes';
+import { Cliente } from './telas/cliente/cliente';
 import { Servicos } from './telas/servicos/servicos';
 import { Produtos } from './telas/produtos/produtos';
 import { Estoque } from './telas/estoque/estoque';
@@ -18,7 +17,7 @@ export const routes: Routes = [
     },
     {
         path: 'clientes',
-        component: Clientes,
+        component: Cliente,
     },
     {
         path: 'servicos',
@@ -31,9 +30,5 @@ export const routes: Routes = [
     {
         path: 'estoque',
         component: Estoque,
-    },
-    {
-        path: 'tipos',
-        component: Tipo,
     }
 ];

@@ -58,6 +58,18 @@ public class TipoService {
 
     public TipoResponseDTO cadastrar(TipoDTO dto) {
 
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição do tipo é obrigatória."
+            );
+        }
+
+        if (dto.getCor() == null || dto.getCor().isBlank()) {
+            throw new IllegalArgumentException(
+                "A cor de identificação é obrigatória."
+            );
+        }
+
         verificarDescricaoDuplicada(dto.getDescricao());
 
         Tipo tipo = new Tipo();
@@ -73,6 +85,18 @@ public class TipoService {
 
         Tipo tipo = buscarEntidadePorId(id);
 
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição do tipo é obrigatória."
+            );
+        }
+
+        if (dto.getCor() == null || dto.getCor().isBlank()) {
+            throw new IllegalArgumentException(
+                "A cor de identificação é obrigatória."
+            );
+        }
+        
         if (!tipo.getDescricao().equalsIgnoreCase(dto.getDescricao())) {
             verificarDescricaoDuplicada(dto.getDescricao());
         }
