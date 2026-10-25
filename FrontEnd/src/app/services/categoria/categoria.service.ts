@@ -11,7 +11,7 @@ import { CategoriaResponseDTO } from '../../models/categoria/categoria-response.
 })
 export class CategoriaService {
 
-    private apiUrl = `${environment.apiUrl}/categorias`;
+    private apiUrl = `${environment.apiUrl}/servicos/categorias`;
 
     constructor(private http: HttpClient) { }
 
