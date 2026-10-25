@@ -32,8 +32,7 @@ public class TipoController {
     public ResponseEntity<List<TipoResponseDTO>> listarTodos() {
 
         return ResponseEntity.ok(
-            tipoService.listarTodos()
-        );
+                tipoService.listarTodos());
     }
 
     @GetMapping("/{id}")
@@ -41,8 +40,7 @@ public class TipoController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(
-            tipoService.buscarPorId(id)
-        );
+                tipoService.buscarPorId(id));
     }
 
     @GetMapping("/buscar")
@@ -50,14 +48,11 @@ public class TipoController {
             @RequestParam String descricao) {
 
         return ResponseEntity.ok(
-            tipoService.buscarPorDescricao(descricao)
-        );
+                tipoService.buscarPorDescricao(descricao));
     }
 
     @PostMapping
-    public ResponseEntity<TipoResponseDTO> cadastrar(
-            @RequestBody TipoDTO dto) {
-
+    public ResponseEntity<TipoResponseDTO> cadastrar(@RequestBody TipoDTO dto) {
         TipoResponseDTO tipo = tipoService.cadastrar(dto);
 
         return ResponseEntity
