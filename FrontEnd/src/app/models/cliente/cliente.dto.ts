@@ -8,4 +8,5 @@ export interface ClienteDTO {
   cidade: string;
   estado: string;
   numero: string;
+  email: string;
 }

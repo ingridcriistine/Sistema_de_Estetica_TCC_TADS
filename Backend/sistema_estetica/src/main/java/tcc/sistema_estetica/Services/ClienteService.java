@@ -4,13 +4,13 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import br.com.caelum.stella.validation.CPFValidator;
 import tcc.sistema_estetica.DTOs.ClienteDTO;
 import tcc.sistema_estetica.DTOs.Response.ClienteResponseDTO;
 import tcc.sistema_estetica.Exceptions.ClienteAlreadyExistsException;
 import tcc.sistema_estetica.Exceptions.ClienteNotFoundException;
 import tcc.sistema_estetica.Models.Cliente;
 import tcc.sistema_estetica.Repositories.ClienteRepository;
-import br.com.caelum.stella.validation.CPFValidator;
 
 @Service
 public class ClienteService {
@@ -32,7 +32,8 @@ public class ClienteService {
                 cliente.getLogradouro(),
                 cliente.getCidade(),
                 cliente.getEstado(),
-                cliente.getNumero()
+                cliente.getNumero(),
+                cliente.getEmail()
         );
     }
 
@@ -57,8 +58,8 @@ public class ClienteService {
 
     public ClienteResponseDTO buscarPorCpf(String cpf) {
         Cliente cliente = clienteRepository.findByCpf(cpf)
-                .orElseThrow(() ->
-                        new ClienteNotFoundException("Cliente não encontrado."));
+                .orElseThrow(()
+                        -> new ClienteNotFoundException("Cliente não encontrado."));
 
         return toResponseDTO(cliente);
     }
@@ -77,7 +78,8 @@ public class ClienteService {
                 dto.getLogradouro(),
                 dto.getCidade(),
                 dto.getEstado(),
-                dto.getNumero()
+                dto.getNumero(),
+                dto.getEmail()
         );
 
         Cliente clienteSalvo = clienteRepository.save(cliente);
@@ -103,6 +105,7 @@ public class ClienteService {
         cliente.setCidade(dto.getCidade());
         cliente.setEstado(dto.getEstado());
         cliente.setNumero(dto.getNumero());
+        cliente.setEmail(dto.getEmail());
 
         Cliente clienteAtualizado = clienteRepository.save(cliente);
 
@@ -113,8 +116,8 @@ public class ClienteService {
 
         Cliente cliente = buscarEntidadePorId(id);
 
-        if (cliente.getAgendamentos() != null &&
-            !cliente.getAgendamentos().isEmpty()) {
+        if (cliente.getAgendamentos() != null
+                && !cliente.getAgendamentos().isEmpty()) {
 
             throw new IllegalStateException(
                     "Não é possível excluir o cliente pois existem agendamentos vinculados."
@@ -126,8 +129,8 @@ public class ClienteService {
 
     private Cliente buscarEntidadePorId(Long id) {
         return clienteRepository.findById(id)
-                .orElseThrow(() ->
-                        new ClienteNotFoundException("Cliente não encontrado."));
+                .orElseThrow(()
+                        -> new ClienteNotFoundException("Cliente não encontrado."));
     }
 
     private void verificarCpfDuplicado(String cpf) {
