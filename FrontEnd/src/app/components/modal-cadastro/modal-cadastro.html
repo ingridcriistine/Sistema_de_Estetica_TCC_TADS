@@ -75,8 +75,8 @@
             </div>
 
             <div class="flex justify-center items-center mt-6">
-                <button type="submit"
-                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer">
+                <button type="submit" [disabled]="form.invalid"
+                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                     {{ buttonText }}
                 </button>
             </div>

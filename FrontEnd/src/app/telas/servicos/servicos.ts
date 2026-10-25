@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 import { Menu } from '../../components/menu/menu';
@@ -6,6 +6,9 @@ import { Table, TableColumn } from '../../components/table/table';
 import { TitleFilter } from '../../components/title-filter/title-filter';
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
+import { CategoriaService } from '../../services/categoria/categoria.service';
+import { CategoriaResponseDTO } from '../../models/categoria/categoria-response.dto';
+import { CategoriaDTO } from '../../models/categoria/categoria.dto';
 
 @Component({
   selector: 'app-servicos',
@@ -20,7 +23,24 @@ import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
   templateUrl: './servicos.html',
   styleUrl: './servicos.css',
 })
-export class Servicos {
+export class Servicos implements OnInit {
+
+  constructor(private categoriaService: CategoriaService) {}
+
+  ngOnInit(): void {
+    this.carregarCategorias();
+  }
+
+  carregarCategorias(): void {
+    this.categoriaService.listar().subscribe({
+      next: (categorias) => {
+        this.categorias = categorias;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar categorias:', erro);
+      }
+    });
+  }
 
   abaSelecionada: 'servicos' | 'categorias' = 'servicos';
 
@@ -160,23 +180,7 @@ export class Servicos {
     }
   ];
 
-  categorias = [
-    {
-      id: 1,
-      descricao: 'Massoterapia',
-      cor: '#7FE6E1'
-    },
-    {
-      id: 2,
-      descricao: 'Botox',
-      cor: '#F5AAE1'
-    },
-    {
-      id: 3,
-      descricao: 'Estética Facial',
-      cor: '#BEA0E6'
-    }
-  ];
+  categorias: CategoriaResponseDTO[] = [];
 
   servicoFields: ModalField[] = [
     {
@@ -217,12 +221,14 @@ export class Servicos {
       name: 'descricao',
       label: 'Descrição',
       type: 'text',
+      required: true,
       colSpan: 2
     },
     {
       name: 'cor',
       label: 'Cor de identificação',
       type: 'color',
+      required: true,
       colSpan: 2
     }
   ];
@@ -278,10 +284,20 @@ export class Servicos {
     this.fecharModalAdicionarServico();
   }
 
-  adicionarCategoria(categoria: any) {
-    console.log('Adicionar categoria:', categoria);
-    this.categorias.push(categoria);
-    this.fecharModalAdicionarCategoria();
+  adicionarCategoria(categoria: CategoriaDTO) {
+    this.categoriaService.cadastrar(categoria).subscribe({
+      next: (categoriaCadastrada) => {
+        this.categorias.push(categoriaCadastrada);
+        this.fecharModalAdicionarCategoria();
+      },
+      error: (erro) => {
+        const mensagem = erro.error?.message
+          || erro.error?.mensagem
+          || 'Não foi possível cadastrar a categoria.';
+
+        alert(mensagem);
+      }
+    });
   }
 
   abrirModalEdicaoServico(item: any) {
@@ -294,7 +310,7 @@ export class Servicos {
     this.servicoSelecionado = null;
   }
 
-  abrirModalEdicaoCategoria(item: any) {
+  abrirModalEdicaoCategoria(item: CategoriaResponseDTO): void {
     this.categoriaSelecionada = item;
     this.modalEdicaoCategoriaAberto = true;
   }
@@ -318,11 +334,26 @@ export class Servicos {
     this.fecharModalEdicaoServico();
   }
 
-  editarCategoria(categoria: any) {
-    console.log('Categoria editada:', categoria);
+  editarCategoria(categoria: CategoriaDTO): void {
+    const id = this.categoriaSelecionada?.idCategoria;
 
-    this.fecharModalEdicaoCategoria();
-  }
+    if (id == null) {
+      return;
+    }
+
+    this.categoriaService.atualizar(id, categoria).subscribe({
+      next: (categoriaAtualizada) => {
+        this.categorias = this.categorias.map(item =>
+          item.idCategoria === id ? categoriaAtualizada : item
+        );
+
+        this.fecharModalEdicaoCategoria();
+      },
+      error: (erro) => {
+        console.error('Erro ao editar categoria:', erro);
+      }
+    });
+}
 
   excluirItem(item: any) {
     if (this.abaSelecionada === 'servicos') {
@@ -338,10 +369,17 @@ export class Servicos {
     this.servicos = this.servicos.filter(item => item !== servico);
   }
 
-  excluirCategoria(categoria: any) {
-    console.log('Excluir categoria:', categoria);
-
-    this.categorias = this.categorias.filter(item => item !== categoria);
+  excluirCategoria(categoria: CategoriaResponseDTO): void {
+    this.categoriaService.excluir(categoria.idCategoria).subscribe({
+      next: () => {
+        this.categorias = this.categorias.filter(
+          item => item.idCategoria !== categoria.idCategoria
+        );
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir categoria:', erro);
+      }
+    });
   }
 
   buscar(valor: string) {

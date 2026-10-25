@@ -31,7 +31,7 @@ public class CategoriaService {
 
     public List<CategoriaResponseDTO> listarTodos() {
 
-        return categoriaRepository.findAll()
+        return categoriaRepository.findAllByOrderByIdCategoriaAsc()
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
@@ -58,6 +58,7 @@ public class CategoriaService {
     }
 
     public CategoriaResponseDTO cadastrar(CategoriaDTO dto) {
+        validarCategoria(dto);
 
         verificarDescricaoDuplicada(dto.getDescricao());
 
@@ -71,9 +72,9 @@ public class CategoriaService {
         return toResponseDTO(categoriaSalva);
     }
 
-    public CategoriaResponseDTO atualizar(
-            Long id,
-            CategoriaDTO dto) {
+    public CategoriaResponseDTO atualizar(Long id, CategoriaDTO dto) {
+
+        validarCategoria(dto);
 
         Categoria categoria = buscarEntidadePorId(id);
 
@@ -115,6 +116,20 @@ public class CategoriaService {
                         "Categoria não encontrada."
                     )
                 );
+    }
+
+    private void validarCategoria(CategoriaDTO dto) {
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição da categoria é obrigatória."
+            );
+        }
+
+        if (dto.getCor() == null || dto.getCor().isBlank()) {
+            throw new IllegalArgumentException(
+                "A cor de identificação é obrigatória."
+            );
+        }
     }
 
     private void verificarDescricaoDuplicada(String descricao) {
