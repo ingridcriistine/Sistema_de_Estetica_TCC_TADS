@@ -45,23 +45,21 @@ export class Agenda {
       id: 1,
       titulo: 'Corte de cabelo',
       cliente: 'Maria Silva',
-      profissional: 'Ana Souza',
       data: new Date(2026, 8, 29),
       inicio: '08:00',
       fim: '09:00',
       tipo: 'Corte',
-      observacao: 'Cliente prefere corte curto.'
+      descricao: 'Cliente prefere corte curto.'
     },
     {
       id: 2,
       titulo: 'Limpeza de pele',
       cliente: 'Juliana Costa',
-      profissional: 'Carla Oliveira',
       data: new Date(2026, 8, 29),
       inicio: '10:00',
       fim: '11:00',
       tipo: 'Estética',
-      observacao: ''
+      descricao: ''
     }
   ];
 

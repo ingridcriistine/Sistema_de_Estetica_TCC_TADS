@@ -21,6 +21,7 @@ export class ModalEditarAgendamento implements OnChanges {
   form = new FormGroup({
     cliente: new FormControl('', Validators.required),
     procedimento: new FormControl('', Validators.required),
+    descricao: new FormControl('', Validators.required),
     inicio: new FormControl('', Validators.required),
     fim: new FormControl('', Validators.required),
     data: new FormControl('', Validators.required),
@@ -55,6 +56,7 @@ export class ModalEditarAgendamento implements OnChanges {
     this.form.patchValue({
       cliente: this.agendamento.cliente,
       procedimento: this.agendamento.procedimento || this.agendamento.titulo,
+      descricao: this.agendamento.descricao,
       inicio: this.agendamento.inicio,
       fim: this.agendamento.fim,
       data: this.formatarDataParaInput(this.agendamento.data),
