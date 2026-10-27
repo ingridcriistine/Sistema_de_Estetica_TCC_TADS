@@ -180,6 +180,36 @@ export class Servicos implements OnInit {
     }
   ];
 
+  get servicosFiltrados() {
+    return this.servicos.filter(servico => {
+      const termo = this.busca.trim().toLowerCase();
+
+      const correspondeBusca =
+        !termo ||
+        servico.nome.toLowerCase().includes(termo) ||
+        servico.descricao.toLowerCase().includes(termo) ||
+        servico.categoria.nome.toLowerCase().includes(termo);
+
+      const correspondeCategoria =
+        !this.filtro ||
+        servico.categoria.nome === this.filtro;
+
+      return correspondeBusca && correspondeCategoria;
+    });
+  }
+
+  get categoriasFiltradas() {
+    const termo = this.busca.trim().toLowerCase();
+
+    if (!termo) {
+      return this.categorias;
+    }
+
+    return this.categorias.filter(categoria =>
+      categoria.descricao.toLowerCase().includes(termo)
+    );
+  }
+
   categorias: CategoriaResponseDTO[] = [];
 
   servicoFields: ModalField[] = [
@@ -242,24 +272,10 @@ export class Servicos implements OnInit {
   }
 
   get opcoesFiltro() {
-    return [
-      {
-        label: 'Massoterapia',
-        value: 'Massoterapia'
-      },
-      {
-        label: 'Botox',
-        value: 'Botox'
-      },
-      {
-        label: 'Estética Facial',
-        value: 'Estética Facial'
-      },
-      {
-        label: 'Estética Corporal',
-        value: 'Estética Corporal'
-      }
-    ];
+    return this.categorias.map(categoria => ({
+      label: categoria.descricao,
+      value: categoria.descricao
+    }));
   }
 
   abrirModalAdicionarServico() {
@@ -383,6 +399,6 @@ export class Servicos implements OnInit {
   }
 
   buscar(valor: string) {
-    console.log('Buscar:', valor);
+    this.busca = valor;
   }
 }
