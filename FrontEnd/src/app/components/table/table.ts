@@ -17,7 +17,21 @@ export interface TableColumn {
 })
 export class Table implements AfterViewInit, OnDestroy {
 
-  @Input() itens: any[] = [];
+  @Input()
+  set itens(value: any[]) {
+    this._itens = value ?? [];
+
+    if (this.currentPage > this.totalPages) {
+      this.currentPage = this.totalPages;
+    }
+  }
+
+  get itens(): any[] {
+    return this._itens;
+  }
+
+  private _itens: any[] = []; 
+   
   @Input() columns: TableColumn[] = [];
 
   @Input() actions = {

@@ -8,9 +8,9 @@
 
       <app-title-filter titulo="Serviços" descricao="Lista de serviços e procedimentos cadastrados." tituloBotao="Adicionar serviço"
         placeholder="Buscar serviço ou categoria" [mostrarFiltro]="abaSelecionada === 'servicos'"
-[placeholder]="abaSelecionada === 'servicos'
-  ? 'Buscar serviço ou categoria'
-  : 'Buscar categoria'" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarServico()"
+        [placeholder]="abaSelecionada === 'servicos'
+          ? 'Buscar serviço ou categoria'
+          : 'Buscar categoria'" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarServico()"
         (buscaChange)="buscar($event)" (filtroChange)="filtrar($event)">
       </app-title-filter>
 

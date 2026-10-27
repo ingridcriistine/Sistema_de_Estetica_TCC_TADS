@@ -217,17 +217,20 @@ export class Produtos {
   }
 
   get produtosFiltrados() {
-    if (!this.busca.trim()) {
-      return this.produtos;
-    }
+    const termo = this.busca.trim().toLowerCase();
 
-    const termo = this.busca.toLowerCase();
+    return this.produtos.filter(produto => {
+      const correspondeBusca =
+        !termo ||
+        produto.tipo.nome.toLowerCase().includes(termo) ||
+        produto.nome.toLowerCase().includes(termo)
 
-    return this.produtos.filter(produto =>
-      produto.tipo.nome.toLowerCase().includes(termo) ||
-      produto.nome.toLowerCase().includes(termo) ||
-      produto.descricao.toLowerCase().includes(termo)
-    );
+      const correspondeTipo =
+        !this.filtro ||
+        produto.tipo.nome === this.filtro;
+
+      return correspondeBusca && correspondeTipo;
+    });
   }
 
   get tiposFiltrados() {
@@ -256,24 +259,10 @@ export class Produtos {
   }
 
   get opcoesFiltro() {
-    return [
-      {
-        label: 'Cosméticos',
-        value: 'Cosméticos'
-      },
-      {
-        label: 'Descartáveis',
-        value: 'Descartáveis'
-      },
-      {
-        label: 'Higiene',
-        value: 'Higiene'
-      },
-      {
-        label: 'Equipamentos',
-        value: 'Equipamentos'
-      }
-    ];
+    return this.tipos.map(tipo => ({
+      label: tipo.descricao,
+      value: tipo.descricao
+    }));
   }
 
   abrirModalAdicionarProduto() {

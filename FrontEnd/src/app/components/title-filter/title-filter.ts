@@ -22,7 +22,7 @@ export class TitleFilter {
   @Input() placeholder: string = '';
 
   @Input() mostrarFiltro = false;
-  @Input() placeholderFiltro = 'Filtrar';
+  @Input() placeholderFiltro = 'Selecione uma opção';
   @Input() opcoesFiltro: FilterOption[] = [];
 
   @Output() botaoClick = new EventEmitter<void>();

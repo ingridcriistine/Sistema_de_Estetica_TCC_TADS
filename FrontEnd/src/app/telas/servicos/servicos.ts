@@ -187,7 +187,6 @@ export class Servicos implements OnInit {
       const correspondeBusca =
         !termo ||
         servico.nome.toLowerCase().includes(termo) ||
-        servico.descricao.toLowerCase().includes(termo) ||
         servico.categoria.nome.toLowerCase().includes(termo);
 
       const correspondeCategoria =
