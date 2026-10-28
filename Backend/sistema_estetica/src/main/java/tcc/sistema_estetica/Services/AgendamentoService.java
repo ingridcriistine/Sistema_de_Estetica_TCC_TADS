@@ -214,6 +214,8 @@ public class AgendamentoService {
         agendamento.setDesconto(dto.getDesconto());
         agendamento.setCliente(cliente);
         agendamento.setServico(servico);
+        agendamento.setPago(dto.getPago());
+        agendamento.setFinalizado(dto.getFinalizado());
 
         // Atualiza o valor caso o preço do serviço tenha mudado.
         agendamento.setValor(servico.getPreco());

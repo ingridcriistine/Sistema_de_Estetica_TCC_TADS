@@ -6,4 +6,7 @@ export interface AgendaDTO {
     desconto: number;
     idCliente: number;
     idServico: number;
+    pago: boolean;
+    finalizado: boolean;
 }
+

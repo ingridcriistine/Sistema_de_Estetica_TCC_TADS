@@ -1,12 +1,23 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+
+import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
+import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
+
+import { ClienteService } from '../../../../services/cliente/cliente.service';
 
 interface Sessao {
   data: string;
   inicio: string;
   fim: string;
+}
+
+interface ServicoMock {
+  idServico: number;
+  nome: string;
+  valor: number;
 }
 
 @Component({
@@ -20,7 +31,7 @@ interface Sessao {
   templateUrl: './modal-agendamento.html',
   styleUrl: './modal-agendamento.css'
 })
-export class ModalAgendamento {
+export class ModalAgendamento implements OnInit {
 
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<any>();
@@ -31,42 +42,77 @@ export class ModalAgendamento {
 
   sessoes: Sessao[] = [];
 
+  clientes: ClienteResponseDTO[] = [];
+
+  // servicos: any[] = [];
+  servicoSelecionado: ServicoMock | null = null;
+
   form = new FormGroup({
-    cliente: new FormControl('', Validators.required),
-    servico: new FormControl('', Validators.required),
-    descricao: new FormControl(''),
+    idCliente: new FormControl<number | null>(null, Validators.required),
+    idServico: new FormControl<number | null>(null, Validators.required),
+
+    descricao: new FormControl('', Validators.required),
+
+    data: new FormControl('', Validators.required),
+    horaInicio: new FormControl('', Validators.required),
+    horaFim: new FormControl('', Validators.required),
+
+    desconto: new FormControl<number>(0),
+
     quantidadeSessoes: new FormControl<number | null>(null)
   });
 
-  clientes = [
+  constructor(
+    private clienteService: ClienteService
+    // private servicoService: ServicoService
+  ) { }
+
+  ngOnInit(): void {
+    this.listarClientes();
+    // this.listarServicos();
+  }
+
+  servicos: ServicoMock[] = [
     {
-      value: 'Maria Silva',
-      label: 'Maria Silva'
+      idServico: 1,
+      nome: 'Massagem',
+      valor: 80
     },
     {
-      value: 'Ana Souza',
-      label: 'Ana Souza'
+      idServico: 2,
+      nome: 'Botox',
+      valor: 100
     },
     {
-      value: 'Juliana Costa',
-      label: 'Juliana Costa'
+      idServico: 3,
+      nome: 'Limpeza de pele',
+      valor: 120
     }
   ];
 
-  servicos = [
-    {
-      value: 'Massagem',
-      label: 'Massagem'
-    },
-    {
-      value: 'Botox',
-      label: 'Botox'
-    },
-    {
-      value: 'Limpeza de pele',
-      label: 'Limpeza de pele'
-    }
-  ];
+  listarClientes(): void {
+    this.clienteService.listar().subscribe({
+      next: (clientes) => {
+        console.log('Clientes recebidos:', clientes);
+        this.clientes = clientes;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar clientes:', erro);
+      }
+    });
+  }
+
+  // listarServicos(): void {
+  //   this.servicoService.listar().subscribe({
+  //     next: (servicos) => {
+  //       console.log('Serviços recebidos:', servicos);
+  //       this.servicos = servicos;
+  //     },
+  //     error: (erro) => {
+  //       console.error('Erro ao buscar serviços:', erro);
+  //     }
+  //   });
+  // }
 
   selecionarAgendamentoUnico() {
     this.tipoAgendamento = 'unico';
@@ -117,6 +163,18 @@ export class ModalAgendamento {
     );
   }
 
+  alterarServico(): void {
+    const idServico = this.form.get('idServico')?.value;
+
+    if (!idServico) {
+      this.servicoSelecionado = null;
+      return;
+    }
+
+    this.servicoSelecionado =
+      this.servicos.find(servico => servico.idServico === idServico) ?? null;
+  }
+
   alterarSessao(
     index: number,
     campo: 'data' | 'inicio' | 'fim',
@@ -141,15 +199,28 @@ export class ModalAgendamento {
       return;
     }
 
-    const dados = {
-      ...this.form.getRawValue(),
-      tipoAgendamento: this.tipoAgendamento,
-      sessoes: this.tipoAgendamento === 'pacote'
-        ? this.sessoes
-        : []
+    if (!this.tipoAgendamento) {
+      console.error('Selecione o tipo de agendamento.');
+      return;
+    }
+
+    const valores = this.form.getRawValue();
+
+    const agendamento: AgendaDTO = {
+      data: valores.data!,
+      horaInicio: valores.horaInicio!,
+      horaFim: valores.horaFim!,
+      descricao: valores.descricao ?? '',
+      desconto: valores.desconto ?? 0,
+      idCliente: valores.idCliente!,
+      idServico: valores.idServico!,
+      pago: false,
+      finalizado: false
     };
 
-    this.save.emit(dados);
+    console.log('AgendaDTO enviado:', agendamento);
+
+    this.save.emit(agendamento);
   }
 
   fechar() {

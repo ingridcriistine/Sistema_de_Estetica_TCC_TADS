@@ -23,51 +23,39 @@ export class AgendaService {
         return this.http.get<AgendaResponseDTO>(`${this.apiUrl}/${id}`);
     }
 
-    buscarPorCLiente(idCliente: number): Observable<AgendaResponseDTO> {
-        return this.http.get<AgendaResponseDTO>(
-            `${this.apiUrl}/cliente/${idCliente}`,
-            {
-                params: {
-                    idCliente: idCliente
-                }
-            }
+    buscarPorCliente(idCliente: number): Observable<AgendaResponseDTO[]> {
+        return this.http.get<AgendaResponseDTO[]>(
+            `${this.apiUrl}/cliente/${idCliente}`
         );
     }
 
-    buscarPorServico(idServico: number): Observable<AgendaResponseDTO> {
-        return this.http.get<AgendaResponseDTO>(
-            `${this.apiUrl}/servico/${idServico}`,
-            {
-                params: {
-                    idServico: idServico
-                }
-            }
+    buscarPorServico(idServico: number): Observable<AgendaResponseDTO[]> {
+        return this.http.get<AgendaResponseDTO[]>(
+            `${this.apiUrl}/servico/${idServico}`
         );
     }
 
-    buscarPorData(data: string): Observable<AgendaResponseDTO> {
-        return this.http.get<AgendaResponseDTO>(
+    buscarPorData(data: string): Observable<AgendaResponseDTO[]> {
+        return this.http.get<AgendaResponseDTO[]>(
             `${this.apiUrl}/data`,
             {
-                params: {
-                    data: data
-                }
+                params: { data }
             }
         );
     }
 
-    buscarPorPeriodo(dataInicio: string, dataFim: string): Observable<AgendaResponseDTO> {
-        return this.http.get<AgendaResponseDTO>(
+    buscarPorPeriodo(dataInicio: string, dataFim: string): Observable<AgendaResponseDTO[]> {
+        return this.http.get<AgendaResponseDTO[]>(
             `${this.apiUrl}/periodo`,
             {
                 params: {
-                    dataInicio: dataInicio,
-                    dataFim: dataFim
+                    dataInicio,
+                    dataFim
                 }
             }
         );
     }
-
+    
     cadastrar(agendamento: AgendaDTO): Observable<AgendaResponseDTO> {
         return this.http.post<AgendaResponseDTO>(
             this.apiUrl,

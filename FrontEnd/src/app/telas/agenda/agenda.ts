@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -8,9 +8,11 @@ import { AgendaSemana } from './components/agenda-semana/agenda-semana';
 import { AgendaMes } from './components/agenda-mes/agenda-mes';
 import { ModalCalendario } from './components/modal-calendario/modal-calendario';
 import { ModalAgendamento } from './components/modal-agendamento/modal-agendamento';
-import { Agendamento } from './models/agendamento';
 import { ModalEditarAgendamento } from './components/modal-editar-agendamento/modal-editar-agendamento';
 import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
+import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
+import { AgendaService } from '../../services/agenda/agenda.service';
+import { AgendaDTO } from '../../models/agenda/agenda.dto';
 
 @Component({
   selector: 'app-agenda',
@@ -29,7 +31,7 @@ import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
   templateUrl: './agenda.html',
   styleUrl: './agenda.css'
 })
-export class Agenda {
+export class Agenda implements OnInit {
 
   dataAtual = new Date();
   calendarioAberto = false;
@@ -38,30 +40,164 @@ export class Agenda {
   modalExcluirAberto = false;
 
   tipoVisualizacao: 'dia' | 'semana' | 'mes' = 'semana';
-  agendamentoSelecionado: Agendamento | null = null;
 
-  agendamentos: Agendamento[] = [
-    {
-      id: 1,
-      titulo: 'Corte de cabelo',
-      cliente: 'Maria Silva',
-      data: new Date(2026, 8, 29),
-      inicio: '08:00',
-      fim: '09:00',
-      tipo: 'Corte',
-      descricao: 'Cliente prefere corte curto.'
-    },
-    {
-      id: 2,
-      titulo: 'Limpeza de pele',
-      cliente: 'Juliana Costa',
-      data: new Date(2026, 8, 29),
-      inicio: '10:00',
-      fim: '11:00',
-      tipo: 'Estética',
-      descricao: ''
+  agendamentoSelecionado: AgendaResponseDTO | null = null;
+  agendamentos: AgendaResponseDTO[] = []
+
+  // agendamentos: Agendamento[] = [
+  //   {
+  //     id: 1,
+  //     titulo: 'Corte de cabelo',
+  //     cliente: 'Maria Silva',
+  //     data: new Date(2026, 8, 29),
+  //     inicio: '08:00',
+  //     fim: '09:00',
+  //     tipo: 'Corte',
+  //     descricao: 'Cliente prefere corte curto.'
+  //   },
+  //   {
+  //     id: 2,
+  //     titulo: 'Limpeza de pele',
+  //     cliente: 'Juliana Costa',
+  //     data: new Date(2026, 8, 29),
+  //     inicio: '10:00',
+  //     fim: '11:00',
+  //     tipo: 'Estética',
+  //     descricao: ''
+  //   }
+  // ];
+
+  constructor(private agendaService: AgendaService) {}
+
+  ngOnInit(): void {
+      this.listarAgendamentos();
+  }
+
+  listarAgendamentos(): void {
+    this.agendaService.listar().subscribe({
+      next: (agendamentos) => {
+        console.log('Agendamentos recebidos: ', agendamentos);
+        this.agendamentos = agendamentos;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamentos:', erro);
+      }
+    })
+  }
+
+  buscarPorId(id: number): void {
+    this.agendaService.buscarPorId(id).subscribe({
+      next: (agendamento) => {
+        console.log('Agendamento encontrado:', agendamento);
+        this.agendamentoSelecionado = agendamento;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamento:', erro);
+      }
+    });
+  }
+
+  buscarPorCliente(idCliente: number): void {
+    this.agendaService.buscarPorCliente(idCliente).subscribe({
+      next: (agendamentos) => {
+        console.log('Agendamentos do cliente:', agendamentos);
+        this.agendamentos = agendamentos;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamentos do cliente:', erro);
+      }
+    });
+  }
+
+  buscarPorServico(idServico: number): void {
+    this.agendaService.buscarPorServico(idServico).subscribe({
+      next: (agendamentos) => {
+        console.log('Agendamentos do serviço:', agendamentos);
+        this.agendamentos = agendamentos;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamentos do serviço:', erro);
+      }
+    });
+  }
+
+  buscarPorData(data: string): void {
+    this.agendaService.buscarPorData(data).subscribe({
+      next: (agendamentos) => {
+        console.log('Agendamentos da data:', agendamentos);
+        this.agendamentos = agendamentos;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamentos por data:', erro);
+      }
+    });
+  }
+
+   buscarPorPeriodo(dataInicio: string, dataFim: string): void {
+    this.agendaService.buscarPorPeriodo(dataInicio, dataFim).subscribe({
+      next: (agendamentos) => {
+        console.log('Agendamentos do período:', agendamentos);
+        this.agendamentos = agendamentos;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar agendamentos por período:', erro);
+      }
+    });
+  }
+
+  adicionarAgendamento(agendamento: AgendaDTO): void {
+    this.agendaService.cadastrar(agendamento).subscribe({
+      next: (novoAgendamento) => {
+        console.log('Agendamento cadastrado:', novoAgendamento);
+
+        this.fecharModalAgendamento();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao cadastrar agendamento:', erro);
+      }
+    });
+  }
+
+   editarAgendamento(agendamento: AgendaDTO): void {
+    if (!this.agendamentoSelecionado?.idAgendamento) {
+      console.error('Agendamento não selecionado para edição.');
+      return;
     }
-  ];
+
+    this.agendaService
+      .atualizar(
+        this.agendamentoSelecionado.idAgendamento,
+        agendamento
+      )
+      .subscribe({
+        next: (agendamentoAtualizado) => {
+          console.log('Agendamento atualizado:', agendamentoAtualizado);
+
+          this.fecharModalEdicao();
+          this.listarAgendamentos();
+        },
+        error: (erro) => {
+          console.error('Erro ao atualizar agendamento:', erro);
+        }
+      });
+  }
+
+  excluirAgendamento(agendamento: AgendaResponseDTO): void {
+    console.log('Agendamento a excluir:', agendamento);
+
+    this.agendaService.excluir(agendamento.idAgendamento).subscribe({
+      next: () => {
+        console.log('Agendamento excluído com sucesso.');
+
+        this.fecharModalExclusao();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir agendamento:', erro);
+      }
+    });
+  }
 
   get tituloPeriodo(): string {
     if (this.tipoVisualizacao === 'dia') {
@@ -146,17 +282,12 @@ export class Agenda {
     this.modalAgendamentoAberto = false;
   }
 
-  salvarAgendamento(agendamento: Agendamento) {
-    console.log('Novo agendamento:', agendamento);
-
-    agendamento.id = this.agendamentos.length + 1;
-
-    this.agendamentos.push(agendamento);
-
-    this.modalAgendamentoAberto = false;
+  selecionarAgendamento(agendamento: AgendaResponseDTO): void {
+    this.agendamentoSelecionado = agendamento;
+    this.modalEditarAberto = true;
   }
 
-  selecionarAgendamento(agendamento: Agendamento): void {
+  abrirModalEdicao(agendamento: AgendaResponseDTO): void {
     this.agendamentoSelecionado = agendamento;
     this.modalEditarAberto = true;
   }
@@ -166,15 +297,7 @@ export class Agenda {
     this.agendamentoSelecionado = null;
   }
 
-  salvarEdicao(dados: any): void {
-    this.agendamentos = this.agendamentos.map(item =>
-      item.id === dados.id ? dados : item
-    );
-
-    this.fecharModalEdicao();
-  }
-
-  abrirModalExclusao(agendamento: Agendamento): void {
+  abrirModalExclusao(agendamento: AgendaResponseDTO): void {
     this.agendamentoSelecionado = agendamento;
     this.modalEditarAberto = false;
     this.modalExcluirAberto = true;
@@ -187,12 +310,7 @@ export class Agenda {
 
   confirmarExclusao(): void {
     if (!this.agendamentoSelecionado) return;
-
-    const id = this.agendamentoSelecionado.id;
-
-    this.agendamentos = this.agendamentos.filter(item => item.id !== id);
-
-    this.fecharModalExclusao();
+    this.excluirAgendamento(this.agendamentoSelecionado);
   }
 
   private inicioDaSemana(data: Date): Date {

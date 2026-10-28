@@ -3,7 +3,7 @@ export interface AgendaResponseDTO {
     data: string;
     horaInicio: string;
     horaFim: string;
-    decricao: string;
+    descricao: string;
     valor: number;
     desconto: number;
     finalizado: boolean;
