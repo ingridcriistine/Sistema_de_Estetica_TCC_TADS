@@ -4,8 +4,10 @@
     <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col gap-6 p-8 px-12">
         <div class="w-full h-full flex flex-col bg-white rounded-lg p-6 shadow-md">
             <app-title-filter titulo="Produtos" descricao="Lista de produtos cadastrados."
-                tituloBotao="Adicionar produto" placeholder="Buscar produto ou tipo" [mostrarFiltro]="true"
-                placeholderFiltro="Filtrar por tipo" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarProduto()"
+                tituloBotao="Adicionar produto" placeholder="Buscar produto ou tipo" [mostrarFiltro]="abaSelecionada === 'produtos'"
+                [placeholder]="abaSelecionada === 'produtos'
+                ? 'Buscar produto ou tipo'
+                : 'Buscar tipo'" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarProduto()"
                 (buscaChange)="buscar($event)" (filtroChange)="filtrar($event)">
             </app-title-filter>
 
