@@ -1,50 +1,99 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { Agendamento } from '../../models/agendamento';
+
+import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
+import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
+
+import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
+import { ClienteService } from '../../../../services/cliente/cliente.service';
+
+interface ServicoMock {
+  idServico: number;
+  nome: string;
+  valor: number;
+}
 
 @Component({
   selector: 'app-modal-editar-agendamento',
   standalone: true,
-  imports: [ReactiveFormsModule, MatIconModule],
+  imports: [
+    ReactiveFormsModule,
+    MatIconModule
+  ],
   templateUrl: './modal-editar-agendamento.html',
   styleUrl: './modal-editar-agendamento.css'
 })
-export class ModalEditarAgendamento implements OnChanges {
+export class ModalEditarAgendamento implements OnInit, OnChanges {
 
-  @Input() agendamento: Agendamento | null = null;
+  @Input() agendamento: AgendaResponseDTO | null = null;
 
   @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<Agendamento>();
-  @Output() delete = new EventEmitter<Agendamento>();
+  @Output() save = new EventEmitter<AgendaDTO>();
+  @Output() delete = new EventEmitter<AgendaResponseDTO>();
+
+  clientes: ClienteResponseDTO[] = [];
+
+  servicos: ServicoMock[] = [
+    {
+      idServico: 1,
+      nome: 'Massagem',
+      valor: 80
+    },
+    {
+      idServico: 2,
+      nome: 'Botox',
+      valor: 100
+    },
+    {
+      idServico: 3,
+      nome: 'Limpeza de pele',
+      valor: 120
+    }
+  ];
+
+  servicoSelecionado: ServicoMock | null = null;
 
   form = new FormGroup({
-    cliente: new FormControl('', Validators.required),
-    procedimento: new FormControl('', Validators.required),
-    inicio: new FormControl('', Validators.required),
-    fim: new FormControl('', Validators.required),
+    idCliente: new FormControl<number | null>(null, Validators.required),
+    idServico: new FormControl<number | null>(null, Validators.required),
+
+    descricao: new FormControl(''),
+
+    desconto: new FormControl<number>(0),
+
     data: new FormControl('', Validators.required),
+    horaInicio: new FormControl('', Validators.required),
+    horaFim: new FormControl('', Validators.required),
+
     pago: new FormControl(false),
     finalizado: new FormControl(false)
   });
 
-  clientes = [
-    { value: 'Maria Silva', label: 'Maria Silva' },
-    { value: 'Ana Souza', label: 'Ana Souza' },
-    { value: 'Juliana Costa', label: 'Juliana Costa' }
-  ];
+  constructor(
+    private clienteService: ClienteService
+  ) { }
 
-  procedimentos = [
-    { value: 'Botox', label: 'Botox' },
-    { value: 'Massagem', label: 'Massagem' },
-    { value: 'Limpeza de pele', label: 'Limpeza de pele' },
-    { value: 'Design de sobrancelhas', label: 'Design de sobrancelhas' }
-  ];
+  ngOnInit(): void {
+    this.listarClientes();
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['agendamento'] && this.agendamento) {
       this.preencherFormulario();
     }
+  }
+
+  listarClientes(): void {
+    this.clienteService.listar().subscribe({
+      next: (clientes) => {
+        console.log('Clientes recebidos:', clientes);
+        this.clientes = clientes;
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar clientes:', erro);
+      }
+    });
   }
 
   preencherFormulario(): void {
@@ -53,14 +102,40 @@ export class ModalEditarAgendamento implements OnChanges {
     }
 
     this.form.patchValue({
-      cliente: this.agendamento.cliente,
-      procedimento: this.agendamento.procedimento || this.agendamento.titulo,
-      inicio: this.agendamento.inicio,
-      fim: this.agendamento.fim,
-      data: this.formatarDataParaInput(this.agendamento.data),
+      idCliente: this.agendamento.idCliente,
+      idServico: this.agendamento.idServico,
+
+      descricao: this.agendamento.descricao,
+
+      desconto: this.agendamento.desconto ?? 0,
+
+      data: this.agendamento.data,
+      horaInicio: this.agendamento.horaInicio,
+      horaFim: this.agendamento.horaFim,
+
       pago: this.agendamento.pago ?? false,
       finalizado: this.agendamento.finalizado ?? false
     });
+
+    this.atualizarServicoSelecionado();
+  }
+
+  alterarServico(): void {
+    this.atualizarServicoSelecionado();
+  }
+
+  atualizarServicoSelecionado(): void {
+    const idServico = this.form.controls.idServico.value;
+
+    if (!idServico) {
+      this.servicoSelecionado = null;
+      return;
+    }
+
+    this.servicoSelecionado =
+      this.servicos.find(
+        servico => servico.idServico === idServico
+      ) ?? null;
   }
 
   salvar(): void {
@@ -69,27 +144,31 @@ export class ModalEditarAgendamento implements OnChanges {
       return;
     }
 
-    const value = this.form.getRawValue();
+    const valores = this.form.getRawValue();
 
-    const agendamentoAtualizado: Agendamento = {
-      ...this.agendamento,
-      cliente: value.cliente || '',
-      procedimento: value.procedimento || '',
-      titulo: value.procedimento || '',
-      inicio: value.inicio || '',
-      fim: value.fim || '',
-      data: value.data ? new Date(`${value.data}T00:00:00`) : this.agendamento.data,
-      pago: value.pago ?? false,
-      finalizado: value.finalizado ?? false
+    const agendamentoAtualizado: AgendaDTO = {
+      data: valores.data!,
+      horaInicio: valores.horaInicio!,
+      horaFim: valores.horaFim!,
+      descricao: valores.descricao ?? '',
+      desconto: valores.desconto ?? 0,
+      pago: valores.pago ?? false,
+      finalizado: valores.finalizado ?? false,
+      idCliente: valores.idCliente!,
+      idServico: valores.idServico!
     };
+
+    console.log('AgendaDTO para atualização:', agendamentoAtualizado);
 
     this.save.emit(agendamentoAtualizado);
   }
 
   excluir(): void {
-    if (this.agendamento) {
-      this.delete.emit(this.agendamento);
+    if (!this.agendamento) {
+      return;
     }
+
+    this.delete.emit(this.agendamento);
   }
 
   alternarStatus(status: 'pago' | 'finalizado'): void {
@@ -100,19 +179,5 @@ export class ModalEditarAgendamento implements OnChanges {
 
   fechar(): void {
     this.close.emit();
-  }
-
-  private formatarDataParaInput(data: Date | string): string {
-    const dataObj = data instanceof Date ? data : new Date(data);
-
-    if (isNaN(dataObj.getTime())) {
-      return '';
-    }
-
-    const ano = dataObj.getFullYear();
-    const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
-    const dia = String(dataObj.getDate()).padStart(2, '0');
-
-    return `${ano}-${mes}-${dia}`;
   }
 }

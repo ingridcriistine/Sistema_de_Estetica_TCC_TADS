@@ -1,13 +1,21 @@
 <div class="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
     <div class="bg-white rounded-xl shadow-lg w-[600px] max-h-[90vh] overflow-y-auto">
+
         <div class="flex items-center justify-between px-8 pt-6 pb-6">
             <div class="flex items-center gap-2">
-                <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">event</mat-icon>
-                <h2 class="font-semibold text-sm">Editar agendamento</h2>
+                <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">
+                    event
+                </mat-icon>
+
+                <h2 class="font-semibold text-sm">
+                    Editar agendamento
+                </h2>
             </div>
 
             <button type="button" (click)="fechar()" class="cursor-pointer">
-                <mat-icon class="!text-[20px]">close</mat-icon>
+                <mat-icon class="!text-[20px]">
+                    close
+                </mat-icon>
             </button>
         </div>
 
@@ -20,33 +28,76 @@
                         Cliente *
                     </label>
 
-                    <select formControlName="cliente"
+                    <select formControlName="idCliente"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">Selecione o cliente</option>
 
-                        @for (cliente of clientes; track cliente.value) {
-                        <option [value]="cliente.value">
-                            {{ cliente.label }}
+                        <option [ngValue]="null">
+                            Selecione o cliente
+                        </option>
+
+                        @for (cliente of clientes; track cliente.idCliente) {
+                        <option [ngValue]="cliente.idCliente">
+                            {{ cliente.nome }}
                         </option>
                         }
+
                     </select>
                 </div>
 
                 <div class="col-span-2">
                     <label class="block text-xs text-gray-700 mb-1">
-                        Procedimento *
+                        Serviço *
                     </label>
 
-                    <select formControlName="procedimento"
+                    <select formControlName="idServico" (change)="alterarServico()"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">Selecione o procedimento</option>
 
-                        @for (procedimento of procedimentos; track procedimento.value) {
-                        <option [value]="procedimento.value">
-                            {{ procedimento.label }}
+                        <option [ngValue]="null">
+                            Selecione o serviço
+                        </option>
+
+                        @for (servico of servicos; track servico.idServico) {
+                        <option [ngValue]="servico.idServico">
+                            {{ servico.nome }}
                         </option>
                         }
+
                     </select>
+                </div>
+
+                @if (servicoSelecionado) {
+                <div class="col-span-2 flex items-center gap-10">
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-semibold text-gray-800">
+                            Preço:
+                        </span>
+
+                        <span class="text-xs text-gray-700">
+                            R$ {{ servicoSelecionado.valor.toFixed(2).replace('.', ',') }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-semibold text-gray-800">
+                            Desconto:
+                        </label>
+
+                        <input type="number" formControlName="desconto" min="0" step="0.01"
+                            class="w-[90px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                    </div>
+
+                </div>
+                }
+
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-700 mb-1">
+                        Descrição
+                    </label>
+
+                    <textarea formControlName="descricao"
+                        class="w-full h-20 px-2 py-2 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500">
+          </textarea>
                 </div>
 
                 <div>
@@ -65,7 +116,7 @@
                         Hora de início *
                     </label>
 
-                    <input type="time" formControlName="inicio"
+                    <input type="time" formControlName="horaInicio"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                 </div>
 
@@ -74,7 +125,7 @@
                         Hora de fim *
                     </label>
 
-                    <input type="time" formControlName="fim"
+                    <input type="time" formControlName="horaFim"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                 </div>
 
@@ -83,9 +134,11 @@
                     <button type="button" (click)="alternarStatus('pago')"
                         [class.bg-[#b8e7b2]]="form.controls.pago.value" [class.bg-[#d6d6d6]]="!form.controls.pago.value"
                         class="flex items-center justify-center gap-1 px-4 py-2 rounded text-xs text-gray-800 hover:opacity-80 cursor-pointer">
+
                         <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">
                             {{ form.controls.pago.value ? 'check_box' : 'check_box_outline_blank' }}
                         </mat-icon>
+
                         Pago
                     </button>
 
@@ -93,9 +146,11 @@
                         [class.bg-[#b8e7b2]]="form.controls.finalizado.value"
                         [class.bg-[#d6d6d6]]="!form.controls.finalizado.value"
                         class="flex items-center justify-center gap-1 px-4 py-2 rounded text-xs text-gray-800 hover:opacity-80 cursor-pointer">
+
                         <mat-icon class="!text-[16px] !w-[16px] !h-[16px]">
                             {{ form.controls.finalizado.value ? 'flag' : 'outlined_flag' }}
                         </mat-icon>
+
                         Finalizado
                     </button>
 
@@ -118,5 +173,6 @@
             </div>
 
         </form>
+
     </div>
 </div>

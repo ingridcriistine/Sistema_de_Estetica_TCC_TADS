@@ -40,18 +40,19 @@
                         Cliente
                     </label>
 
-                    <select formControlName="cliente"
+                    <select formControlName="idCliente"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
 
-                        <option value="">
+                        <option [ngValue]="null">
                             Selecione
                         </option>
 
-                        @for (cliente of clientes; track cliente.value) {
-                        <option [value]="cliente.value">
-                            {{ cliente.label }}
+                        @for (cliente of clientes; track cliente.idCliente) {
+                        <option [ngValue]="cliente.idCliente">
+                            {{ cliente.nome }}
                         </option>
                         }
+
                     </select>
                 </div>
 
@@ -60,19 +61,46 @@
                         Serviço
                     </label>
 
-                    <select formControlName="servico"
+                    <select formControlName="idServico" (change)="alterarServico()"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">
+
+                        <option [ngValue]="null">
                             Selecione
                         </option>
 
-                        @for (servico of servicos; track servico.value) {
-                        <option [value]="servico.value">
-                            {{ servico.label }}
+                        @for (servico of servicos; track servico.idServico) {
+                        <option [ngValue]="servico.idServico">
+                            {{ servico.nome }}
                         </option>
                         }
+
                     </select>
                 </div>
+
+                @if (servicoSelecionado) {
+                <div class="col-span-2 flex items-center gap-10">
+
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs font-semibold text-gray-800">
+                            Preço:
+                        </span>
+
+                        <span class="text-xs text-gray-700">
+                            R$ {{ servicoSelecionado.valor.toFixed(2).replace('.', ',') }}
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        <label class="text-xs font-semibold text-gray-800">
+                            Desconto:
+                        </label>
+
+                        <input type="number" formControlName="desconto" min="0" step="0.01"
+                            class="w-[90px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                    </div>
+
+                </div>
+                }
 
                 <div class="col-span-2">
                     <label class="block text-xs text-gray-700 mb-1">
@@ -111,7 +139,7 @@
                             Data
                         </label>
 
-                        <input type="date"
+                        <input type="date" formControlName="data"
                             class="w-[250px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                     </div>
 
@@ -120,7 +148,7 @@
                             Hora de início
                         </label>
 
-                        <input type="time"
+                        <input type="time" formControlName="horaInicio"
                             class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                     </div>
 
@@ -129,7 +157,7 @@
                             Hora de fim
                         </label>
 
-                        <input type="time"
+                        <input type="time" formControlName="horaFim"
                             class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                     </div>
                 </div>

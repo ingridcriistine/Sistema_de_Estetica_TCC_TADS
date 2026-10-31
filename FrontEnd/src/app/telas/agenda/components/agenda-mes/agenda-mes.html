@@ -17,9 +17,9 @@
                     </div>
 
                     <div class="flex flex-col gap-1">
-                        @for (agendamento of getAgendamentos(dia); track agendamento.id) {
+                        @for (agendamento of getAgendamentos(dia); track agendamento.idAgendamento) {
                             <button type="button" (click)="selecionarAgendamento(agendamento)" class="w-full bg-[#dcf6f7] border-l-2 border-[#8dd7db] rounded px-2 text-left hover:bg-[#8dd7db] cursor-pointer">
-                                <p class="text-[8px] font-semibold truncate">{{ agendamento.inicio }} -{{ agendamento.titulo }}</p>
+                                <p class="text-[8px] font-semibold truncate">{{ agendamento.horaInicio }} -{{ agendamento.servico }}</p>
                             </button>
                         }
                     </div>

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Agendamento } from '../../models/agendamento';
+import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
 
 @Component({
   selector: 'app-agenda-mes',
@@ -12,9 +12,9 @@ import { Agendamento } from '../../models/agendamento';
 export class AgendaMes {
 
   @Input() data = new Date();
-  @Input() agendamentos: Agendamento[] = [];
+  @Input() agendamentos: AgendaResponseDTO[] = [];
 
-  @Output() agendamentoClick = new EventEmitter<Agendamento>();
+  @Output() agendamentoClick = new EventEmitter<AgendaResponseDTO>();
 
   get diasCalendario(): (Date | null)[] {
     const primeiroDia = new Date(this.data.getFullYear(), this.data.getMonth(), 1);
@@ -37,17 +37,19 @@ export class AgendaMes {
     return dias;
   }
 
-  getAgendamentos(data: Date): Agendamento[] {
+  getAgendamentos(data: Date): AgendaResponseDTO [] {
     return this.agendamentos.filter(agendamento => this.mesmoDia(agendamento.data, data));
   }
 
-  mesmoDia(data1: Date, data2: Date): boolean {
-    return data1.getFullYear() === data2.getFullYear() &&
-      data1.getMonth() === data2.getMonth() &&
-      data1.getDate() === data2.getDate();
+  mesmoDia(dataAgendamento: string, dataComparacao: Date): boolean {
+    const [ano, mes, dia] = dataAgendamento.split('-').map(Number);
+
+    return ano === dataComparacao.getFullYear() &&
+      mes - 1 === dataComparacao.getMonth() &&
+      dia === dataComparacao.getDate();
   }
 
-  selecionarAgendamento(agendamento: Agendamento) {
+  selecionarAgendamento(agendamento: AgendaResponseDTO ) {
     this.agendamentoClick.emit(agendamento);
   }
 }
