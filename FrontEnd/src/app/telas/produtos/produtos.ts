@@ -9,6 +9,9 @@ import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 import { TipoService } from '../../services/tipo/tipo.service';
 import { TipoResponseDTO } from '../../models/tipo/tipo-response.dto';
 import { TipoDTO } from '../../models/tipo/tipo.dto';
+import { ProdutoService } from '../../services/produto/produto.service';
+import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
+import { ProdutoDTO } from '../../models/produto/produto.dto';
 
 @Component({
   selector: 'app-produtos',
@@ -38,68 +41,20 @@ export class Produtos {
   produtoSelecionado: any = null;
   tipoSelecionado: any = null;
 
-  produtos = [
-    {
-      id: 1,
-      tipo: {
-        nome: 'Descartáveis',
-        cor: '#7FE6E1'
-      },
-      nome: 'Touca descartável',
-      descricao: 'Touca descartável para procedimentos estéticos',
-      quantidadeMinima: 20
-    },
-    {
-      id: 2,
-      tipo: {
-        nome: 'Cosméticos',
-        cor: '#A200FF'
-      },
-      nome: 'Creme facial',
-      descricao: 'Creme hidratante para tratamento facial',
-      quantidadeMinima: 5
-    },
-    {
-      id: 3,
-      tipo: {
-        nome: 'Descartáveis',
-        cor: '#7FE6E1'
-      },
-      nome: 'Luvas descartáveis',
-      descricao: 'Luvas para utilização durante procedimentos',
-      quantidadeMinima: 30
-    },
-    {
-      id: 4,
-      tipo: {
-        nome: 'Cosméticos',
-        cor: '#A200FF'
-      },
-      nome: 'Protetor solar',
-      descricao: 'Protetor solar para procedimentos faciais',
-      quantidadeMinima: 10
-    },
-    {
-      id: 5,
-      tipo: {
-        nome: 'Higiene',
-        cor: '#A9A9A9'
-      },
-      nome: 'Sabonete líquido',
-      descricao: 'Sabonete líquido para higiene pessoal',
-      quantidadeMinima: 15
-    }
-  ];
-
+  produtos: ProdutoResponseDTO[] = [];
   tipos: TipoResponseDTO[] = [];
 
-  constructor(private tipoService: TipoService) { }
+  constructor(
+    private tipoService: TipoService,
+    private produtoService: ProdutoService
+  ) { }
 
   ngOnInit(): void {
-    this.listarTipos();
+    this.carregarTipos();
+    this.carregarProdutos();
   }
 
-  listarTipos(): void {
+  carregarTipos(): void {
     this.tipoService.listar().subscribe({
       next: (tipos) => {
         this.tipos = tipos;
@@ -110,28 +65,30 @@ export class Produtos {
     });
   }
 
+  carregarProdutos(): void {
+    this.produtoService.listar().subscribe({
+      next: (produtos) => {
+        this.produtos = produtos;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar produtos:', erro);
+      }
+    });
+  }
+
   produtoColumns: TableColumn[] = [
     {
       title: 'Tipo',
       field: 'tipo',
       type: 'badge',
       displayConfig: {
-        labelField: 'categoria',
-        colorField: 'corCategoria'
+        labelField: 'tipo',
+        colorField: 'corTipo'
       }
     },
-    {
-      title: 'Nome',
-      field: 'nome'
-    },
-    {
-      title: 'Descrição',
-      field: 'descricao'
-    },
-    {
-      title: 'Quantidade Mínima',
-      field: 'quantidadeMinima'
-    }
+    { title: 'Nome', field: 'nome' },
+    { title: 'Descrição', field: 'descricao' },
+    { title: 'Quantidade Mínima', field: 'estoqueMin' }
   ];
 
   tipoColumns: TableColumn[] = [
@@ -146,36 +103,40 @@ export class Produtos {
     }
   ];
 
-  produtoFields: ModalField[] = [
+  get produtoFields(): ModalField[] {
+  return [
     {
-      name: 'tipo',
+      name: 'idTipo',
       label: 'Tipo',
       type: 'select',
-      options: [
-        { label: 'Descartáveis', value: 'Descartáveis' },
-        { label: 'Cosméticos', value: 'Cosméticos' },
-        { label: 'Higiene', value: 'Higiene' },
-        { label: 'Equipamentos', value: 'Equipamentos' }
-      ],
-      colSpan: 2
+      required: true,
+      colSpan: 2,
+      options: this.tipos.map(tipo => ({
+        label: tipo.descricao,
+        value: tipo.idTipo
+      }))
     },
     {
       name: 'nome',
       label: 'Nome',
-      type: 'text'
+      type: 'text',
+      required: true
     },
     {
-      name: 'quantidadeMinima',
-      label: 'Quantidade Mínima',
-      type: 'number'
+      name: 'estoqueMin',
+      label: 'Quantidade mínima',
+      type: 'number',
+      required: true
     },
     {
       name: 'descricao',
       label: 'Descrição',
       type: 'textarea',
+      required: true,
       colSpan: 2
-    },
+    }
   ];
+}
 
   tipoFields: ModalField[] = [
     {
@@ -226,12 +187,12 @@ export class Produtos {
     return this.produtos.filter(produto => {
       const correspondeBusca =
         !termo ||
-        produto.tipo.nome.toLowerCase().includes(termo) ||
-        produto.nome.toLowerCase().includes(termo)
+        produto.tipo.toLowerCase().includes(termo) ||
+        produto.nome.toLowerCase().includes(termo);
 
       const correspondeTipo =
         !this.filtro ||
-        produto.tipo.nome === this.filtro;
+        produto.tipo === this.filtro;
 
       return correspondeBusca && correspondeTipo;
     });
@@ -285,7 +246,7 @@ export class Produtos {
     this.modalAdicionarTipoAberto = false;
   }
 
-  abrirModalEdicaoProduto(produto: any) {
+  abrirModalEdicaoProduto(produto: ProdutoResponseDTO) {
     this.produtoSelecionado = produto;
     this.modalEdicaoProdutoAberto = true;
   }
@@ -295,7 +256,7 @@ export class Produtos {
     this.produtoSelecionado = null;
   }
 
-  abrirModalEdicaoTipo(tipo: any) {
+  abrirModalEdicaoTipo(tipo: TipoResponseDTO) {
     this.tipoSelecionado = tipo;
     this.modalEdicaoTipoAberto = true;
   }
@@ -305,14 +266,23 @@ export class Produtos {
     this.tipoSelecionado = null;
   }
 
-  adicionarProduto(produto: any) {
-    console.log('Abrir modal de adicionar produto', produto);
+  adicionarProduto(produto: ProdutoDTO) {
+    this.produtoService.cadastrar(produto).subscribe({
+      next: () => {
+        this.carregarProdutos();
+        this.fecharModalAdicionarProduto();
+      },
+      error: (erro) => {
+        const mensagem = erro.error?.message || 'Erro ao cadastrar produto.';
+        alert(mensagem);
+      }
+    });
   }
 
   adicionarTipo(tipo: TipoDTO) {
     this.tipoService.cadastrar(tipo).subscribe({
       next: () => {
-        this.listarTipos();
+        this.carregarTipos();
         this.fecharModalAdicionarTipo();
       },
       error: (erro) => {
@@ -328,16 +298,31 @@ export class Produtos {
     console.log('Visualizar produto:', item);
   }
 
-  editarProduto(item: any) {
-    this.produtoSelecionado = item;
+  editarProduto(produto: ProdutoDTO) {
+    const id = this.produtoSelecionado.idProduto;
+
+    this.produtoService.atualizar(id, produto).subscribe({
+      next: () => {
+        this.carregarProdutos();
+        this.fecharModalEdicaoProduto();
+      },
+      error: (erro) => {
+        const mensagem = erro.error?.message || 'Erro ao editar produto.';
+        alert(mensagem);
+      }
+    });
   }
 
-  excluirProduto(item: any) {
-    console.log('Excluir produto:', item);
-  }
-
-  visualizarTipo(item: any) {
-    console.log('Visualizar tipo:', item);
+  excluirProduto(produto: ProdutoResponseDTO) {
+    this.produtoService.excluir(produto.idProduto).subscribe({
+      next: () => {
+        this.carregarProdutos();
+      },
+      error: (erro) => {
+        const mensagem = erro.error?.message || 'Erro ao excluir produto.';
+        alert(mensagem);
+      }
+    });
   }
 
   editarTipo(tipo: TipoDTO) {
@@ -349,7 +334,7 @@ export class Produtos {
 
     this.tipoService.atualizar(id, tipo).subscribe({
       next: () => {
-        this.listarTipos();
+        this.carregarTipos();
         this.fecharModalEdicaoTipo();
       },
       error: (erro) => {
@@ -364,7 +349,7 @@ export class Produtos {
   excluirTipo(tipo: TipoResponseDTO) {
     this.tipoService.excluir(tipo.idTipo).subscribe({
       next: () => {
-        this.listarTipos();
+        this.carregarTipos();
       },
       error: (erro) => {
         console.error('Erro ao excluir tipo:', erro);

@@ -8,6 +8,7 @@ public class ProdutoResponseDTO {
     private int estoqueMin;
     private Long idTipo;
     private String tipo;
+    private String corTipo;
 
     public ProdutoResponseDTO() {
     }
@@ -18,7 +19,8 @@ public class ProdutoResponseDTO {
             String descricao,
             int estoqueMin,
             Long idTipo,
-            String tipo) {
+            String tipo,
+            String corTipo) {
 
         this.idProduto = idProduto;
         this.nome = nome;
@@ -26,6 +28,7 @@ public class ProdutoResponseDTO {
         this.estoqueMin = estoqueMin;
         this.idTipo = idTipo;
         this.tipo = tipo;
+        this.corTipo = corTipo;
     }
 
     public Long getIdProduto() {
@@ -50,5 +53,9 @@ public class ProdutoResponseDTO {
 
     public String getTipo() {
         return tipo;
+    }
+
+    public String getCorTipo() {
+        return corTipo;
     }
 }

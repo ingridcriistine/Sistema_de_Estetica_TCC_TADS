@@ -10,4 +10,5 @@ public interface ProdutoRepository extends JpaRepository<Produto, Long> {
 
     Optional<Produto> findByNomeIgnoreCase(String nome);
 
+    Optional<Produto> findByNomeIgnoreCaseAndTipo_IdTipo(String nome, Long idTipo);
 }
