@@ -36,7 +36,7 @@
                         </option>
 
                         @for (option of field.options; track option.value) {
-                        <option [value]="option.value">
+                        <option [ngValue]="option.value">
                             {{ option.label }}
                         </option>
                         }

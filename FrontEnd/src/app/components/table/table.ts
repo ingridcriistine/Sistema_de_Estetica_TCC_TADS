@@ -3,10 +3,16 @@ import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../modal-exclusao/modal-exclusao';
 import { ChangeDetectorRef } from '@angular/core';
 
+export type TableColumnType = 'text' | 'number' | 'color' | 'badge';
+
 export interface TableColumn {
   title: string;
   field: string;
-  type?: 'text' | 'color' | 'category';
+  type?: TableColumnType;
+  displayConfig?: {
+    labelField?: string;
+    colorField?: string;
+  };
 }
 
 @Component({

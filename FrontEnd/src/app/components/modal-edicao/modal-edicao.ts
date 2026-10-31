@@ -54,9 +54,16 @@ export class ModalEdicao {
   get houveAlteracao(): boolean {
     const valoresAtuais = this.form.getRawValue() as Record<string, any>;
 
-    return Object.keys(this.valoresOriginais).some(
-      campo => valoresAtuais[campo] !== this.valoresOriginais[campo]
-    );
+    return this.fields.some(field => {
+      const valorAtual = valoresAtuais[field.name];
+      const valorOriginal = this.valoresOriginais[field.name];
+
+      if (field.type === 'number') {
+        return Number(valorAtual || 0) !== Number(valorOriginal || 0);
+      }
+
+      return String(valorAtual ?? '') !== String(valorOriginal ?? '');
+    });
   }
 
   onSave() {
