@@ -1,24 +1,87 @@
-<div class="w-full h-full border border-gray-200 rounded-lg overflow-auto">
-    <div class="grid grid-cols-[70px_1fr] min-w-[700px]">
-        <div class="border-r border-gray-200 bg-gray-50"></div>
-        <div class="h-12 flex items-center justify-center border-b border-gray-200 text-sm font-semibold text-gray-700">
-            {{ data | date:'EEEE, dd/MM' }}
+<div class="w-full h-full flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white">
+
+    <div class="grid grid-cols-[86px_1fr] bg-white border-b border-gray-200 z-30 pr-[10px]">
+
+        <div class="h-[64px] border-r border-gray-200"></div>
+
+        <div class="h-[64px] flex flex-col items-center justify-center">
+
+            <span class="text-[11px] font-medium text-gray-500">
+                {{ data | date:'EEEE' }}
+            </span>
+
+            <span class="text-[17px] font-semibold text-gray-800 mt-1">
+                {{ data | date:'dd/MM' }}
+            </span>
+
         </div>
 
-        @for (hora of horas; track hora) {
-        <div
-            class="h-16 border-r border-b border-gray-200 flex items-start justify-center pt-1 text-[10px] text-gray-500">
-            {{ hora }}:00
-        </div>
-
-        <div class="h-16 border-b border-gray-200 relative">
-            @if (buscarAgendamento(hora); as agendamento) {
-            <button type="button" (click)="selecionarAgendamento(agendamento)" class="absolute inset-x-1 top-1 h-14 bg-[#dcf6f7] border-l-4 border-[#8dd7db] rounded px-2 py-1 text-left hover:bg-[#8dd7db] cursor-pointer">
-                <p class="text-[9px] font-semibold text-gray-800 truncate">{{ agendamento.titulo }}</p>
-                <p class="text-[8px] text-gray-600 truncate">{{ agendamento.cliente }}</p>
-            </button>
-            }
-        </div>
-        }
     </div>
+
+    <div #scrollContainer class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden">
+
+        <div class="grid grid-cols-[86px_1fr]">
+
+            <div class="relative bg-white border-r border-gray-200" [style.height.px]="alturaTotal">
+
+                @for (hora of horas; track hora) {
+
+                <span class="absolute right-3 -translate-y-1/2 bg-white px-1 text-[10px] text-gray-500 z-10"
+                    [style.top.px]="hora * alturaHora">
+
+                    {{ formatarHora(hora) }}
+
+                </span>
+
+                }
+
+            </div>
+
+            <div class="relative bg-white" [style.height.px]="alturaTotal">
+
+                @for (hora of horas; track hora) {
+
+                <div class="absolute left-0 right-0 border-t border-gray-200/80 pointer-events-none"
+                    [style.top.px]="hora * alturaHora">
+                </div>
+
+                }
+
+                @for (
+                agendamento of agendamentosDoDia;
+                track agendamento.idAgendamento
+                ) {
+
+                <button type="button" (click)="selecionarAgendamento(agendamento)"
+                    class="absolute left-[6px] right-[6px] z-20 rounded-md px-3 py-2 text-left overflow-hidden cursor-pointer bg-[#dcf6f7] border-l-4 border-[#8dd7db] hover:brightness-95 transition"
+                    [style.top.px]="calcularTop(agendamento)" [style.height.px]="calcularAltura(agendamento)">
+
+                    <div class="text-[10px] font-semibold text-gray-900 truncate">
+                        {{ agendamento.servico }}
+                    </div>
+
+                    @if (calcularAltura(agendamento) >= 38) {
+                    <div class="text-[9px] text-gray-600 truncate mt-1">
+                        {{ agendamento.cliente }}
+                    </div>
+                    }
+
+                    @if (calcularAltura(agendamento) >= 58) {
+                    <div class="text-[9px] text-gray-500 mt-1">
+                        {{ agendamento.horaInicio.substring(0, 5) }}
+                        -
+                        {{ agendamento.horaFim.substring(0, 5) }}
+                    </div>
+                    }
+
+                </button>
+
+                }
+
+            </div>
+
+        </div>
+
+    </div>
+
 </div>

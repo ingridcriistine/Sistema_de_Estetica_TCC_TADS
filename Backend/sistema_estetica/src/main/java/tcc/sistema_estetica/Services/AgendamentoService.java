@@ -41,7 +41,6 @@ public class AgendamentoService {
     }
 
     // LISTAR TODOS
-
     public List<AgendamentoResponseDTO> listarTodos() {
 
         return agendamentoRepository.findAll()
@@ -51,7 +50,6 @@ public class AgendamentoService {
     }
 
     // BUSCAR POR ID
-
     public AgendamentoResponseDTO buscarPorId(Long id) {
 
         Agendamento agendamento = buscarEntidadePorId(id);
@@ -60,7 +58,6 @@ public class AgendamentoService {
     }
 
     // BUSCAR POR CLIENTE
-
     public List<AgendamentoResponseDTO> buscarPorCliente(Long idCliente) {
 
         return agendamentoRepository.findByClienteIdCliente(idCliente)
@@ -70,7 +67,6 @@ public class AgendamentoService {
     }
 
     // BUSCAR POR SERVIÇO
-
     public List<AgendamentoResponseDTO> buscarPorServico(Long idServico) {
 
         return agendamentoRepository.findByServicoIdServico(idServico)
@@ -80,7 +76,6 @@ public class AgendamentoService {
     }
 
     // BUSCAR POR DATA
-
     public List<AgendamentoResponseDTO> buscarPorData(LocalDate data) {
         return agendamentoRepository.findByData(data)
                 .stream()
@@ -89,7 +84,6 @@ public class AgendamentoService {
     }
 
     // BUSCAR POR PERÍODO
-
     public List<AgendamentoResponseDTO> buscarPorPeriodo(
             LocalDate dataInicio,
             LocalDate dataFim) {
@@ -102,17 +96,16 @@ public class AgendamentoService {
     }
 
     // CADASTRAR AGENDAMENTO ÚNICO
-
     public AgendamentoResponseDTO cadastrar(AgendamentoDTO dto) {
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
-                .orElseThrow(() ->
-                        new ClienteNotFoundException(
+                .orElseThrow(()
+                        -> new ClienteNotFoundException(
                                 "Cliente não encontrado."));
 
         Servico servico = servicoRepository.findById(dto.getIdServico())
-                .orElseThrow(() ->
-                        new ServicoNotFoundException(
+                .orElseThrow(()
+                        -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
 
         // O valor vem do preço cadastrado no serviço.
@@ -138,18 +131,17 @@ public class AgendamentoService {
     }
 
     // CADASTRAR PACOTE DE SESSÕES
-
     public List<AgendamentoResponseDTO> cadastrarPacote(
             AgendamentoPacoteDTO dto) {
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
-                .orElseThrow(() ->
-                        new ClienteNotFoundException(
+                .orElseThrow(()
+                        -> new ClienteNotFoundException(
                                 "Cliente não encontrado."));
 
         Servico servico = servicoRepository.findById(dto.getIdServico())
-                .orElseThrow(() ->
-                        new ServicoNotFoundException(
+                .orElseThrow(()
+                        -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
 
         BigDecimal valor = servico.getPreco();
@@ -199,7 +191,6 @@ public class AgendamentoService {
     }
 
     // ATUALIZAR
-
     public AgendamentoResponseDTO atualizar(
             Long id,
             AgendamentoDTO dto) {
@@ -207,13 +198,13 @@ public class AgendamentoService {
         Agendamento agendamento = buscarEntidadePorId(id);
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
-                .orElseThrow(() ->
-                        new ClienteNotFoundException(
+                .orElseThrow(()
+                        -> new ClienteNotFoundException(
                                 "Cliente não encontrado."));
 
         Servico servico = servicoRepository.findById(dto.getIdServico())
-                .orElseThrow(() ->
-                        new ServicoNotFoundException(
+                .orElseThrow(()
+                        -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
 
         agendamento.setData(dto.getData());
@@ -223,6 +214,8 @@ public class AgendamentoService {
         agendamento.setDesconto(dto.getDesconto());
         agendamento.setCliente(cliente);
         agendamento.setServico(servico);
+        agendamento.setPago(dto.getPago());
+        agendamento.setFinalizado(dto.getFinalizado());
 
         // Atualiza o valor caso o preço do serviço tenha mudado.
         agendamento.setValor(servico.getPreco());
@@ -233,7 +226,6 @@ public class AgendamentoService {
     }
 
     // EXCLUIR
-
     public void excluir(Long id) {
 
         Agendamento agendamento = buscarEntidadePorId(id);
@@ -242,17 +234,15 @@ public class AgendamentoService {
     }
 
     // BUSCAR ENTIDADE
-
     private Agendamento buscarEntidadePorId(Long id) {
 
         return agendamentoRepository.findById(id)
-                .orElseThrow(() ->
-                        new AgendamentoNotFoundException(
+                .orElseThrow(()
+                        -> new AgendamentoNotFoundException(
                                 "Agendamento não encontrado."));
     }
 
     // GERAR ID DO PACOTE
-
     private Long gerarIdPacote() {
 
         return UUID.randomUUID()
@@ -260,7 +250,6 @@ public class AgendamentoService {
     }
 
     // CONVERTER PARA RESPONSE DTO
-
     private AgendamentoResponseDTO toResponseDTO(
             Agendamento agendamento) {
 
@@ -284,6 +273,7 @@ public class AgendamentoService {
                 agendamento.getData(),
                 agendamento.getHoraInicio(),
                 agendamento.getHoraFim(),
+                agendamento.getDescricao(),
                 agendamento.getValor(),
                 agendamento.getDesconto(),
                 agendamento.isFinalizado(),
