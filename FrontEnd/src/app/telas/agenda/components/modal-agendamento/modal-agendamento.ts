@@ -5,19 +5,16 @@ import { MatIconModule } from '@angular/material/icon';
 
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
+import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
+import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
 import { ClienteService } from '../../../../services/cliente/cliente.service';
+import { ServicoService } from '../../../../services/servico/servico.service';
 
 interface Sessao {
   data: string;
   inicio: string;
   fim: string;
-}
-
-interface ServicoMock {
-  idServico: number;
-  nome: string;
-  valor: number;
 }
 
 @Component({
@@ -44,8 +41,8 @@ export class ModalAgendamento implements OnInit {
 
   clientes: ClienteResponseDTO[] = [];
 
-  // servicos: any[] = [];
-  servicoSelecionado: ServicoMock | null = null;
+  servicos: ServicoResponseDTO[] = [];
+  servicoSelecionado: ServicoResponseDTO | null = null;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -63,32 +60,14 @@ export class ModalAgendamento implements OnInit {
   });
 
   constructor(
-    private clienteService: ClienteService
-    // private servicoService: ServicoService
+    private clienteService: ClienteService,
+    private servicoService: ServicoService
   ) { }
 
   ngOnInit(): void {
     this.listarClientes();
-    // this.listarServicos();
+    this.listarServicos();
   }
-
-  servicos: ServicoMock[] = [
-    {
-      idServico: 1,
-      nome: 'Massagem',
-      valor: 80
-    },
-    {
-      idServico: 2,
-      nome: 'Botox',
-      valor: 100
-    },
-    {
-      idServico: 3,
-      nome: 'Limpeza de pele',
-      valor: 120
-    }
-  ];
 
   listarClientes(): void {
     this.clienteService.listar().subscribe({
@@ -102,17 +81,19 @@ export class ModalAgendamento implements OnInit {
     });
   }
 
-  // listarServicos(): void {
-  //   this.servicoService.listar().subscribe({
-  //     next: (servicos) => {
-  //       console.log('Serviços recebidos:', servicos);
-  //       this.servicos = servicos;
-  //     },
-  //     error: (erro) => {
-  //       console.error('Erro ao buscar serviços:', erro);
-  //     }
-  //   });
-  // }
+  listarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        console.log('Serviços recebidos:', servicos);
+        this.servicos = servicos;
+
+        this.atualizarServicoSelecionado();
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar serviços:', erro);
+      }
+    });
+  }
 
   selecionarAgendamentoUnico() {
     this.tipoAgendamento = 'unico';
@@ -163,8 +144,8 @@ export class ModalAgendamento implements OnInit {
     );
   }
 
-  alterarServico(): void {
-    const idServico = this.form.get('idServico')?.value;
+  atualizarServicoSelecionado(): void {
+    const idServico = this.form.controls.idServico.value;
 
     if (!idServico) {
       this.servicoSelecionado = null;
@@ -172,7 +153,9 @@ export class ModalAgendamento implements OnInit {
     }
 
     this.servicoSelecionado =
-      this.servicos.find(servico => servico.idServico === idServico) ?? null;
+      this.servicos.find(
+        servico => servico.idServico === idServico
+      ) ?? null;
   }
 
   alterarSessao(

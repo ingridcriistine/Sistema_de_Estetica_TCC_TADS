@@ -6,13 +6,11 @@ import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
 
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
-import { ClienteService } from '../../../../services/cliente/cliente.service';
+import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
+import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
-interface ServicoMock {
-  idServico: number;
-  nome: string;
-  valor: number;
-}
+import { ClienteService } from '../../../../services/cliente/cliente.service';
+import { ServicoService } from '../../../../services/servico/servico.service';
 
 @Component({
   selector: 'app-modal-editar-agendamento',
@@ -34,25 +32,8 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   clientes: ClienteResponseDTO[] = [];
 
-  servicos: ServicoMock[] = [
-    {
-      idServico: 1,
-      nome: 'Massagem',
-      valor: 80
-    },
-    {
-      idServico: 2,
-      nome: 'Botox',
-      valor: 100
-    },
-    {
-      idServico: 3,
-      nome: 'Limpeza de pele',
-      valor: 120
-    }
-  ];
-
-  servicoSelecionado: ServicoMock | null = null;
+  servicos: ServicoResponseDTO[] = [];
+  servicoSelecionado: ServicoResponseDTO | null = null;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -71,11 +52,13 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   });
 
   constructor(
-    private clienteService: ClienteService
+    private clienteService: ClienteService,
+    private servicoService: ServicoService
   ) { }
 
   ngOnInit(): void {
     this.listarClientes();
+    this.listarServicos();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -92,6 +75,21 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       },
       error: (erro) => {
         console.error('Erro ao buscar clientes:', erro);
+      }
+    });
+  }
+
+  listarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        console.log('Serviços recebidos:', servicos);
+
+        this.servicos = servicos;
+
+        this.atualizarServicoSelecionado();
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar serviços:', erro);
       }
     });
   }
@@ -117,10 +115,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       finalizado: this.agendamento.finalizado ?? false
     });
 
-    this.atualizarServicoSelecionado();
-  }
-
-  alterarServico(): void {
     this.atualizarServicoSelecionado();
   }
 
