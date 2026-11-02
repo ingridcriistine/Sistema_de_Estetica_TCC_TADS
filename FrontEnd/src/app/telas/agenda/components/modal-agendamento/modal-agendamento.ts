@@ -10,6 +10,7 @@ import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
 import { ClienteService } from '../../../../services/cliente/cliente.service';
 import { ServicoService } from '../../../../services/servico/servico.service';
+import { AgendaPacoteDTO } from '../../../../models/agenda/agenda-pacote.dto';
 
 interface Sessao {
   data: string;
@@ -31,18 +32,20 @@ interface Sessao {
 export class ModalAgendamento implements OnInit {
 
   @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<any>();
+  @Output() save = new EventEmitter<
+    | { tipo: 'unico'; dados: AgendaDTO }
+    | { tipo: 'pacote'; dados: AgendaPacoteDTO }
+  >();
 
   tipoAgendamento: 'unico' | 'pacote' | null = null;
-
   abaAtual: 'informacoes' | 'sessoes' = 'informacoes';
 
   sessoes: Sessao[] = [];
-
   clientes: ClienteResponseDTO[] = [];
-
   servicos: ServicoResponseDTO[] = [];
   servicoSelecionado: ServicoResponseDTO | null = null;
+
+  tentouSalvar = false;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -56,7 +59,7 @@ export class ModalAgendamento implements OnInit {
 
     desconto: new FormControl<number>(0),
 
-    quantidadeSessoes: new FormControl<number | null>(null)
+    quantidadeSessoes: new FormControl<number | null>(null, [Validators.required, Validators.min(1)])
   });
 
   constructor(
@@ -121,15 +124,14 @@ export class ModalAgendamento implements OnInit {
     this.atualizarSessoes();
   }
 
-  alterarQuantidadeSessoes(event: Event) {
+  alterarQuantidadeSessoes(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const quantidade = Number(input.value);
+    const quantidade = input.value === '' ? null : Number(input.value);
 
-    this.form.patchValue({
-      quantidadeSessoes: quantidade || null
-    });
+    this.form.controls.quantidadeSessoes.setValue(quantidade);
+    this.form.controls.quantidadeSessoes.markAsTouched();
 
-    this.criarSessoes(quantidade);
+    this.criarSessoes(quantidade ?? 0);
   }
 
   atualizarSessoes() {
@@ -172,13 +174,8 @@ export class ModalAgendamento implements OnInit {
       ) ?? null;
   }
 
-  alterarSessao(
-    index: number,
-    campo: 'data' | 'inicio' | 'fim',
-    event: Event
-  ) {
+  alterarSessao(index: number, campo: 'data' | 'inicio' | 'fim', event: Event): void {
     const input = event.target as HTMLInputElement;
-
     this.sessoes[index][campo] = input.value;
   }
 
@@ -190,34 +187,83 @@ export class ModalAgendamento implements OnInit {
     this.abaAtual = aba;
   }
 
-  salvar() {
+  salvar(): void {
+    this.tentouSalvar = true;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
+
+      if (this.tipoAgendamento === 'pacote') {
+        this.abaAtual = 'informacoes';
+      }
+
       return;
     }
 
     if (!this.tipoAgendamento) {
-      console.error('Selecione o tipo de agendamento.');
+      return;
+    }
+
+    if (this.tipoAgendamento === 'pacote' && !this.validarSessoes()) {
+      this.abaAtual = 'sessoes';
       return;
     }
 
     const valores = this.form.getRawValue();
 
-    const agendamento: AgendaDTO = {
-      data: valores.data!,
-      horaInicio: valores.horaInicio!,
-      horaFim: valores.horaFim!,
-      descricao: valores.descricao ?? '',
-      desconto: valores.desconto ?? 0,
-      idCliente: valores.idCliente!,
-      idServico: valores.idServico!,
-      pago: false,
-      finalizado: false
-    };
+    if (this.tipoAgendamento === 'unico') {
+      const agendamento: AgendaDTO = {
+        data: valores.data!,
+        horaInicio: valores.horaInicio!,
+        horaFim: valores.horaFim!,
+        descricao: valores.descricao ?? '',
+        desconto: valores.desconto ?? 0,
+        idCliente: valores.idCliente!,
+        idServico: valores.idServico!,
+        pago: false,
+        finalizado: false
+      };
 
-    console.log('AgendaDTO enviado:', agendamento);
+      this.save.emit({
+        tipo: 'unico',
+        dados: agendamento
+      });
 
-    this.save.emit(agendamento);
+      return;
+    }
+
+    if (this.tipoAgendamento === 'pacote') {
+      if (this.sessoes.length === 0) {
+        console.error('Adicione pelo menos uma sessão.');
+        return;
+      }
+
+      const sessoesValidas = this.sessoes.every(sessao =>
+        !!sessao.data && !!sessao.inicio && !!sessao.fim
+      );
+
+      if (!sessoesValidas) {
+        console.error('Preencha a data e os horários de todas as sessões.');
+        return;
+      }
+
+      const pacote: AgendaPacoteDTO = {
+        descricao: valores.descricao ?? '',
+        desconto: valores.desconto ?? 0,
+        idCliente: valores.idCliente!,
+        idServico: valores.idServico!,
+        sessoes: this.sessoes.map(sessao => ({
+          data: sessao.data,
+          horaInicio: sessao.inicio,
+          horaFim: sessao.fim
+        }))
+      };
+
+      this.save.emit({
+        tipo: 'pacote',
+        dados: pacote
+      });
+    }
   }
 
   fechar() {
@@ -260,6 +306,81 @@ export class ModalAgendamento implements OnInit {
     agora.setMinutes(Math.ceil(agora.getMinutes() / 30) * 30, 0, 0);
 
     return `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+  }
+
+  sessaoCampoInvalido(
+    index: number,
+    campo: 'data' | 'inicio' | 'fim'
+  ): boolean {
+    if (!this.tentouSalvar) {
+      return false;
+    }
+
+    const sessao = this.sessoes[index];
+
+    if (!sessao) {
+      return false;
+    }
+
+    if (!sessao[campo]) {
+      return true;
+    }
+
+    if (
+      (campo === 'inicio' || campo === 'fim') &&
+      sessao.inicio &&
+      sessao.fim &&
+      sessao.inicio >= sessao.fim
+    ) {
+      return true;
+    }
+
+    return false;
+  }
+
+  mensagemErroSessao(
+    index: number,
+    campo: 'data' | 'inicio' | 'fim'
+  ): string {
+    const sessao = this.sessoes[index];
+
+    if (!sessao) {
+      return '';
+    }
+
+    if (!sessao[campo]) {
+      return 'Este campo é obrigatório.';
+    }
+
+    if (
+      (campo === 'inicio' || campo === 'fim') &&
+      sessao.inicio &&
+      sessao.fim &&
+      sessao.inicio >= sessao.fim
+    ) {
+      return 'O horário de fim deve ser posterior ao início.';
+    }
+
+    return '';
+  }
+
+  validarSessoes(): boolean {
+    if (this.sessoes.length === 0) {
+      return false;
+    }
+
+    return this.sessoes.every(sessao =>
+      !!sessao.data &&
+      !!sessao.inicio &&
+      !!sessao.fim &&
+      sessao.inicio < sessao.fim
+    );
+  }
+
+  quantidadeInvalida(): boolean {
+    const control = this.form.controls.quantidadeSessoes;
+
+    return control.invalid && (control.touched || this.tentouSalvar);
   }
 
 }

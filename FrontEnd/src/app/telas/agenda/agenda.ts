@@ -44,33 +44,10 @@ export class Agenda implements OnInit {
   agendamentoSelecionado: AgendaResponseDTO | null = null;
   agendamentos: AgendaResponseDTO[] = []
 
-  // agendamentos: Agendamento[] = [
-  //   {
-  //     id: 1,
-  //     titulo: 'Corte de cabelo',
-  //     cliente: 'Maria Silva',
-  //     data: new Date(2026, 8, 29),
-  //     inicio: '08:00',
-  //     fim: '09:00',
-  //     tipo: 'Corte',
-  //     descricao: 'Cliente prefere corte curto.'
-  //   },
-  //   {
-  //     id: 2,
-  //     titulo: 'Limpeza de pele',
-  //     cliente: 'Juliana Costa',
-  //     data: new Date(2026, 8, 29),
-  //     inicio: '10:00',
-  //     fim: '11:00',
-  //     tipo: 'Estética',
-  //     descricao: ''
-  //   }
-  // ];
-
-  constructor(private agendaService: AgendaService) {}
+  constructor(private agendaService: AgendaService) { }
 
   ngOnInit(): void {
-      this.listarAgendamentos();
+    this.listarAgendamentos();
   }
 
   listarAgendamentos(): void {
@@ -133,7 +110,7 @@ export class Agenda implements OnInit {
     });
   }
 
-   buscarPorPeriodo(dataInicio: string, dataFim: string): void {
+  buscarPorPeriodo(dataInicio: string, dataFim: string): void {
     this.agendaService.buscarPorPeriodo(dataInicio, dataFim).subscribe({
       next: (agendamentos) => {
         console.log('Agendamentos do período:', agendamentos);
@@ -145,21 +122,35 @@ export class Agenda implements OnInit {
     });
   }
 
-  adicionarAgendamento(agendamento: AgendaDTO): void {
-    this.agendaService.cadastrar(agendamento).subscribe({
-      next: (novoAgendamento) => {
-        console.log('Agendamento cadastrado:', novoAgendamento);
+  adicionarAgendamento(evento: any): void {
+    if (evento.tipo === 'unico') {
+      this.agendaService.cadastrar(evento.dados).subscribe({
+        next: () => {
+          this.modalAgendamentoAberto = false;
+          this.listarAgendamentos();
+        },
+        error: erro => {
+          console.error('Erro ao cadastrar agendamento:', erro);
+        }
+      });
 
-        this.fecharModalAgendamento();
-        this.listarAgendamentos();
-      },
-      error: (erro) => {
-        console.error('Erro ao cadastrar agendamento:', erro);
-      }
-    });
+      return;
+    }
+
+    if (evento.tipo === 'pacote') {
+      this.agendaService.cadastrarPacote(evento.dados).subscribe({
+        next: () => {
+          this.modalAgendamentoAberto = false;
+          this.listarAgendamentos();
+        },
+        error: erro => {
+          console.error('Erro ao cadastrar pacote:', erro);
+        }
+      });
+    }
   }
 
-   editarAgendamento(agendamento: AgendaDTO): void {
+  editarAgendamento(agendamento: AgendaDTO): void {
     if (!this.agendamentoSelecionado?.idAgendamento) {
       console.error('Agendamento não selecionado para edição.');
       return;
