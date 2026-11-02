@@ -88,18 +88,18 @@
       <div class="flex-1 min-h-0 overflow-hidden">
 
         @if (tipoVisualizacao === 'dia') {
-        <app-agenda-dia [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
+        <app-agenda-dia [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
         </app-agenda-dia>
         }
 
         @if (tipoVisualizacao === 'semana') {
-        <app-agenda-semana [data]="dataAtual" [agendamentos]="agendamentos"
+        <app-agenda-semana [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos"
           (agendamentoClick)="abrirModalEdicao($event)">
         </app-agenda-semana>
         }
 
         @if (tipoVisualizacao === 'mes') {
-        <app-agenda-mes [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
+        <app-agenda-mes [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
         </app-agenda-mes>
         }
       </div>

@@ -50,9 +50,11 @@
 
                 @for (layout of layoutsDoDia; track layout.agendamento.idAgendamento) {
                 <button type="button" (click)="selecionarAgendamento(layout.agendamento)"
-                    class="absolute z-20 rounded-md px-2 py-2 text-left overflow-hidden cursor-pointer bg-[#dcf6f7] border-l-4 border-[#8dd7db] hover:brightness-95 transition"
-                    [style.top.px]="layout.top" [style.height.px]="layout.height" [style.left.%]="layout.left"
-                    [style.width.%]="layout.width">
+                    class="card-agendamento absolute z-20 rounded-md px-2 py-2 text-left overflow-hidden cursor-pointer border-l-4 hover:brightness-95 transition"
+                    [style.backgroundColor]="obterCorServico(layout.agendamento.idServico)"
+                    [style.borderLeftColor]="obterCorBorda(layout.agendamento.idServico)" [style.top.px]="layout.top"
+                    [style.height.px]="layout.height" [style.left.%]="layout.left" [style.width.%]="layout.width">
+
                     <div class="text-[10px] font-semibold text-gray-900 truncate">
                         {{ layout.agendamento.servico }}
                     </div>

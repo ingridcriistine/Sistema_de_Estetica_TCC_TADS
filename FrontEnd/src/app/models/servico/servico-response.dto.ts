@@ -5,5 +5,5 @@ export interface ServicoResponseDTO {
   preco: number;
   idCategoria: number;
   categoria: string;
-  cor: string;
+  corCategoria: string;
 }

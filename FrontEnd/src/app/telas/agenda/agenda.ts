@@ -13,6 +13,8 @@ import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
 import { AgendaService } from '../../services/agenda/agenda.service';
 import { AgendaDTO } from '../../models/agenda/agenda.dto';
+import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
+import { ServicoService } from '../../services/servico/servico.service';
 
 @Component({
   selector: 'app-agenda',
@@ -50,10 +52,13 @@ export class Agenda implements OnInit {
   agendamentoSelecionado: AgendaResponseDTO | null = null;
   agendamentos: AgendaResponseDTO[] = []
 
-  constructor(private agendaService: AgendaService) { }
+  servicos: ServicoResponseDTO[] = [];
+
+  constructor(private agendaService: AgendaService, private servicoService: ServicoService) { }
 
   ngOnInit(): void {
     this.listarAgendamentos();
+    this.listarServicos();
   }
 
   listarAgendamentos(): void {
@@ -66,6 +71,17 @@ export class Agenda implements OnInit {
         console.error('Erro ao buscar agendamentos:', erro);
       }
     })
+  }
+
+  listarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        this.servicos = servicos;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar serviços:', erro);
+      }
+    });
   }
 
   buscarPorId(id: number): void {
@@ -454,4 +470,6 @@ export class Agenda implements OnInit {
     this.conflitoEdicaoDetectado = false;
     this.erroEdicao = null;
   }
+
+
 }
