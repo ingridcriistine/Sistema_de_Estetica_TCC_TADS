@@ -1,11 +1,12 @@
 package tcc.sistema_estetica.Services;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import tcc.sistema_estetica.DTOs.ServicoDTO;
 import tcc.sistema_estetica.DTOs.Response.ServicoResponseDTO;
+import tcc.sistema_estetica.DTOs.ServicoDTO;
 import tcc.sistema_estetica.Exceptions.CategoriaNotFoundException;
 import tcc.sistema_estetica.Exceptions.ServicoAlreadyExistsException;
 import tcc.sistema_estetica.Exceptions.ServicoNotFoundException;
@@ -33,12 +34,13 @@ public class ServicoService {
                 servico.getDescricao(),
                 servico.getPreco(),
                 servico.getCategoria().getIdCategoria(),
-                servico.getCategoria().getDescricao()
+                servico.getCategoria().getDescricao(),
+                servico.getCategoria().getCor()
         );
     }
 
     public List<ServicoResponseDTO> listarTodos() {
-        return servicoRepository.findAll()
+        return servicoRepository.findAllByOrderByIdServicoAsc()
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
@@ -60,10 +62,11 @@ public class ServicoService {
     }
 
     public ServicoResponseDTO cadastrar(ServicoDTO dto) {
-
-        verificarNomeDuplicado(dto.getNome());
+        validarServico(dto);
 
         Categoria categoria = buscarCategoriaPorId(dto.getIdCategoria());
+        
+        verificarNomeDuplicado(dto.getNome());
 
         Servico servico = new Servico(
                 dto.getNome(),
@@ -122,6 +125,33 @@ public class ServicoService {
         return categoriaRepository.findById(idCategoria)
                 .orElseThrow(() ->
                     new CategoriaNotFoundException("Categoria não encontrada."));
+    }
+
+    private void validarServico(ServicoDTO dto) {
+        if (dto.getNome() == null || dto.getNome().isBlank()) {
+            throw new IllegalArgumentException(
+                "O nome do serviço é obrigatório."
+            );
+        }
+
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição do serviço é obrigatória."
+            );
+        }
+
+        if (dto.getPreco() == null ||
+            dto.getPreco().compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException(
+                "O preço do serviço é obrigatório e deve ser maior ou igual a zero."
+            );
+        }
+
+        if (dto.getIdCategoria() == null) {
+            throw new IllegalArgumentException(
+                "A categoria do serviço é obrigatória."
+            );
+        }
     }
 
     private void verificarNomeDuplicado(String nome) {

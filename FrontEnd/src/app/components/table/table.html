@@ -26,38 +26,27 @@
                 <tr class="h-[55px] transition border-b border-gray-200 hover:bg-gray-50">
 
                     @for (column of columns; track column.field) {
-
-                    <td class="h-[55px] px-6 py-0 text-left">
-
-                        @if (column.type === 'color') {
-
-                        <div class="w-[100px] h-3 rounded-full" [style.background-color]="item[column.field]">
-                        </div>
-
-                        } @else if (column.type === 'category') {
-
-                        <div class="flex items-center">
-                            <div class="rounded-full px-2 text-xs" [style.background-color]="item[column.field].cor">
-                                <span>{{ item[column.field].nome }}</span>
+                        <td class="h-[55px] px-6 py-0 text-left">
+                            @if (column.type === 'badge') {
+                            <div class="rounded-full px-2 py-1 text-xs"
+                                [style.background-color]="item[column.displayConfig?.colorField || '']">
+                                {{ item[column.displayConfig?.labelField || column.field] }}
                             </div>
-                        </div>
-
-                        } @else {
-
-                        <div class="line-clamp-2">
-                            {{ item[column.field] }}
-                        </div>
-
-                        }
-
-                    </td>
-
+                            
+                            } 
+                            @else if (column.type === 'color') {
+                            <div class="w-[100px] h-3 rounded-full" [style.background-color]="item[column.field]"></div>
+                            } 
+                            
+                            @else {
+                            <div class="line-clamp-2">{{ item[column.field] }}</div>
+                            }
+                        </td>
                     }
 
                     @if (hasActions) {
 
                     <td class="h-[55px] px-4 py-0">
-
                         <div class="flex justify-end items-center gap-4">
 
                             @if (actions.view) {

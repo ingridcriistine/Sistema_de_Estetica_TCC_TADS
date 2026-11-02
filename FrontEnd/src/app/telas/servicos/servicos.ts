@@ -9,6 +9,9 @@ import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 import { CategoriaService } from '../../services/categoria/categoria.service';
 import { CategoriaResponseDTO } from '../../models/categoria/categoria-response.dto';
 import { CategoriaDTO } from '../../models/categoria/categoria.dto';
+import { ServicoService } from '../../services/servico/servico.service';
+import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
+import { ServicoDTO } from '../../models/servico/servico.dto';
 
 @Component({
   selector: 'app-servicos',
@@ -25,10 +28,14 @@ import { CategoriaDTO } from '../../models/categoria/categoria.dto';
 })
 export class Servicos implements OnInit {
 
-  constructor(private categoriaService: CategoriaService) {}
+  constructor(
+    private categoriaService: CategoriaService,
+    private servicoService: ServicoService
+  ) {}
 
   ngOnInit(): void {
     this.carregarCategorias();
+    this.carregarServicos();
   }
 
   carregarCategorias(): void {
@@ -38,6 +45,17 @@ export class Servicos implements OnInit {
       },
       error: (erro) => {
         console.error('Erro ao carregar categorias:', erro);
+      }
+    });
+  }
+
+  carregarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        this.servicos = servicos;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar serviços:', erro);
       }
     });
   }
@@ -59,7 +77,11 @@ export class Servicos implements OnInit {
     {
       title: 'Categoria',
       field: 'categoria',
-      type: 'category'
+      type: 'badge',
+      displayConfig: {
+        labelField: 'categoria',
+        colorField: 'corCategoria'
+      }
     },
     {
       title: 'Nome',
@@ -87,99 +109,6 @@ export class Servicos implements OnInit {
     }
   ];
 
-  servicos = [
-    {
-      categoria: {
-        nome: 'Massoterapia',
-        cor: '#7FE6E1'
-      },
-      nome: 'Massagem antrítica',
-      descricao: 'Descrição do procedimento',
-      preco: 'R$ 75,00'
-    },
-    {
-      categoria: {
-        nome: 'Botox',
-        cor: '#F5AAE1'
-      },
-      nome: 'Preenchimento Labial',
-      descricao: 'Descrição do procedimento e benefícios',
-      preco: 'R$ 75,00'
-    },
-    {
-      categoria: {
-        nome: 'Massoterapia',
-        cor: '#7FE6E1'
-      },
-      nome: 'Massagem relaxante',
-      descricao: 'Massagem para relaxamento muscular',
-      preco: 'R$ 100,00'
-    },
-    {
-      categoria: {
-        nome: 'Estética Facial',
-        cor: '#BEA0E6'
-      },
-      nome: 'Limpeza de pele',
-      descricao: 'Limpeza facial profunda',
-      preco: 'R$ 120,00'
-    },
-    {
-      categoria: {
-        nome: 'Estética Corporal',
-        cor: '#F5AAE1'
-      },
-      nome: 'Drenagem linfática',
-      descricao: 'Procedimento corporal',
-      preco: 'R$ 90,00'
-    },
-    {
-      categoria: {
-        nome: 'Depilação',
-        cor: '#F5AAE1'
-      },
-      nome: 'Depilação facial',
-      descricao: 'Depilação facial completa',
-      preco: 'R$ 50,00'
-    },
-    {
-      categoria: {
-        nome: 'Massoterapia',
-        cor: '#7FE6E1'
-      },
-      nome: 'Massagem terapêutica',
-      descricao: 'Procedimento terapêutico',
-      preco: 'R$ 130,00'
-    },
-    {
-      categoria: {
-        nome: 'Botox',
-        cor: '#F5AAE1'
-      },
-      nome: 'Aplicação de Botox',
-      descricao: 'Procedimento estético facial',
-      preco: 'R$ 250,00'
-    },
-    {
-      categoria: {
-        nome: 'Estética Facial',
-        cor: '#BEA0E6'
-      },
-      nome: 'Peeling facial',
-      descricao: 'Procedimento de renovação da pele',
-      preco: 'R$ 150,00'
-    },
-    {
-      categoria: {
-        nome: 'Depilação',
-        cor: '#F5AAE1'
-      },
-      nome: 'Depilação corporal',
-      descricao: 'Depilação corporal completa',
-      preco: 'R$ 100,00'
-    }
-  ];
-
   get servicosFiltrados() {
     return this.servicos.filter(servico => {
       const termo = this.busca.trim().toLowerCase();
@@ -187,11 +116,11 @@ export class Servicos implements OnInit {
       const correspondeBusca =
         !termo ||
         servico.nome.toLowerCase().includes(termo) ||
-        servico.categoria.nome.toLowerCase().includes(termo);
+        servico.categoria.toLowerCase().includes(termo);
 
       const correspondeCategoria =
         !this.filtro ||
-        servico.categoria.nome === this.filtro;
+        servico.categoria === this.filtro;
 
       return correspondeBusca && correspondeCategoria;
     });
@@ -210,40 +139,26 @@ export class Servicos implements OnInit {
   }
 
   categorias: CategoriaResponseDTO[] = [];
+  servicos: ServicoResponseDTO[] = [];
 
-  servicoFields: ModalField[] = [
-    {
-      name: 'categoria',
-      label: 'Categoria',
-      type: 'select',
-      options: [
-        { label: 'Massoterapia', value: 'Massoterapia' },
-        { label: 'Botox', value: 'Botox' },
-        { label: 'Estética Facial', value: 'Estética Facial' },
-        { label: 'Estética Corporal', value: 'Estética Corporal' },
-        { label: 'Depilação', value: 'Depilação' }
-      ],
-      colSpan: 2
-    },
-    {
-      name: 'nome',
-      label: 'Nome',
-      type: 'text',
-      colSpan: 2
-    },
-    {
-      name: 'descricao',
-      label: 'Descrição',
-      type: 'textarea',
-      colSpan: 2
-    },
-    {
-      name: 'preco',
-      label: 'Preço',
-      type: 'number',
-      colSpan: 2
-    }
-  ];
+  get servicoFields(): ModalField[] {
+    return [
+      {
+        name: 'idCategoria',
+        label: 'Categoria',
+        type: 'select',
+        required: true,
+        options: this.categorias.map(categoria => ({
+          label: categoria.descricao,
+          value: categoria.idCategoria
+        })),
+        colSpan: 2
+      },
+      { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
+      { name: 'descricao', label: 'Descrição', type: 'textarea', colSpan: 2 },
+      { name: 'preco', label: 'Preço', type: 'number', required: true, colSpan: 2 }
+    ];
+  }
 
   categoriaFields: ModalField[] = [
     {
@@ -293,11 +208,27 @@ export class Servicos implements OnInit {
     this.modalAdicionarCategoriaAberto = false;
   }
 
-  adicionarServico(servico: any) {
-    console.log('Adicionar serviço:', servico);
-    this.servicos.push(servico);
-    this.fecharModalAdicionarServico();
-  }
+  adicionarServico(servico: ServicoDTO): void {
+    const novoServico: ServicoDTO = {
+      ...servico,
+      idCategoria: Number(servico.idCategoria),
+      preco: Number(servico.preco)
+    };
+
+    this.servicoService.cadastrar(novoServico).subscribe({
+      next: (servicoCadastrado) => {
+        this.servicos.push(servicoCadastrado);
+        this.fecharModalAdicionarServico();
+      },
+      error: (erro) => {
+        const mensagem = erro.error?.message
+          || erro.error?.mensagem
+          || 'Não foi possível cadastrar o serviço.';
+
+        alert(mensagem);
+      }
+    });
+}
 
   adicionarCategoria(categoria: CategoriaDTO) {
     this.categoriaService.cadastrar(categoria).subscribe({
@@ -343,10 +274,37 @@ export class Servicos implements OnInit {
     }
   }
 
-  editarServico(servico: any) {
-    console.log('Serviço editado:', servico);
+  editarServico(servico: ServicoDTO): void {
+    const id = this.servicoSelecionado?.idServico;
 
-    this.fecharModalEdicaoServico();
+    if (id == null) {
+      return;
+    }
+
+    const servicoAtualizado: ServicoDTO = {
+      ...servico,
+      idCategoria: Number(servico.idCategoria),
+      preco: Number(servico.preco)
+    };
+
+    this.servicoService.atualizar(id, servicoAtualizado).subscribe({
+      next: (servicoAtualizado) => {
+        this.servicos = this.servicos.map(item =>
+          item.idServico === id ? servicoAtualizado : item
+        );
+
+        this.fecharModalEdicaoServico();
+      },
+      error: (erro) => {
+        console.error('Erro ao editar serviço:', erro);
+
+        const mensagem = erro.error?.message
+          || erro.error?.mensagem
+          || 'Não foi possível editar o serviço.';
+
+        alert(mensagem);
+      }
+    });
   }
 
   editarCategoria(categoria: CategoriaDTO): void {
@@ -377,11 +335,24 @@ export class Servicos implements OnInit {
       this.excluirCategoria(item);
     }
   }
+  
+  excluirServico(servico: ServicoResponseDTO): void {
+    this.servicoService.excluir(servico.idServico).subscribe({
+      next: () => {
+        this.servicos = this.servicos.filter(
+          item => item.idServico !== servico.idServico
+        );
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir serviço:', erro);
 
-  excluirServico(servico: any) {
-    console.log('Excluir serviço:', servico);
+        const mensagem = erro.error?.message
+          || erro.error?.mensagem
+          || 'Não foi possível excluir o serviço.';
 
-    this.servicos = this.servicos.filter(item => item !== servico);
+        alert(mensagem);
+      }
+    });
   }
 
   excluirCategoria(categoria: CategoriaResponseDTO): void {

@@ -114,7 +114,11 @@ export class Produtos {
     {
       title: 'Tipo',
       field: 'tipo',
-      type: 'category'
+      type: 'badge',
+      displayConfig: {
+        labelField: 'categoria',
+        colorField: 'corCategoria'
+      }
     },
     {
       title: 'Nome',
