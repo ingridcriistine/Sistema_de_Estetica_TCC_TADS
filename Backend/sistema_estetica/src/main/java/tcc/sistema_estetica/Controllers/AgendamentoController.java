@@ -3,6 +3,7 @@ package tcc.sistema_estetica.Controllers;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -116,5 +117,15 @@ public class AgendamentoController {
     @DeleteMapping("/pacote/{idPacote}")
     public void excluirPacote(@PathVariable Long idPacote) {
         agendamentoService.excluirPacote(idPacote);
+    }
+
+    @GetMapping("/pacote/{idPacote}")
+    public ResponseEntity<List<AgendamentoResponseDTO>> buscarPorPacote(
+            @PathVariable Long idPacote) {
+
+        List<AgendamentoResponseDTO> sessoes
+                = agendamentoService.buscarPorPacote(idPacote);
+
+        return ResponseEntity.ok(sessoes);
     }
 }

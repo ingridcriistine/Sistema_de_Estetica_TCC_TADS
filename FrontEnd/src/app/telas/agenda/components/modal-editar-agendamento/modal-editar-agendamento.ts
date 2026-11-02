@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
@@ -11,13 +12,16 @@ import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
 import { ClienteService } from '../../../../services/cliente/cliente.service';
 import { ServicoService } from '../../../../services/servico/servico.service';
+import { AgendaService } from '../../../../services/agenda/agenda.service';
 
 @Component({
   selector: 'app-modal-editar-agendamento',
   standalone: true,
   imports: [
     ReactiveFormsModule,
-    MatIconModule
+    MatIconModule,
+    DatePipe,
+    CurrencyPipe
   ],
   templateUrl: './modal-editar-agendamento.html',
   styleUrl: './modal-editar-agendamento.css'
@@ -33,6 +37,7 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   @Output() save = new EventEmitter<AgendaDTO>();
   @Output() delete = new EventEmitter<AgendaResponseDTO>();
   @Output() cancelarConflito = new EventEmitter<void>();
+  @Output() sessaoSelecionada = new EventEmitter<AgendaResponseDTO>();
 
   confirmarConflito = false;
 
@@ -40,6 +45,10 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   servicos: ServicoResponseDTO[] = [];
   servicoSelecionado: ServicoResponseDTO | null = null;
+
+  sessoesPacote: AgendaResponseDTO[] = [];
+
+  abaAtiva: 'informacoes' | 'sessoes' = 'informacoes';
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -59,7 +68,8 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   constructor(
     private clienteService: ClienteService,
-    private servicoService: ServicoService
+    private servicoService: ServicoService,
+    private agendaService: AgendaService
   ) { }
 
   ngOnInit(): void {
@@ -76,8 +86,15 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['agendamento'] && this.agendamento) {
-      this.preencherFormulario();
+    if (changes['agendamento']) {
+      this.abaAtiva = 'informacoes';
+
+      if (this.agendamento) {
+        this.preencherFormulario();
+        this.carregarSessoesPacote();
+      } else {
+        this.sessoesPacote = [];
+      }
     }
   }
 
@@ -112,6 +129,14 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
     if (!this.agendamento) {
       return;
     }
+
+    console.log('Agendamento recebido no modal:', this.agendamento);
+  console.log('ID do cliente:', this.agendamento.idCliente);
+  console.log('Nome do cliente:', this.agendamento.cliente);
+  console.log('ID do serviço:', this.agendamento.idServico);
+  console.log('Nome do serviço:', this.agendamento.servico);
+  console.log('Quantidade de sessões:', this.agendamento.quantidadeSessoes);
+  console.log('Desconto:', this.agendamento.desconto);
 
     this.form.patchValue({
       idCliente: this.agendamento.idCliente,
@@ -204,5 +229,58 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   voltarAlterarHorario(): void {
     this.confirmarConflito = false;
     this.cancelarConflito.emit();
+  }
+
+  get sessoesRealizadas(): number {
+    return this.sessoesPacote.filter(s => s.finalizado).length;
+  }
+
+  get sessoesPendentes(): number {
+    return this.sessoesPacote.filter(s => !s.finalizado).length;
+  }
+
+  get sessoesPagas(): number {
+    return this.sessoesPacote.filter(s => s.pago).length;
+  }
+
+  get valorIndividual(): number {
+    const idServico = this.agendamento?.idServico;
+
+    if (!idServico) return 0;
+
+    const servico = this.servicos.find(
+      s => s.idServico === idServico
+    );
+
+    return servico?.preco ?? 0;
+  }
+
+  get valorTotalPacote(): number {
+    const quantidade = this.agendamento?.quantidadeSessoes ?? 0;
+    const desconto = this.agendamento?.desconto ?? 0;
+
+    return Math.max(0, this.valorIndividual * quantidade - desconto);
+  }
+
+  carregarSessoesPacote(): void {
+    const idPacote = this.agendamento?.idPacote;
+
+    // Se for um agendamento individual, limpa os dados do pacote.
+    if (!idPacote) {
+      this.sessoesPacote = [];
+      return;
+    }
+
+    this.agendaService.buscarPorPacote(idPacote).subscribe({
+      next: (sessoes) => {
+        this.sessoesPacote = sessoes.sort(
+          (a, b) => a.numeroSessao - b.numeroSessao
+        );
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar sessões do pacote:', erro);
+        this.sessoesPacote = [];
+      }
+    });
   }
 }
