@@ -15,6 +15,7 @@ public class AgendamentoDTO {
     private Long idServico;
     private boolean pago;
     private boolean finalizado;
+    private Boolean confirmarConflito = false;
 
     public AgendamentoDTO() {
     }
@@ -89,5 +90,13 @@ public class AgendamentoDTO {
 
     public void setFinalizado(Boolean finalizado) {
         this.finalizado = finalizado;
+    }
+
+    public Boolean getConfirmarConflito() {
+        return confirmarConflito;
+    }
+
+    public void setConfirmarConflito(Boolean confirmarConflito) {
+        this.confirmarConflito = confirmarConflito;
     }
 }

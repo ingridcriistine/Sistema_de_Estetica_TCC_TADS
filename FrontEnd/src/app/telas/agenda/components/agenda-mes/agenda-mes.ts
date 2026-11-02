@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
+import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
 
 @Component({
   selector: 'app-agenda-mes',
@@ -13,6 +14,7 @@ export class AgendaMes {
 
   @Input() data = new Date();
   @Input() agendamentos: AgendaResponseDTO[] = [];
+  @Input() servicos: ServicoResponseDTO[] = [];
 
   @Output() agendamentoClick = new EventEmitter<AgendaResponseDTO>();
 
@@ -37,7 +39,7 @@ export class AgendaMes {
     return dias;
   }
 
-  getAgendamentos(data: Date): AgendaResponseDTO [] {
+  getAgendamentos(data: Date): AgendaResponseDTO[] {
     return this.agendamentos.filter(agendamento => this.mesmoDia(agendamento.data, data));
   }
 
@@ -49,7 +51,27 @@ export class AgendaMes {
       dia === dataComparacao.getDate();
   }
 
-  selecionarAgendamento(agendamento: AgendaResponseDTO ) {
+  selecionarAgendamento(agendamento: AgendaResponseDTO) {
     this.agendamentoClick.emit(agendamento);
+  }
+
+  obterCorServico(idServico: number): string {
+    const servico = this.servicos.find(
+      s => s.idServico === idServico
+    );
+
+    return servico?.corCategoria || '#D1D5DB';
+  }
+
+  obterCorBorda(idServico: number): string {
+    const cor = this.obterCorServico(idServico);
+
+    const hex = cor.replace('#', '');
+
+    const r = Math.max(0, parseInt(hex.substring(0, 2), 16) - 35);
+    const g = Math.max(0, parseInt(hex.substring(2, 4), 16) - 35);
+    const b = Math.max(0, parseInt(hex.substring(4, 6), 16) - 35);
+
+    return `#${[r, g, b].map(v => v.toString(16).padStart(2, '0')).join('')}`;
   }
 }

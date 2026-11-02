@@ -2,16 +2,21 @@ package tcc.sistema_estetica.Services;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
+import jakarta.transaction.Transactional;
 import tcc.sistema_estetica.DTOs.AgendamentoDTO;
 import tcc.sistema_estetica.DTOs.AgendamentoPacoteDTO;
 import tcc.sistema_estetica.DTOs.Response.AgendamentoResponseDTO;
 import tcc.sistema_estetica.DTOs.SessaoDTO;
+import tcc.sistema_estetica.Exceptions.AgendamentoConflitoException;
 import tcc.sistema_estetica.Exceptions.AgendamentoNotFoundException;
 import tcc.sistema_estetica.Exceptions.ClienteNotFoundException;
 import tcc.sistema_estetica.Exceptions.ServicoNotFoundException;
@@ -22,6 +27,7 @@ import tcc.sistema_estetica.Models.Sessao;
 import tcc.sistema_estetica.Repositories.AgendamentoRepository;
 import tcc.sistema_estetica.Repositories.ClienteRepository;
 import tcc.sistema_estetica.Repositories.ServicoRepository;
+import tcc.sistema_estetica.Repositories.SessaoRepository;
 
 @Service
 public class AgendamentoService {
@@ -29,15 +35,18 @@ public class AgendamentoService {
     private final AgendamentoRepository agendamentoRepository;
     private final ClienteRepository clienteRepository;
     private final ServicoRepository servicoRepository;
+    private final SessaoRepository sessaoRepository;
 
     public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
             ClienteRepository clienteRepository,
-            ServicoRepository servicoRepository) {
+            ServicoRepository servicoRepository,
+            SessaoRepository sessaoRepository) {
 
         this.agendamentoRepository = agendamentoRepository;
         this.clienteRepository = clienteRepository;
         this.servicoRepository = servicoRepository;
+        this.sessaoRepository = sessaoRepository;
     }
 
     // LISTAR TODOS
@@ -111,6 +120,8 @@ public class AgendamentoService {
         // O valor vem do preço cadastrado no serviço.
         BigDecimal valor = servico.getPreco();
 
+        verificarConflito(dto.getData(), dto.getHoraInicio(), dto.getHoraFim(), null, dto.getConfirmarConflito());
+
         Agendamento agendamento = new Agendamento(
                 dto.getData(),
                 dto.getHoraInicio(),
@@ -131,8 +142,15 @@ public class AgendamentoService {
     }
 
     // CADASTRAR PACOTE DE SESSÕES
-    public List<AgendamentoResponseDTO> cadastrarPacote(
-            AgendamentoPacoteDTO dto) {
+    @Transactional
+    public List<AgendamentoResponseDTO> cadastrarPacote(AgendamentoPacoteDTO dto) {
+
+        if (dto.getSessoes() == null || dto.getSessoes().isEmpty()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O pacote deve possuir pelo menos uma sessão."
+            );
+        }
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
                 .orElseThrow(()
@@ -143,6 +161,23 @@ public class AgendamentoService {
                 .orElseThrow(()
                         -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
+
+        if (existeConflitoEntreSessoes(dto.getSessoes())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "As sessões do mesmo pacote não podem possuir horários sobrepostos. Altere os horários para continuar."
+            );
+        }
+
+        for (SessaoDTO sessao : dto.getSessoes()) {
+            verificarConflito(
+                    sessao.getData(),
+                    sessao.getHoraInicio(),
+                    sessao.getHoraFim(),
+                    null,
+                    dto.getConfirmarConflito()
+            );
+        }
 
         BigDecimal valor = servico.getPreco();
 
@@ -191,6 +226,7 @@ public class AgendamentoService {
     }
 
     // ATUALIZAR
+    @Transactional
     public AgendamentoResponseDTO atualizar(
             Long id,
             AgendamentoDTO dto) {
@@ -206,6 +242,8 @@ public class AgendamentoService {
                 .orElseThrow(()
                         -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
+
+        verificarConflito(dto.getData(), dto.getHoraInicio(), dto.getHoraFim(), id, dto.getConfirmarConflito());
 
         agendamento.setData(dto.getData());
         agendamento.setHoraInicio(dto.getHoraInicio());
@@ -226,11 +264,38 @@ public class AgendamentoService {
     }
 
     // EXCLUIR
+    @Transactional
     public void excluir(Long id) {
 
         Agendamento agendamento = buscarEntidadePorId(id);
 
+        Sessao sessao = agendamento.getSessao();
+
         agendamentoRepository.delete(agendamento);
+
+        if (sessao != null) {
+            sessaoRepository.delete(sessao);
+        }
+    }
+
+    @Transactional
+    public void excluirPacote(Long idPacote) {
+        List<Agendamento> agendamentos
+                = agendamentoRepository.findBySessaoIdPacote(idPacote);
+
+        if (agendamentos.isEmpty()) {
+            throw new RuntimeException("Pacote não encontrado.");
+        }
+
+        for (Agendamento agendamento : agendamentos) {
+            Sessao sessao = agendamento.getSessao();
+
+            agendamentoRepository.delete(agendamento);
+
+            if (sessao != null) {
+                sessaoRepository.delete(sessao);
+            }
+        }
     }
 
     // BUSCAR ENTIDADE
@@ -287,5 +352,49 @@ public class AgendamentoService {
                 quantidadeSessoes,
                 idPacote
         );
+    }
+
+    private void verificarConflito(LocalDate data, LocalTime horaInicio, LocalTime horaFim, Long idIgnorado, Boolean confirmarConflito) {
+
+        boolean existeConflito = agendamentoRepository.existeConflito(
+                data,
+                horaInicio,
+                horaFim,
+                idIgnorado
+        );
+
+        if (existeConflito && !Boolean.TRUE.equals(confirmarConflito)) {
+            throw new AgendamentoConflitoException(
+                    "Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?"
+            );
+        }
+    }
+
+    // VERIFICAR CONFLITOS ENTRE SESSÕES DO MESMO PACOTE
+    private boolean existeConflitoEntreSessoes(List<SessaoDTO> sessoes) {
+
+        for (int i = 0; i < sessoes.size(); i++) {
+
+            SessaoDTO sessaoAtual = sessoes.get(i);
+
+            for (int j = i + 1; j < sessoes.size(); j++) {
+
+                SessaoDTO proximaSessao = sessoes.get(j);
+
+                if (!sessaoAtual.getData().equals(proximaSessao.getData())) {
+                    continue;
+                }
+
+                boolean sobrepoe
+                        = sessaoAtual.getHoraInicio().isBefore(proximaSessao.getHoraFim())
+                        && sessaoAtual.getHoraFim().isAfter(proximaSessao.getHoraInicio());
+
+                if (sobrepoe) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 }

@@ -8,5 +8,6 @@ export interface AgendaDTO {
     idServico: number;
     pago: boolean;
     finalizado: boolean;
+    confirmarConflito?: boolean;
 }
 

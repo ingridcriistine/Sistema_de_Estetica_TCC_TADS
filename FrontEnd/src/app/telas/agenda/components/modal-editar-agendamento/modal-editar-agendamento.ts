@@ -6,13 +6,11 @@ import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
 
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
-import { ClienteService } from '../../../../services/cliente/cliente.service';
+import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
+import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
-interface ServicoMock {
-  idServico: number;
-  nome: string;
-  valor: number;
-}
+import { ClienteService } from '../../../../services/cliente/cliente.service';
+import { ServicoService } from '../../../../services/servico/servico.service';
 
 @Component({
   selector: 'app-modal-editar-agendamento',
@@ -27,32 +25,21 @@ interface ServicoMock {
 export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   @Input() agendamento: AgendaResponseDTO | null = null;
+  @Input() erroEdicao: string | null = null;
+  @Input() conflitoEdicaoDetectado = false;
+
 
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<AgendaDTO>();
   @Output() delete = new EventEmitter<AgendaResponseDTO>();
+  @Output() cancelarConflito = new EventEmitter<void>();
+
+  confirmarConflito = false;
 
   clientes: ClienteResponseDTO[] = [];
 
-  servicos: ServicoMock[] = [
-    {
-      idServico: 1,
-      nome: 'Massagem',
-      valor: 80
-    },
-    {
-      idServico: 2,
-      nome: 'Botox',
-      valor: 100
-    },
-    {
-      idServico: 3,
-      nome: 'Limpeza de pele',
-      valor: 120
-    }
-  ];
-
-  servicoSelecionado: ServicoMock | null = null;
+  servicos: ServicoResponseDTO[] = [];
+  servicoSelecionado: ServicoResponseDTO | null = null;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -71,11 +58,21 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   });
 
   constructor(
-    private clienteService: ClienteService
+    private clienteService: ClienteService,
+    private servicoService: ServicoService
   ) { }
 
   ngOnInit(): void {
+    this.form.valueChanges.subscribe(() => {
+      if (this.conflitoEdicaoDetectado || this.confirmarConflito) {
+        this.confirmarConflito = false;
+        this.conflitoEdicaoDetectado = false;
+        this.erroEdicao = null;
+      }
+    });
+
     this.listarClientes();
+    this.listarServicos();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -92,6 +89,21 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       },
       error: (erro) => {
         console.error('Erro ao buscar clientes:', erro);
+      }
+    });
+  }
+
+  listarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        console.log('Serviços recebidos:', servicos);
+
+        this.servicos = servicos;
+
+        this.atualizarServicoSelecionado();
+      },
+      error: (erro) => {
+        console.error('Erro ao buscar serviços:', erro);
       }
     });
   }
@@ -120,10 +132,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
     this.atualizarServicoSelecionado();
   }
 
-  alterarServico(): void {
-    this.atualizarServicoSelecionado();
-  }
-
   atualizarServicoSelecionado(): void {
     const idServico = this.form.controls.idServico.value;
 
@@ -146,6 +154,11 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
     const valores = this.form.getRawValue();
 
+    if (valores.horaInicio! >= valores.horaFim!) {
+      this.form.controls.horaFim.setErrors({ horarioInvalido: true });
+      return;
+    }
+
     const agendamentoAtualizado: AgendaDTO = {
       data: valores.data!,
       horaInicio: valores.horaInicio!,
@@ -155,7 +168,8 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       pago: valores.pago ?? false,
       finalizado: valores.finalizado ?? false,
       idCliente: valores.idCliente!,
-      idServico: valores.idServico!
+      idServico: valores.idServico!,
+      confirmarConflito: this.confirmarConflito
     };
 
     console.log('AgendaDTO para atualização:', agendamentoAtualizado);
@@ -179,5 +193,16 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   fechar(): void {
     this.close.emit();
+  }
+
+  confirmarMesmoAssim(): void {
+    this.confirmarConflito = true;
+    this.conflitoEdicaoDetectado = false;
+    this.salvar();
+  }
+
+  voltarAlterarHorario(): void {
+    this.confirmarConflito = false;
+    this.cancelarConflito.emit();
   }
 }

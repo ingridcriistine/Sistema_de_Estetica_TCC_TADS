@@ -13,6 +13,8 @@ import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
 import { AgendaService } from '../../services/agenda/agenda.service';
 import { AgendaDTO } from '../../models/agenda/agenda.dto';
+import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
+import { ServicoService } from '../../services/servico/servico.service';
 
 @Component({
   selector: 'app-agenda',
@@ -39,38 +41,24 @@ export class Agenda implements OnInit {
   modalEditarAberto = false;
   modalExcluirAberto = false;
 
+  erroCadastro: string | null = null;
+  conflitoDetectado = false;
+  conflitoEdicaoDetectado = false;
+  erroEdicao: string | null = null;
+  conflitoInternoPacote = false;
+
   tipoVisualizacao: 'dia' | 'semana' | 'mes' = 'semana';
 
   agendamentoSelecionado: AgendaResponseDTO | null = null;
   agendamentos: AgendaResponseDTO[] = []
 
-  // agendamentos: Agendamento[] = [
-  //   {
-  //     id: 1,
-  //     titulo: 'Corte de cabelo',
-  //     cliente: 'Maria Silva',
-  //     data: new Date(2026, 8, 29),
-  //     inicio: '08:00',
-  //     fim: '09:00',
-  //     tipo: 'Corte',
-  //     descricao: 'Cliente prefere corte curto.'
-  //   },
-  //   {
-  //     id: 2,
-  //     titulo: 'Limpeza de pele',
-  //     cliente: 'Juliana Costa',
-  //     data: new Date(2026, 8, 29),
-  //     inicio: '10:00',
-  //     fim: '11:00',
-  //     tipo: 'Estética',
-  //     descricao: ''
-  //   }
-  // ];
+  servicos: ServicoResponseDTO[] = [];
 
-  constructor(private agendaService: AgendaService) {}
+  constructor(private agendaService: AgendaService, private servicoService: ServicoService) { }
 
   ngOnInit(): void {
-      this.listarAgendamentos();
+    this.listarAgendamentos();
+    this.listarServicos();
   }
 
   listarAgendamentos(): void {
@@ -83,6 +71,17 @@ export class Agenda implements OnInit {
         console.error('Erro ao buscar agendamentos:', erro);
       }
     })
+  }
+
+  listarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        this.servicos = servicos;
+      },
+      error: (erro) => {
+        console.error('Erro ao carregar serviços:', erro);
+      }
+    });
   }
 
   buscarPorId(id: number): void {
@@ -133,7 +132,7 @@ export class Agenda implements OnInit {
     });
   }
 
-   buscarPorPeriodo(dataInicio: string, dataFim: string): void {
+  buscarPorPeriodo(dataInicio: string, dataFim: string): void {
     this.agendaService.buscarPorPeriodo(dataInicio, dataFim).subscribe({
       next: (agendamentos) => {
         console.log('Agendamentos do período:', agendamentos);
@@ -145,42 +144,100 @@ export class Agenda implements OnInit {
     });
   }
 
-  adicionarAgendamento(agendamento: AgendaDTO): void {
-    this.agendaService.cadastrar(agendamento).subscribe({
-      next: (novoAgendamento) => {
-        console.log('Agendamento cadastrado:', novoAgendamento);
+  adicionarAgendamento(evento: any): void {
+    this.erroCadastro = null;
+    this.conflitoDetectado = false;
 
-        this.fecharModalAgendamento();
-        this.listarAgendamentos();
-      },
-      error: (erro) => {
-        console.error('Erro ao cadastrar agendamento:', erro);
-      }
-    });
+    if (evento.tipo === 'unico') {
+      this.agendaService.cadastrar(evento.dados).subscribe({
+        next: () => {
+          this.erroCadastro = null;
+          this.modalAgendamentoAberto = false;
+          this.conflitoDetectado = false;
+          this.erroCadastro = null;
+          this.listarAgendamentos();
+        },
+        error: (erro) => {
+          console.error('Erro ao cadastrar:', erro);
+
+          if (erro.status === 409) {
+            this.conflitoDetectado = true;
+            this.erroCadastro = erro.error?.message ||
+              'Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?';
+
+            return;
+          }
+
+          this.conflitoDetectado = false;
+          this.erroCadastro = erro.error?.message ||
+            'Não foi possível cadastrar o agendamento.';
+        }
+      });
+
+      return;
+    }
+
+    if (evento.tipo === 'pacote') {
+      this.agendaService.cadastrarPacote(evento.dados).subscribe({
+        next: () => {
+          this.erroCadastro = null;
+          this.modalAgendamentoAberto = false;
+          this.conflitoDetectado = false;
+          this.erroCadastro = null;
+          this.listarAgendamentos();
+        },
+        error: (erro) => {
+          if (erro.status === 409) {
+            const mensagem = erro.error?.message || 'Conflito de horário.';
+
+            this.erroCadastro = mensagem;
+
+            this.conflitoInternoPacote = mensagem.includes(
+              'As sessões do mesmo pacote'
+            );
+
+            this.conflitoDetectado = !this.conflitoInternoPacote;
+
+            return;
+          }
+
+          this.erroCadastro = 'Erro ao cadastrar o pacote de sessões.';
+        }
+      });
+    }
   }
 
-   editarAgendamento(agendamento: AgendaDTO): void {
+  editarAgendamento(agendamento: AgendaDTO): void {
     if (!this.agendamentoSelecionado?.idAgendamento) {
       console.error('Agendamento não selecionado para edição.');
       return;
     }
 
-    this.agendaService
-      .atualizar(
-        this.agendamentoSelecionado.idAgendamento,
-        agendamento
-      )
-      .subscribe({
-        next: (agendamentoAtualizado) => {
-          console.log('Agendamento atualizado:', agendamentoAtualizado);
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
 
-          this.fecharModalEdicao();
-          this.listarAgendamentos();
-        },
-        error: (erro) => {
-          console.error('Erro ao atualizar agendamento:', erro);
+    this.agendaService.atualizar(
+      this.agendamentoSelecionado.idAgendamento,
+      agendamento
+    ).subscribe({
+      next: () => {
+        this.fecharModalEdicao();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao atualizar agendamento:', erro);
+
+        if (erro.status === 409) {
+          this.conflitoEdicaoDetectado = true;
+          this.erroEdicao = erro.error?.message ||
+            'Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?';
+          return;
         }
-      });
+
+        this.erroEdicao = erro.error?.message ||
+          'Não foi possível atualizar o agendamento.';
+      }
+    });
   }
 
   excluirAgendamento(agendamento: AgendaResponseDTO): void {
@@ -212,6 +269,29 @@ export class Agenda implements OnInit {
     const fimSemana = this.fimDaSemana(this.dataAtual);
 
     return `${inicioSemana.getDate()}-${fimSemana.getDate()} de ${this.nomeMes(fimSemana)} de ${fimSemana.getFullYear()}`;
+  }
+
+  get detalhesExclusao(): { label: string; valor: string }[] {
+    const agendamento = this.agendamentoSelecionado;
+
+    if (!agendamento) return [];
+
+    const data = new Date(`${agendamento.data}T00:00:00`)
+      .toLocaleDateString('pt-BR');
+
+    return [
+      { label: 'Cliente', valor: agendamento.cliente },
+      { label: 'Serviço', valor: agendamento.servico },
+      {
+        label: 'Sessão selecionada',
+        valor: `${agendamento.numeroSessao} de ${agendamento.quantidadeSessoes}`
+      },
+      { label: 'Data', valor: data },
+      {
+        label: 'Horário',
+        valor: `${agendamento.horaInicio} às ${agendamento.horaFim}`
+      }
+    ];
   }
 
   abrirCalendario() {
@@ -274,11 +354,14 @@ export class Agenda implements OnInit {
     this.tipoVisualizacao = select.value as 'dia' | 'semana' | 'mes';
   }
 
-  abrirModalAgendamento() {
+  abrirModalAgendamento(): void {
+    this.erroCadastro = null;
+    this.conflitoDetectado = false;
     this.modalAgendamentoAberto = true;
   }
 
-  fecharModalAgendamento() {
+  fecharModalAgendamento(): void {
+    this.erroCadastro = null;
     this.modalAgendamentoAberto = false;
   }
 
@@ -289,12 +372,16 @@ export class Agenda implements OnInit {
 
   abrirModalEdicao(agendamento: AgendaResponseDTO): void {
     this.agendamentoSelecionado = agendamento;
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
     this.modalEditarAberto = true;
   }
 
   fecharModalEdicao(): void {
     this.modalEditarAberto = false;
     this.agendamentoSelecionado = null;
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
   }
 
   abrirModalExclusao(agendamento: AgendaResponseDTO): void {
@@ -323,6 +410,25 @@ export class Agenda implements OnInit {
     resultado.setHours(0, 0, 0, 0);
 
     return resultado;
+  }
+
+  confirmarExclusaoPacote(): void {
+    const idPacote = this.agendamentoSelecionado?.idPacote;
+
+    if (!idPacote) return;
+
+    console.log('ID do pacote selecionado:', idPacote);
+
+    this.agendaService.excluirPacote(idPacote).subscribe({
+      next: () => {
+        console.log('Pacote excluído com sucesso.');
+        this.fecharModalExclusao();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir pacote:', erro);
+      }
+    });
   }
 
   private fimDaSemana(data: Date): Date {
@@ -354,4 +460,16 @@ export class Agenda implements OnInit {
       month: 'long'
     });
   }
+
+  limparConflito(): void {
+    this.conflitoDetectado = false;
+    this.erroCadastro = null;
+  }
+
+  limparConflitoEdicao(): void {
+    this.conflitoEdicaoDetectado = false;
+    this.erroEdicao = null;
+  }
+
+
 }

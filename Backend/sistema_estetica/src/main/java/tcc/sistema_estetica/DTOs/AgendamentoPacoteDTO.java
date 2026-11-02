@@ -10,6 +10,7 @@ public class AgendamentoPacoteDTO {
     private Long idCliente;
     private Long idServico;
     private List<SessaoDTO> sessoes;
+    private Boolean confirmarConflito = false;
 
     public AgendamentoPacoteDTO() {
     }
@@ -52,5 +53,13 @@ public class AgendamentoPacoteDTO {
 
     public void setSessoes(List<SessaoDTO> sessoes) {
         this.sessoes = sessoes;
+    }
+
+    public Boolean getConfirmarConflito() {
+        return confirmarConflito;
+    }
+
+    public void setConfirmarConflito(Boolean confirmarConflito) {
+        this.confirmarConflito = confirmarConflito;
     }
 }
