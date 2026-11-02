@@ -24,6 +24,9 @@ public class Produto {
     @JoinColumn(name = "tipo_id", nullable = false)
     private Tipo tipo;
 
+    public Produto() {
+    }
+    
     public Produto(String nome, String descricao, int estoqueMin, Tipo tipo) {
         this.nome = nome;
         this.descricao = descricao;

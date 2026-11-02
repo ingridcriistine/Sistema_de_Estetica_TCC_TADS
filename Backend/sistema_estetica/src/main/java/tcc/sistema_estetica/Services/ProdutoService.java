@@ -36,7 +36,8 @@ public class ProdutoService {
             produto.getDescricao(),
             produto.getEstoqueMin(),
             produto.getTipo().getIdTipo(),
-            produto.getTipo().getDescricao()
+            produto.getTipo().getDescricao(),
+            produto.getTipo().getCor()
         );
     }
 
@@ -70,7 +71,7 @@ public class ProdutoService {
 
     public ProdutoResponseDTO cadastrar(ProdutoDTO dto) {
 
-        verificarNomeDuplicado(dto.getNome());
+        verificarNomeDuplicado(dto.getNome(), dto.getIdTipo());
 
         Tipo tipo = buscarTipoPorId(dto.getIdTipo());
 
@@ -92,8 +93,9 @@ public class ProdutoService {
 
         Produto produto = buscarEntidadePorId(id);
 
-        if (!produto.getNome().equalsIgnoreCase(dto.getNome())) {
-            verificarNomeDuplicado(dto.getNome());
+        if (!produto.getNome().equalsIgnoreCase(dto.getNome()) || !produto.getTipo().getIdTipo().equals(dto.getIdTipo())) {
+            
+            verificarNomeDuplicado(dto.getNome(), dto.getIdTipo());
         }
 
         Tipo tipo = buscarTipoPorId(dto.getIdTipo());
@@ -136,14 +138,14 @@ public class ProdutoService {
                 );
     }
 
-    private void verificarNomeDuplicado(String nome) {
+    private void verificarNomeDuplicado(String nome, Long idTipo) {
 
         if (produtoRepository
-                .findByNomeIgnoreCase(nome)
+                .findByNomeIgnoreCaseAndTipo_IdTipo(nome, idTipo)
                 .isPresent()) {
 
             throw new ProdutoAlreadyExistsException(
-                "Já existe um produto com esse nome."
+                "Já existe um produto com esse nome neste tipo."
             );
         }
     }
