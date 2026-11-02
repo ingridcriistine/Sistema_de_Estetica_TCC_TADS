@@ -15,5 +15,5 @@ export interface AgendaResponseDTO {
     idSessao: number;
     numeroSessao: number;
     quantidadeSessoes: number;
-    idPacote: number;
+    idPacote: string | null;
 }

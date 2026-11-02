@@ -110,18 +110,28 @@
 
 @if (modalAgendamentoAberto) {
 <app-modal-agendamento [erroCadastro]="erroCadastro" [conflitoDetectado]="conflitoDetectado"
-  (close)="fecharModalAgendamento()" (save)="adicionarAgendamento($event)" (cancelarConflito)="limparConflito()" [conflitoInternoPacote]="conflitoInternoPacote">
+  (close)="fecharModalAgendamento()" (save)="adicionarAgendamento($event)" (cancelarConflito)="limparConflito()"
+  [conflitoInternoPacote]="conflitoInternoPacote">
 </app-modal-agendamento>
 }
 
 @if (modalEditarAberto && agendamentoSelecionado) {
-<app-modal-editar-agendamento [agendamento]="agendamentoSelecionado" [erroEdicao]="erroEdicao"
-  [conflitoEdicaoDetectado]="conflitoEdicaoDetectado" (save)="editarAgendamento($event)"
-  (delete)="excluirAgendamento($event)" (close)="fecharModalEdicao()" (cancelarConflito)="limparConflitoEdicao()">
-</app-modal-editar-agendamento>
+  <app-modal-editar-agendamento
+    [agendamento]="agendamentoSelecionado"
+    [erroEdicao]="erroEdicao"
+    [conflitoEdicaoDetectado]="conflitoEdicaoDetectado"
+    (save)="editarAgendamento($event)"
+    (delete)="abrirModalExclusao($event)"
+    (close)="fecharModalEdicao()"
+    (cancelarConflito)="limparConflitoEdicao()">
+  </app-modal-editar-agendamento>
 }
 
-<app-modal-exclusao [isOpen]="modalExcluirAberto" titulo="Excluir agendamento"
-  mensagem="Esta ação removerá permanentemente o agendamento. Tem certeza de que deseja prosseguir?"
-  textoBotao="Excluir agendamento" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()">
+
+<app-modal-exclusao [isOpen]="modalExcluirAberto" titulo="Excluir agendamento" [mensagem]="agendamentoSelecionado?.idPacote
+    ? 'Este agendamento faz parte de um pacote. Escolha como deseja realizar a exclusão.'
+    : 'Esta ação removerá permanentemente o agendamento. Tem certeza de que deseja prosseguir?'"
+  textoBotao="Excluir agendamento" [mostrarOpcoesPacote]="!!agendamentoSelecionado?.idPacote"
+  [detalhes]="detalhesExclusao" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()"
+  (confirmarPacote)="confirmarExclusaoPacote()">
 </app-modal-exclusao>

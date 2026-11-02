@@ -255,6 +255,29 @@ export class Agenda implements OnInit {
     return `${inicioSemana.getDate()}-${fimSemana.getDate()} de ${this.nomeMes(fimSemana)} de ${fimSemana.getFullYear()}`;
   }
 
+  get detalhesExclusao(): { label: string; valor: string }[] {
+    const agendamento = this.agendamentoSelecionado;
+
+    if (!agendamento) return [];
+
+    const data = new Date(`${agendamento.data}T00:00:00`)
+      .toLocaleDateString('pt-BR');
+
+    return [
+      { label: 'Cliente', valor: agendamento.cliente },
+      { label: 'Serviço', valor: agendamento.servico },
+      {
+        label: 'Sessão selecionada',
+        valor: `${agendamento.numeroSessao} de ${agendamento.quantidadeSessoes}`
+      },
+      { label: 'Data', valor: data },
+      {
+        label: 'Horário',
+        valor: `${agendamento.horaInicio} às ${agendamento.horaFim}`
+      }
+    ];
+  }
+
   abrirCalendario() {
     this.calendarioAberto = !this.calendarioAberto;
   }
@@ -371,6 +394,25 @@ export class Agenda implements OnInit {
     resultado.setHours(0, 0, 0, 0);
 
     return resultado;
+  }
+
+  confirmarExclusaoPacote(): void {
+    const idPacote = this.agendamentoSelecionado?.idPacote;
+
+    if (!idPacote) return;
+
+    console.log('ID do pacote selecionado:', idPacote);
+
+    this.agendaService.excluirPacote(idPacote).subscribe({
+      next: () => {
+        console.log('Pacote excluído com sucesso.');
+        this.fecharModalExclusao();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir pacote:', erro);
+      }
+    });
   }
 
   private fimDaSemana(data: Date): Date {

@@ -86,4 +86,12 @@ export class AgendaService {
             `${this.apiUrl}/${id}`
         );
     }
+
+
+    excluirPacote(idPacote: string): Observable<void> {
+        return this.http.delete<void>(
+            `${this.apiUrl}/pacote/${idPacote}`
+        );
+    }
+
 }

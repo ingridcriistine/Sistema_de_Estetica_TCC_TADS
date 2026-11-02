@@ -31,7 +31,6 @@ public class AgendamentoController {
     }
 
     // LISTAR TODOS OS AGENDAMENTOS
-
     @GetMapping
     public List<AgendamentoResponseDTO> listarTodos() {
 
@@ -39,7 +38,6 @@ public class AgendamentoController {
     }
 
     // BUSCAR POR ID
-
     @GetMapping("/{id}")
     public AgendamentoResponseDTO buscarPorId(
             @PathVariable Long id) {
@@ -48,7 +46,6 @@ public class AgendamentoController {
     }
 
     // BUSCAR POR CLIENTE
-
     @GetMapping("/cliente/{idCliente}")
     public List<AgendamentoResponseDTO> buscarPorCliente(
             @PathVariable Long idCliente) {
@@ -57,7 +54,6 @@ public class AgendamentoController {
     }
 
     // BUSCAR POR SERVIÇO
-
     @GetMapping("/servico/{idServico}")
     public List<AgendamentoResponseDTO> buscarPorServico(
             @PathVariable Long idServico) {
@@ -66,7 +62,6 @@ public class AgendamentoController {
     }
 
     // BUSCAR POR DATA
-
     @GetMapping("/data")
     public List<AgendamentoResponseDTO> buscarPorData(
             @RequestParam LocalDate data) {
@@ -75,7 +70,6 @@ public class AgendamentoController {
     }
 
     // BUSCAR POR PERÍODO
-
     @GetMapping("/periodo")
     public List<AgendamentoResponseDTO> buscarPorPeriodo(
             @RequestParam LocalDate dataInicio,
@@ -87,7 +81,6 @@ public class AgendamentoController {
     }
 
     // CADASTRAR AGENDAMENTO ÚNICO
-
     @PostMapping
     public AgendamentoResponseDTO cadastrar(
             @RequestBody AgendamentoDTO dto) {
@@ -96,7 +89,6 @@ public class AgendamentoController {
     }
 
     // CADASTRAR PACOTE DE SESSÕES
-
     @PostMapping("/pacote")
     public List<AgendamentoResponseDTO> cadastrarPacote(
             @RequestBody AgendamentoPacoteDTO dto) {
@@ -105,7 +97,6 @@ public class AgendamentoController {
     }
 
     // ATUALIZAR
-
     @PutMapping("/{id}")
     public AgendamentoResponseDTO atualizar(
             @PathVariable Long id,
@@ -115,11 +106,15 @@ public class AgendamentoController {
     }
 
     // EXCLUIR
-
     @DeleteMapping("/{id}")
     public void excluir(
             @PathVariable Long id) {
 
         agendamentoService.excluir(id);
+    }
+
+    @DeleteMapping("/pacote/{idPacote}")
+    public void excluirPacote(@PathVariable Long idPacote) {
+        agendamentoService.excluirPacote(idPacote);
     }
 }

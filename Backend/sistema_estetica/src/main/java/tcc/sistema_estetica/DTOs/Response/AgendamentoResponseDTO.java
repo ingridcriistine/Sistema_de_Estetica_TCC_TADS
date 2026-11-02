@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 public class AgendamentoResponseDTO {
 
     private Long idAgendamento;
@@ -28,6 +31,8 @@ public class AgendamentoResponseDTO {
     private Long idSessao;
     private int numeroSessao;
     private int quantidadeSessoes;
+
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long idPacote;
 
     public AgendamentoResponseDTO() {

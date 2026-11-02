@@ -27,6 +27,7 @@ import tcc.sistema_estetica.Models.Sessao;
 import tcc.sistema_estetica.Repositories.AgendamentoRepository;
 import tcc.sistema_estetica.Repositories.ClienteRepository;
 import tcc.sistema_estetica.Repositories.ServicoRepository;
+import tcc.sistema_estetica.Repositories.SessaoRepository;
 
 @Service
 public class AgendamentoService {
@@ -34,15 +35,18 @@ public class AgendamentoService {
     private final AgendamentoRepository agendamentoRepository;
     private final ClienteRepository clienteRepository;
     private final ServicoRepository servicoRepository;
+    private final SessaoRepository sessaoRepository;
 
     public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
             ClienteRepository clienteRepository,
-            ServicoRepository servicoRepository) {
+            ServicoRepository servicoRepository,
+            SessaoRepository sessaoRepository) {
 
         this.agendamentoRepository = agendamentoRepository;
         this.clienteRepository = clienteRepository;
         this.servicoRepository = servicoRepository;
+        this.sessaoRepository = sessaoRepository;
     }
 
     // LISTAR TODOS
@@ -260,11 +264,38 @@ public class AgendamentoService {
     }
 
     // EXCLUIR
+    @Transactional
     public void excluir(Long id) {
 
         Agendamento agendamento = buscarEntidadePorId(id);
 
+        Sessao sessao = agendamento.getSessao();
+
         agendamentoRepository.delete(agendamento);
+
+        if (sessao != null) {
+            sessaoRepository.delete(sessao);
+        }
+    }
+
+    @Transactional
+    public void excluirPacote(Long idPacote) {
+        List<Agendamento> agendamentos
+                = agendamentoRepository.findBySessaoIdPacote(idPacote);
+
+        if (agendamentos.isEmpty()) {
+            throw new RuntimeException("Pacote não encontrado.");
+        }
+
+        for (Agendamento agendamento : agendamentos) {
+            Sessao sessao = agendamento.getSessao();
+
+            agendamentoRepository.delete(agendamento);
+
+            if (sessao != null) {
+                sessaoRepository.delete(sessao);
+            }
+        }
     }
 
     // BUSCAR ENTIDADE
