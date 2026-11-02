@@ -10,4 +10,5 @@ export interface AgendaPacoteDTO {
   idCliente: number;
   idServico: number;
   sessoes: SessaoDTO[];
+  confirmarConflito?: boolean;
 }

@@ -109,13 +109,15 @@
 </div>
 
 @if (modalAgendamentoAberto) {
-<app-modal-agendamento (close)="fecharModalAgendamento()" (save)="adicionarAgendamento($event)">
+<app-modal-agendamento [erroCadastro]="erroCadastro" [conflitoDetectado]="conflitoDetectado"
+  (close)="fecharModalAgendamento()" (save)="adicionarAgendamento($event)" (cancelarConflito)="limparConflito()" [conflitoInternoPacote]="conflitoInternoPacote">
 </app-modal-agendamento>
 }
 
 @if (modalEditarAberto && agendamentoSelecionado) {
-<app-modal-editar-agendamento [agendamento]="agendamentoSelecionado" (close)="fecharModalEdicao()"
-  (save)="editarAgendamento($event)" (delete)="abrirModalExclusao($event)">
+<app-modal-editar-agendamento [agendamento]="agendamentoSelecionado" [erroEdicao]="erroEdicao"
+  [conflitoEdicaoDetectado]="conflitoEdicaoDetectado" (save)="editarAgendamento($event)"
+  (delete)="excluirAgendamento($event)" (close)="fecharModalEdicao()" (cancelarConflito)="limparConflitoEdicao()">
 </app-modal-editar-agendamento>
 }
 

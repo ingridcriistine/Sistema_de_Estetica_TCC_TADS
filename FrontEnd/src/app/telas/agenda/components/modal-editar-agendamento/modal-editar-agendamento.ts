@@ -25,10 +25,16 @@ import { ServicoService } from '../../../../services/servico/servico.service';
 export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   @Input() agendamento: AgendaResponseDTO | null = null;
+  @Input() erroEdicao: string | null = null;
+  @Input() conflitoEdicaoDetectado = false;
+
 
   @Output() close = new EventEmitter<void>();
   @Output() save = new EventEmitter<AgendaDTO>();
   @Output() delete = new EventEmitter<AgendaResponseDTO>();
+  @Output() cancelarConflito = new EventEmitter<void>();
+
+  confirmarConflito = false;
 
   clientes: ClienteResponseDTO[] = [];
 
@@ -57,6 +63,14 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   ) { }
 
   ngOnInit(): void {
+    this.form.valueChanges.subscribe(() => {
+      if (this.conflitoEdicaoDetectado || this.confirmarConflito) {
+        this.confirmarConflito = false;
+        this.conflitoEdicaoDetectado = false;
+        this.erroEdicao = null;
+      }
+    });
+
     this.listarClientes();
     this.listarServicos();
   }
@@ -140,6 +154,11 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
     const valores = this.form.getRawValue();
 
+    if (valores.horaInicio! >= valores.horaFim!) {
+      this.form.controls.horaFim.setErrors({ horarioInvalido: true });
+      return;
+    }
+
     const agendamentoAtualizado: AgendaDTO = {
       data: valores.data!,
       horaInicio: valores.horaInicio!,
@@ -149,7 +168,8 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       pago: valores.pago ?? false,
       finalizado: valores.finalizado ?? false,
       idCliente: valores.idCliente!,
-      idServico: valores.idServico!
+      idServico: valores.idServico!,
+      confirmarConflito: this.confirmarConflito
     };
 
     console.log('AgendaDTO para atualização:', agendamentoAtualizado);
@@ -173,5 +193,16 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   fechar(): void {
     this.close.emit();
+  }
+
+  confirmarMesmoAssim(): void {
+    this.confirmarConflito = true;
+    this.conflitoEdicaoDetectado = false;
+    this.salvar();
+  }
+
+  voltarAlterarHorario(): void {
+    this.confirmarConflito = false;
+    this.cancelarConflito.emit();
   }
 }

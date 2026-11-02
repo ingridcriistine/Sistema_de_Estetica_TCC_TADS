@@ -39,6 +39,12 @@ export class Agenda implements OnInit {
   modalEditarAberto = false;
   modalExcluirAberto = false;
 
+  erroCadastro: string | null = null;
+  conflitoDetectado = false;
+  conflitoEdicaoDetectado = false;
+  erroEdicao: string | null = null;
+  conflitoInternoPacote = false;
+
   tipoVisualizacao: 'dia' | 'semana' | 'mes' = 'semana';
 
   agendamentoSelecionado: AgendaResponseDTO | null = null;
@@ -123,14 +129,32 @@ export class Agenda implements OnInit {
   }
 
   adicionarAgendamento(evento: any): void {
+    this.erroCadastro = null;
+    this.conflitoDetectado = false;
+
     if (evento.tipo === 'unico') {
       this.agendaService.cadastrar(evento.dados).subscribe({
         next: () => {
+          this.erroCadastro = null;
           this.modalAgendamentoAberto = false;
+          this.conflitoDetectado = false;
+          this.erroCadastro = null;
           this.listarAgendamentos();
         },
-        error: erro => {
-          console.error('Erro ao cadastrar agendamento:', erro);
+        error: (erro) => {
+          console.error('Erro ao cadastrar:', erro);
+
+          if (erro.status === 409) {
+            this.conflitoDetectado = true;
+            this.erroCadastro = erro.error?.message ||
+              'Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?';
+
+            return;
+          }
+
+          this.conflitoDetectado = false;
+          this.erroCadastro = erro.error?.message ||
+            'Não foi possível cadastrar o agendamento.';
         }
       });
 
@@ -140,11 +164,28 @@ export class Agenda implements OnInit {
     if (evento.tipo === 'pacote') {
       this.agendaService.cadastrarPacote(evento.dados).subscribe({
         next: () => {
+          this.erroCadastro = null;
           this.modalAgendamentoAberto = false;
+          this.conflitoDetectado = false;
+          this.erroCadastro = null;
           this.listarAgendamentos();
         },
-        error: erro => {
-          console.error('Erro ao cadastrar pacote:', erro);
+        error: (erro) => {
+          if (erro.status === 409) {
+            const mensagem = erro.error?.message || 'Conflito de horário.';
+
+            this.erroCadastro = mensagem;
+
+            this.conflitoInternoPacote = mensagem.includes(
+              'As sessões do mesmo pacote'
+            );
+
+            this.conflitoDetectado = !this.conflitoInternoPacote;
+
+            return;
+          }
+
+          this.erroCadastro = 'Erro ao cadastrar o pacote de sessões.';
         }
       });
     }
@@ -156,22 +197,31 @@ export class Agenda implements OnInit {
       return;
     }
 
-    this.agendaService
-      .atualizar(
-        this.agendamentoSelecionado.idAgendamento,
-        agendamento
-      )
-      .subscribe({
-        next: (agendamentoAtualizado) => {
-          console.log('Agendamento atualizado:', agendamentoAtualizado);
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
 
-          this.fecharModalEdicao();
-          this.listarAgendamentos();
-        },
-        error: (erro) => {
-          console.error('Erro ao atualizar agendamento:', erro);
+    this.agendaService.atualizar(
+      this.agendamentoSelecionado.idAgendamento,
+      agendamento
+    ).subscribe({
+      next: () => {
+        this.fecharModalEdicao();
+        this.listarAgendamentos();
+      },
+      error: (erro) => {
+        console.error('Erro ao atualizar agendamento:', erro);
+
+        if (erro.status === 409) {
+          this.conflitoEdicaoDetectado = true;
+          this.erroEdicao = erro.error?.message ||
+            'Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?';
+          return;
         }
-      });
+
+        this.erroEdicao = erro.error?.message ||
+          'Não foi possível atualizar o agendamento.';
+      }
+    });
   }
 
   excluirAgendamento(agendamento: AgendaResponseDTO): void {
@@ -265,11 +315,14 @@ export class Agenda implements OnInit {
     this.tipoVisualizacao = select.value as 'dia' | 'semana' | 'mes';
   }
 
-  abrirModalAgendamento() {
+  abrirModalAgendamento(): void {
+    this.erroCadastro = null;
+    this.conflitoDetectado = false;
     this.modalAgendamentoAberto = true;
   }
 
-  fecharModalAgendamento() {
+  fecharModalAgendamento(): void {
+    this.erroCadastro = null;
     this.modalAgendamentoAberto = false;
   }
 
@@ -280,12 +333,16 @@ export class Agenda implements OnInit {
 
   abrirModalEdicao(agendamento: AgendaResponseDTO): void {
     this.agendamentoSelecionado = agendamento;
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
     this.modalEditarAberto = true;
   }
 
   fecharModalEdicao(): void {
     this.modalEditarAberto = false;
     this.agendamentoSelecionado = null;
+    this.erroEdicao = null;
+    this.conflitoEdicaoDetectado = false;
   }
 
   abrirModalExclusao(agendamento: AgendaResponseDTO): void {
@@ -344,5 +401,15 @@ export class Agenda implements OnInit {
     return data.toLocaleDateString('pt-BR', {
       month: 'long'
     });
+  }
+
+  limparConflito(): void {
+    this.conflitoDetectado = false;
+    this.erroCadastro = null;
+  }
+
+  limparConflitoEdicao(): void {
+    this.conflitoEdicaoDetectado = false;
+    this.erroEdicao = null;
   }
 }

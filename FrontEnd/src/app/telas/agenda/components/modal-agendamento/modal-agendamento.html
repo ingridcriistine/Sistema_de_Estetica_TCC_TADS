@@ -314,7 +314,33 @@
                     SALVAR
                 </button>
             </div>
+
         </div>
         }
+
+        @if (erroCadastro) {
+        <div class="mx-8 mb-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-start gap-2">
+            <mat-icon class="text-red-500 !text-[18px] !w-[18px] !h-[18px]">
+                error_outline
+            </mat-icon>
+
+            <p class="text-xs text-red-600">
+                {{ erroCadastro }}
+            </p>
+        </div>
+        }
+
+        @if (conflitoDetectado && !conflitoInternoPacote) {
+        <div class="flex justify-end gap-2 mt-4">
+            <button type="button" (click)="voltarAlterarHorario()" class="...">
+                Voltar e alterar
+            </button>
+
+            <button type="button" (click)="confirmarMesmoAssim()" class="...">
+                Confirmar mesmo assim
+            </button>
+        </div>
+        }
+
     </div>
 </div>
