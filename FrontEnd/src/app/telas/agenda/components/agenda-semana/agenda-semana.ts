@@ -1,15 +1,15 @@
-import {
-  AfterViewInit,
-  Component,
-  ElementRef,
-  EventEmitter,
-  Input,
-  Output,
-  ViewChild
-} from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 
 import { CommonModule } from '@angular/common';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
+
+interface AgendamentoLayout {
+  agendamento: AgendaResponseDTO;
+  left: number;
+  width: number;
+  top: number;
+  height: number;
+}
 
 @Component({
   selector: 'app-agenda-semana',
@@ -58,10 +58,77 @@ export class AgendaSemana implements AfterViewInit {
     return 24 * this.alturaHora;
   }
 
-  getAgendamentosDoDia(dia: Date): AgendaResponseDTO[] {
-    return this.agendamentos.filter(agendamento =>
-      this.mesmoDia(agendamento.data, dia)
-    );
+
+  getLayoutsDoDia(dia: Date): AgendamentoLayout[] {
+    const agendamentos = this.agendamentos
+      .filter(agendamento => this.mesmoDia(agendamento.data, dia))
+      .sort((a, b) =>
+        this.minutos(a.horaInicio) - this.minutos(b.horaInicio)
+      );
+
+    const resultado: AgendamentoLayout[] = [];
+    let grupo: AgendaResponseDTO[] = [];
+    let maiorFim = -1;
+
+    const processarGrupo = () => {
+      if (!grupo.length) return;
+
+      const colunas: number[] = [];
+      const itens: { agendamento: AgendaResponseDTO; coluna: number }[] = [];
+
+      for (const agendamento of grupo) {
+        const inicio = this.minutos(agendamento.horaInicio);
+        let coluna = colunas.findIndex(fim => fim <= inicio);
+
+        if (coluna === -1) {
+          coluna = colunas.length;
+          colunas.push(0);
+        }
+
+        colunas[coluna] = this.minutos(agendamento.horaFim);
+        itens.push({ agendamento, coluna });
+      }
+
+      for (const item of itens) {
+        const inicio = this.minutos(item.agendamento.horaInicio);
+        const fim = this.minutos(item.agendamento.horaFim);
+
+        resultado.push({
+          agendamento: item.agendamento,
+          left: (item.coluna / colunas.length) * 100,
+          width: 100 / colunas.length,
+          top: (inicio / 60) * this.alturaHora,
+          height: Math.max(
+            ((fim - inicio) / 60) * this.alturaHora - 4,
+            24
+          )
+        });
+      }
+
+      grupo = [];
+      maiorFim = -1;
+    };
+
+    for (const agendamento of agendamentos) {
+      const inicio = this.minutos(agendamento.horaInicio);
+      const fim = this.minutos(agendamento.horaFim);
+
+      if (grupo.length && inicio >= maiorFim) {
+        processarGrupo();
+      }
+
+      grupo.push(agendamento);
+      maiorFim = Math.max(maiorFim, fim);
+    }
+
+    processarGrupo();
+
+    return resultado;
+  }
+
+  private minutos(horario: string): number {
+    const [hora, minuto] = horario.split(':').map(Number);
+    return hora * 60 + minuto;
   }
 
   calcularTop(agendamento: AgendaResponseDTO): number {

@@ -65,6 +65,20 @@ export class ModalAgendamento implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    const inicio = this.proximoHorario();
+    const [hora, minuto] = inicio.split(':').map(Number);
+    const fim = new Date();
+    fim.setHours(hora, minuto + 60, 0, 0);
+
+    const horaFim =
+      `${String(fim.getHours()).padStart(2, '0')}:${String(fim.getMinutes()).padStart(2, '0')}`;
+
+    this.form.patchValue({
+      data: this.dataAtual(),
+      horaInicio: inicio,
+      horaFim
+    });
+
     this.listarClientes();
     this.listarServicos();
   }
@@ -209,4 +223,43 @@ export class ModalAgendamento implements OnInit {
   fechar() {
     this.close.emit();
   }
+
+
+  campoInvalido(campo: string): boolean {
+    const control = this.form.get(campo);
+    return !!control && control.invalid && control.touched;
+  }
+
+  classeCampo(campo: string): string {
+    return this.campoInvalido(campo)
+      ? 'border-red-500 focus:border-red-500'
+      : 'border-gray-300 focus:border-gray-500';
+  }
+
+  mensagemErro(campo: string): string {
+    const control = this.form.get(campo);
+
+    if (control?.hasError('required')) {
+      return 'Este campo é obrigatório.';
+    }
+
+    return '';
+  }
+
+  private dataAtual(): string {
+    const agora = new Date();
+    const ano = agora.getFullYear();
+    const mes = String(agora.getMonth() + 1).padStart(2, '0');
+    const dia = String(agora.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
+  }
+
+  private proximoHorario(): string {
+    const agora = new Date();
+    agora.setMinutes(Math.ceil(agora.getMinutes() / 30) * 30, 0, 0);
+
+    return `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+  }
+
 }

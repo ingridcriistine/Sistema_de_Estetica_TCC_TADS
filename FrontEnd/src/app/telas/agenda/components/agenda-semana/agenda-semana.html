@@ -53,34 +53,32 @@
                 </div>
                 }
 
-                @for (
-                agendamento of getAgendamentosDoDia(dia);
-                track agendamento.idAgendamento
-                ) {
 
-                <button type="button" (click)="selecionarAgendamento(agendamento)"
-                    class="absolute left-[4px] right-[4px] z-20 rounded-md px-3 py-2 text-left overflow-hidden cursor-pointer bg-[#dcf6f7] border-l-[5px] border-[#69d4d2] hover:brightness-95 transition"
-                    [style.top.px]="calcularTop(agendamento)" [style.height.px]="calcularAltura(agendamento)">
-
+                @for (layout of getLayoutsDoDia(dia); track layout.agendamento.idAgendamento) {
+                <button type="button" (click)="selecionarAgendamento(layout.agendamento)"
+                    class="absolute z-20 rounded-md px-2 py-2 text-left overflow-hidden cursor-pointer bg-[#dcf6f7] border-l-4 border-[#8dd7db] hover:brightness-95 transition"
+                    [style.top.px]="layout.top" [style.height.px]="layout.height" [style.left.%]="layout.left"
+                    [style.width.%]="layout.width">
                     <div class="text-[10px] font-semibold text-gray-900 truncate">
-                        {{ agendamento.servico }}
+                        {{ layout.agendamento.servico }}
                     </div>
 
+                    @if (layout.height >= 38) {
                     <div class="text-[9px] text-gray-600 truncate mt-1">
-                        {{ agendamento.cliente }}
-                    </div>
-
-                    @if (calcularAltura(agendamento) >= 55) {
-                    <div class="text-[9px] text-gray-500 mt-1">
-                        {{ agendamento.horaInicio.substring(0, 5) }}
-                        -
-                        {{ agendamento.horaFim.substring(0, 5) }}
+                        {{ layout.agendamento.cliente }}
                     </div>
                     }
 
+                    @if (layout.height >= 58) {
+                    <div class="text-[9px] text-gray-500 mt-1">
+                        {{ layout.agendamento.horaInicio.substring(0, 5) }}
+                        -
+                        {{ layout.agendamento.horaFim.substring(0, 5) }}
+                    </div>
+                    }
                 </button>
-
                 }
+
 
             </div>
 
