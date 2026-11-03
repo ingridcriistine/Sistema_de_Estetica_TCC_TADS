@@ -471,5 +471,7 @@ export class Agenda implements OnInit {
     this.erroEdicao = null;
   }
 
-
+  editarSessaoDoPacote(sessao: AgendaResponseDTO): void {
+    this.agendamentoSelecionado = sessao;
+  }
 }

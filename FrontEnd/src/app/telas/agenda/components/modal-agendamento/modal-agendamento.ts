@@ -462,4 +462,26 @@ export class ModalAgendamento implements OnInit {
     this.cancelarConflito.emit();
   }
 
+  get quantidadeSessoes(): number {
+    return this.form.controls.quantidadeSessoes.value ?? 0;
+  }
+
+  get precoUnitario(): number {
+    return this.servicoSelecionado?.preco ?? 0;
+  }
+
+  get valorTotal(): number {
+    const quantidade = this.tipoAgendamento === 'pacote'
+      ? this.quantidadeSessoes
+      : 1;
+
+    return this.precoUnitario * quantidade;
+  }
+
+  get precoFinal(): number {
+    const desconto = Number(this.form.controls.desconto.value) || 0;
+
+    return Math.max(0, this.valorTotal - desconto);
+  }
+
 }

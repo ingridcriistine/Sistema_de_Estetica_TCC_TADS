@@ -93,25 +93,34 @@
                 </div>
 
                 @if (servicoSelecionado) {
-                <div class="col-span-2 flex items-center gap-10">
+                <div class="col-span-2 grid grid-cols-3 gap-3 items-center">
 
-                    <div class="flex items-center gap-3">
-                        <span class="text-xs font-semibold text-gray-800">
-                            Preço:
-                        </span>
-
+                    <div class="flex gap-1 items-center">
+                        <span class="text-xs font-semibold text-gray-800">Preço:</span>
                         <span class="text-xs text-gray-700">
-                            R$ {{ servicoSelecionado.preco.toFixed(2).replace('.', ',') }}
+                            {{ precoUnitario | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
                         </span>
                     </div>
 
-                    <div class="flex items-center gap-3">
-                        <label class="text-xs font-semibold text-gray-800">
-                            Desconto:
-                        </label>
+                    <div class="flex gap-1 items-center">
+                        <label class="text-xs font-semibold text-gray-800">Desconto:</label>
 
                         <input type="number" formControlName="desconto" min="0" step="0.01"
                             class="w-[90px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-semibold text-gray-800">Preço final:</span>
+
+                        <span class="text-xs font-semibold text-[#5557b7]">
+                            {{ precoFinal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                        </span>
+
+                        @if (tipoAgendamento === 'pacote' && quantidadeSessoes > 0) {
+                        <span class="text-[10px] text-gray-500">
+                            {{ quantidadeSessoes }} sessões
+                        </span>
+                        }
                     </div>
 
                 </div>

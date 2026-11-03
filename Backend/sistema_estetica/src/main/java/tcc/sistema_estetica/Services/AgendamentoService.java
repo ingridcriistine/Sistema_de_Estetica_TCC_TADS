@@ -397,4 +397,13 @@ public class AgendamentoService {
 
         return false;
     }
+
+    public List<AgendamentoResponseDTO> buscarPorPacote(Long idPacote) {
+        return agendamentoRepository.findBySessaoIdPacote(idPacote)
+                .stream()
+                .map(this::toResponseDTO)
+                .sorted((a, b)
+                        -> Integer.compare(a.getNumeroSessao(), b.getNumeroSessao()))
+                .toList();
+    }
 }

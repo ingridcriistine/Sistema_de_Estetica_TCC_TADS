@@ -57,6 +57,12 @@ export class AgendaService {
         );
     }
 
+    buscarPorPacote(idPacote: string): Observable<AgendaResponseDTO[]> {
+        return this.http.get<AgendaResponseDTO[]>(
+            `${this.apiUrl}/pacote/${idPacote}`
+        );
+    }
+
     cadastrar(agendamento: AgendaDTO): Observable<AgendaResponseDTO> {
         return this.http.post<AgendaResponseDTO>(
             this.apiUrl,
