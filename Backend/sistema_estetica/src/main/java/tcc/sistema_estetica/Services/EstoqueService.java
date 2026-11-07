@@ -27,7 +27,7 @@ public class EstoqueService {
     private final ProdutoRepository produtoRepository;
 
     public EstoqueService(EstoqueRepository estoqueRepository,
-                          ProdutoRepository produtoRepository) {
+            ProdutoRepository produtoRepository) {
         this.estoqueRepository = estoqueRepository;
         this.produtoRepository = produtoRepository;
     }
@@ -85,9 +85,10 @@ public class EstoqueService {
 
                 quantidadeTotal += estoque.getQuantidade();
 
-                if (estoque.getDataValidade() != null &&
-                    (proximoVencimento == null ||
-                    estoque.getDataValidade().isBefore(proximoVencimento))) {
+                if (estoque.getQuantidade() > 0
+                        && estoque.getDataValidade() != null
+                        && (proximoVencimento == null
+                        || estoque.getDataValidade().isBefore(proximoVencimento))) {
 
                     proximoVencimento = estoque.getDataValidade();
                 }
@@ -105,7 +106,7 @@ public class EstoqueService {
         }
 
         return resumo;
-}
+    }
 
     public EstoqueResponseDTO buscarPorId(Long id) {
 
@@ -138,8 +139,15 @@ public class EstoqueService {
             );
         }
 
+        if (dto.getDataValidade() != null
+                && dto.getDataValidade().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "A data de validade não pode ser anterior à data atual."
+            );
+        }
+
         Estoque estoque = new Estoque(
-                dto.getDataEntrada(),
+                LocalDate.now(),
                 dto.getQuantidade(),
                 dto.getDataValidade(),
                 produto
@@ -162,7 +170,14 @@ public class EstoqueService {
             );
         }
 
-        estoque.setDataEntrada(dto.getDataEntrada());
+        if (dto.getDataValidade() != null
+                && dto.getDataValidade().isBefore(LocalDate.now())) {
+            throw new IllegalArgumentException(
+                    "A data de validade não pode ser anterior à data atual."
+            );
+        }
+
+        estoque.setDataEntrada(LocalDate.now());
         estoque.setQuantidade(dto.getQuantidade());
         estoque.setDataValidade(dto.getDataValidade());
         estoque.setProduto(produto);
@@ -207,8 +222,8 @@ public class EstoqueService {
     private Estoque buscarEntidadePorId(Long id) {
 
         return estoqueRepository.findById(id)
-                .orElseThrow(() ->
-                        new EstoqueNotFoundException(
+                .orElseThrow(()
+                        -> new EstoqueNotFoundException(
                                 "Entrada de estoque não encontrada."
                         ));
     }
@@ -216,8 +231,8 @@ public class EstoqueService {
     private Produto buscarProdutoPorId(Long idProduto) {
 
         return produtoRepository.findById(idProduto)
-                .orElseThrow(() ->
-                        new ProdutoNotFoundException(
+                .orElseThrow(()
+                        -> new ProdutoNotFoundException(
                                 "Produto não encontrado."
                         ));
     }
