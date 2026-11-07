@@ -1,17 +1,19 @@
-import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { LoteEstoque } from '../../../../models/estoque/estoque.dto';
+
+import { EstoqueResponseDTO } from '../../../../models/estoque/estoque.response.dto';
+import { DatePipe } from '@angular/common';
 
 @Component({
   selector: 'app-modal-baixa',
-  imports: [ReactiveFormsModule, MatIconModule],
+  imports: [ReactiveFormsModule, MatIconModule, DatePipe],
   templateUrl: './modal-baixa.html',
   styleUrl: './modal-baixa.css',
 })
 export class ModalBaixaEstoque {
 
-  @Input() lote: LoteEstoque | null = null;
+  @Input() lote: EstoqueResponseDTO | null = null;
 
   @Output() close = new EventEmitter<void>();
   @Output() confirmar = new EventEmitter<number>();

@@ -37,8 +37,15 @@
 
                 @if (abaSelecionada === 'estoque') {
 
-                <app-tabela-estoque class="block w-full h-full overflow-hidden" [itens]="itens"
-                    (darBaixa)="abrirDarBaixa($event)" (editar)="abrirModalEdicao($event)" (excluir)="excluirLote($event)">
+               <app-tabela-estoque
+                    class="block w-full h-full overflow-hidden"
+                    [itens]="itens"
+                    [entradas]="entradas"
+                    [produtos]="produtos"
+                    (expandir)="carregarEntradas($event)"
+                    (darBaixa)="abrirDarBaixa($event)"
+                    (editar)="abrirModalEdicao($event)"
+                    (excluir)="excluirLote($event)">
                 </app-tabela-estoque>
 
                 } @else {
@@ -67,7 +74,13 @@
 }
 
 @if (modalEdicaoAberto) {
-<app-modal-edicao title="Editar item" icon="inventory_2" [fields]="estoqueFields" [item]="loteSelecionado"
-    buttonText="EDITAR" (save)="editarLote($event)" (close)="fecharModalEdicao()">
-</app-modal-edicao>
+  <app-modal-edicao
+      title="Editar item"
+      icon="inventory_2"
+      [fields]="estoqueEdicaoFields"
+      [item]="loteSelecionado"
+      buttonText="EDITAR"
+      (save)="editarLote($event)"
+      (close)="fecharModalEdicao()">
+  </app-modal-edicao>
 }
