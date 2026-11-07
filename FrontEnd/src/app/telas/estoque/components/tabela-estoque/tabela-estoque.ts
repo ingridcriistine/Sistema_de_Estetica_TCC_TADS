@@ -73,6 +73,6 @@ export class TabelaEstoque {
   obterCorTipo(idProduto: number): string {
     return this.produtos.find(
       produto => produto.idProduto === idProduto
-    )?.tipoCor ?? '';
+    )?.corTipo ?? '';
   }
 }

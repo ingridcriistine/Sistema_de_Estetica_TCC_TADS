@@ -151,7 +151,9 @@ export class Estoque implements OnInit {
 
         this.carregarEstoque();
       },
-      error: (erro) => console.error('Erro ao carregar produtos:', erro)
+      error: (erro) => {
+        alert(erro.error.message);
+      }
     });
   }
 
@@ -164,8 +166,7 @@ export class Estoque implements OnInit {
         this.carregando = false;
       },
       error: (erro) => {
-        console.error('Erro ao carregar estoque:', erro);
-        this.carregando = false;
+        alert(erro.error.message);
       }
     });
   }
@@ -179,7 +180,7 @@ export class Estoque implements OnInit {
         console.log('Entradas do produto:', entradas);
       },
       error: (erro) => {
-        console.error('Erro ao carregar entradas:', erro);
+        alert(erro.error.message);
       }
     });
   }
@@ -206,7 +207,9 @@ export class Estoque implements OnInit {
         this.fecharEntradaItem();
         this.carregarEstoque();
       },
-      error: (erro) => console.error('Erro ao cadastrar entrada:', erro)
+      error: (erro) => {
+        alert(erro.error.message);
+      }
     });
 
     this.modalEntradaAberto = false;
@@ -241,7 +244,7 @@ export class Estoque implements OnInit {
         this.carregarEntradas(idProduto);
       },
       error: (erro) => {
-        console.error('Erro ao dar baixa no estoque:', erro);
+        alert(erro.error.message);
       }
     });
   }
@@ -263,7 +266,7 @@ export class Estoque implements OnInit {
         this.carregarEntradas(lote.idProduto);
       },
       error: (erro) => {
-        console.error('Erro ao atualizar entrada:', erro);
+        alert(erro.error.message);
       }
     });
   }
@@ -275,7 +278,7 @@ export class Estoque implements OnInit {
         this.carregarEntradas(lote.idProduto);
       },
       error: (erro) => {
-        console.error('Erro ao excluir entrada:', erro);
+        alert(erro.error.message);
       }
     });
   }
