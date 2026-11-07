@@ -12,18 +12,7 @@ import { EstoqueService } from '../../services/estoque/estoque.service';
 import { ProdutoService } from '../../services/produto/produto.service';
 import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
 import { EstoqueResponseDTO, EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
-
-export interface ProdutoEstoqueOption {
-  id: number;
-  nome: string;
-}
-
-export interface EntradaEstoqueForm {
-  produtoId: number;
-  quantidade: number;
-  dataEntrada: string;
-  dataVencimento: string;
-}
+import { EntradaEstoqueForm } from '../../models/estoque/estoque.dto';
 
 @Component({
   selector: 'app-estoque',
@@ -61,48 +50,49 @@ export class Estoque implements OnInit {
   carregando = false;
   
   estoqueFields: ModalField[] = [
-      {
-        name: 'produto',
-        label: 'Produto',
-        type: 'select',
-        colSpan: 2
-      },
-      {
-        name: 'quantidade',
-        label: 'Quantidade',
-        type: 'number',
-        colSpan: 1,
-        required: true
-      },
-      {
-        name: 'dataValidade',
-        label: 'Data de vencimento',
-        type: 'date',
-        colSpan: 1
-      }
-    ];
+    {
+      name: 'idProduto',
+      label: 'Produto',
+      type: 'select',
+      required: true,
+      options: [],
+      colSpan: 2
+    },
+    {
+      name: 'quantidade',
+      label: 'Quantidade',
+      type: 'number',
+      required: true
+    },
+    {
+      name: 'dataValidade',
+      label: 'Data de vencimento',
+      type: 'date',
+      required: true
+    }
+  ];
 
   estoqueEdicaoFields: ModalField[] = [
-      {
-        name: 'produto',
-        label: 'Produto',
-        type: 'text',
-        required: true,
-        readonly: true,
-        colSpan: 2
-      },
-      {
-        name: 'quantidade',
-        label: 'Quantidade',
-        type: 'number',
-        required: true
-      },
-      {
-        name: 'dataValidade',
-        label: 'Data de vencimento',
-        type: 'date'
-      }
-    ];
+    {
+      name: 'produto',
+      label: 'Produto',
+      type: 'text',
+      required: true,
+      readonly: true,
+      colSpan: 2
+    },
+    {
+      name: 'quantidade',
+      label: 'Quantidade',
+      type: 'number',
+      required: true
+    },
+    {
+      name: 'dataValidade',
+      label: 'Data de vencimento',
+      type: 'date'
+    }
+  ];
 
   loteSelecionado: EstoqueResponseDTO | null = null;
 
@@ -149,22 +139,19 @@ export class Estoque implements OnInit {
     { title: 'Data alteração', field: 'dataAlteracao' }
   ];
 
-  // get produtosOptions(): ProdutoEstoqueOption[] {
-  //   return this.itens.map(item => ({
-  //     id: item.id,
-  //     nome: item.produto
-  //   }));
-  // }
-
   private carregarProdutos(): void {
     this.produtoService.listar().subscribe({
       next: (produtos) => {
         this.produtos = produtos;
+
+        this.estoqueFields[0].options = produtos.map(produto => ({
+          label: produto.nome,
+          value: produto.idProduto
+        }));
+
         this.carregarEstoque();
       },
-      error: (erro) => {
-        console.error('Erro ao carregar produtos:', erro);
-      }
+      error: (erro) => console.error('Erro ao carregar produtos:', erro)
     });
   }
 
@@ -209,8 +196,18 @@ export class Estoque implements OnInit {
     this.modalEntradaAberto = false;
   }
 
-  salvarEntrada(entrada: EntradaEstoqueForm) {
-    console.log('Nova entrada:', entrada);
+  salvarEntrada(entrada: EntradaEstoqueForm): void {
+    this.estoqueService.cadastrar({
+      idProduto: Number(entrada.idProduto),
+      quantidade: Number(entrada.quantidade),
+      dataValidade: entrada.dataValidade || null
+    }).subscribe({
+      next: () => {
+        this.fecharEntradaItem();
+        this.carregarEstoque();
+      },
+      error: (erro) => console.error('Erro ao cadastrar entrada:', erro)
+    });
 
     this.modalEntradaAberto = false;
   }
@@ -229,27 +226,58 @@ export class Estoque implements OnInit {
     this.loteSelecionado = null;
   }
 
-  confirmarDarBaixa(quantidade: number) {
+  confirmarDarBaixa(quantidade: number): void {
     if (!this.loteSelecionado) {
       return;
     }
 
-    console.log(
-      'Dar baixa:',
-      this.loteSelecionado,
-      quantidade
-    );
+    const idEstoque = this.loteSelecionado.idEstoque;
+    const idProduto = this.loteSelecionado.idProduto;
 
-    this.modalBaixaAberto = false;
-    this.loteSelecionado = null;
+    this.estoqueService.darBaixa(idEstoque, { quantidade }).subscribe({
+      next: () => {
+        this.fecharDarBaixa();
+        this.carregarEstoque();
+        this.carregarEntradas(idProduto);
+      },
+      error: (erro) => {
+        console.error('Erro ao dar baixa no estoque:', erro);
+      }
+    });
   }
 
-  editarLote(lote: EstoqueResponseDTO) {
-    console.log('Editar:', lote);
+  editarLote(lote: EstoqueResponseDTO): void {
+    const estoqueAtualizado = {
+      idProduto: lote.idProduto,
+      quantidade: Number(lote.quantidade),
+      dataValidade: lote.dataValidade
+    };
+
+    this.estoqueService.atualizar(
+      lote.idEstoque,
+      estoqueAtualizado
+    ).subscribe({
+      next: () => {
+        this.fecharModalEdicao();
+        this.carregarEstoque();
+        this.carregarEntradas(lote.idProduto);
+      },
+      error: (erro) => {
+        console.error('Erro ao atualizar entrada:', erro);
+      }
+    });
   }
 
-  excluirLote(lote: EstoqueResponseDTO) {
-    console.log('Excluir:', lote);
+  excluirLote(lote: EstoqueResponseDTO): void {
+    this.estoqueService.excluir(lote.idEstoque).subscribe({
+      next: () => {
+        this.carregarEstoque();
+        this.carregarEntradas(lote.idProduto);
+      },
+      error: (erro) => {
+        console.error('Erro ao excluir entrada:', erro);
+      }
+    });
   }
 
   abrirModalEdicao(lote: EstoqueResponseDTO) {

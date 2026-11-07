@@ -138,6 +138,10 @@ public class EstoqueService {
                     "A quantidade deve ser maior que zero."
             );
         }
+        
+        if (dto.getDataValidade() == null) {
+            throw new IllegalArgumentException("A data de validade é obrigatória.");
+        }
 
         if (dto.getDataValidade() != null
                 && dto.getDataValidade().isBefore(LocalDate.now())) {
