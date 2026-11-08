@@ -32,11 +32,11 @@
             </thead>
 
             <tbody class="bg-white">
-                @for (item of itens; track item.id) {
+                @for (item of itens; track item.idProduto) {
                 <tr class="h-[55px] border-b border-gray-200 hover:bg-gray-50 transition">
 
                     <td class="px-6 py-0">
-                        {{ item.quantidade }}
+                        {{ item.quantidadeTotal }}
                     </td>
 
                     <td class="px-6 py-0">
@@ -52,25 +52,23 @@
                     </td>
 
                     <td class="px-6 py-0">
-
                         <span class="inline-flex items-center justify-center px-3 py-0.5 rounded-full text-xs"
-                            [style.background-color]="item.tipo.cor">
-                            {{ item.tipo.nome }}
+                            [style.background-color]="obterCorTipo(item.idProduto)">
+                            {{ item.tipo }}
                         </span>
 
                     </td>
 
                     <td class="px-4 py-0 text-center">
-                        {{ item.quantidadeMinima }}
+                        {{ item.estoqueMin }}
                     </td>
 
                     <td class="px-4 py-0 text-center">
 
-                        @if (item.proximoVencimento > 0) {
-
+                       @if (item.proximoVencimento) {
                         <span
-                            class="inline-flex items-center justify-center min-w-7 px-2 py-0.5 rounded-full bg-yellow-200 text-xs">
-                            {{ item.proximoVencimento }}
+                            class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-yellow-200 text-xs">
+                            {{ item.proximoVencimento | date:'dd/MM/yyyy' }}
                         </span>
 
                         } @else {
@@ -129,7 +127,7 @@
                                 </thead>
 
                                 <tbody>
-                                    @for (lote of item.lotes; track lote.id) {
+                                    @for (lote of entradas; track lote.idEstoque) {
                                     <tr
                                         class="h-[45px] border-b border-gray-200 last:border-b-0 hover:bg-gray-50 transition">
 
@@ -144,7 +142,7 @@
                                         </td>
 
                                         <td class="px-4 py-0">
-                                            {{ lote.dataVencimento }}
+                                            {{ lote.dataValidade }}
                                         </td>
 
                                         <td class="px-4 py-0 text-center">

@@ -69,9 +69,12 @@ public class GlobalExceptionHandler {
                 .body(resposta);
     }
 
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<ErrorResponseDTO> tratarRequisicaoInvalida(
-            IllegalArgumentException exception) {
+        @ExceptionHandler({
+        IllegalArgumentException.class,
+        EstoqueQuantidadeInsuficienteException.class
+        })
+        public ResponseEntity<ErrorResponseDTO> tratarRequisicaoInvalida(
+                RuntimeException exception) {
 
         ErrorResponseDTO resposta = new ErrorResponseDTO(
                 HttpStatus.BAD_REQUEST.value(),
@@ -81,7 +84,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(resposta);
-    }
+        }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> tratarErro(Exception exception) {

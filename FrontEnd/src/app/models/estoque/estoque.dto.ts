@@ -1,32 +1,20 @@
-export interface LoteEstoque {
-  id: number;
-  produtoId: number;
-  produto: string;
-  dataEntrada: string;
-  dataVencimento: string;
+export interface EstoqueDTO {
+  quantidade: number;
+  dataValidade: string | null;
+  idProduto: number;
+}
+
+export interface EstoqueBaixaDTO {
   quantidade: number;
 }
 
-export interface ItemEstoque {
+export interface ProdutoEstoqueOption {
   id: number;
-  produto: string;
-  descricao: string;
-  tipo: {
-    nome: string;
-    cor: string;
-  };
-  quantidade: number;
-  quantidadeMinima: number;
-  proximoVencimento: number;
-  lotes: LoteEstoque[];
+  nome: string;
 }
 
-export interface HistoricoEstoque {
-  id: number;
+export interface EntradaEstoqueForm {
+  idProduto: number;
   quantidade: number;
-  dataEntrada: string;
-  produto: string;
-  descricao: string;
-  dataVencimento: string;
-  dataAlteracao: string;
+  dataValidade: string | null;
 }

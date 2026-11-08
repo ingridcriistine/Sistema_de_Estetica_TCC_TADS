@@ -9,4 +9,6 @@ import tcc.sistema_estetica.Models.Estoque;
 public interface EstoqueRepository extends JpaRepository<Estoque, Long> {
 
     List<Estoque> findByProdutoIdProduto(Long idProduto);
+
+    List<Estoque> findByProdutoIdProdutoOrderByDataValidadeAsc(Long idProduto);
 }

@@ -45,7 +45,7 @@
                         Data de vencimento
                     </p>
                     <p class="text-xs font-medium text-gray-800">
-                        {{ lote.dataVencimento }}
+                        {{ lote.dataValidade ? (lote.dataValidade | date:'dd/MM/yyyy') : '-' }}
                     </p>
                 </div>
             </div>

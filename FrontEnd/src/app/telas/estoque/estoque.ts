@@ -1,25 +1,18 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { TitleFilter } from '../../components/title-filter/title-filter';
 import { Table, TableColumn } from '../../components/table/table';
 import { TabelaEstoque } from './components/tabela-estoque/tabela-estoque';
-import { HistoricoEstoque, ItemEstoque, LoteEstoque } from '../../models/estoque/estoque.dto';
 import { Menu } from '../../components/menu/menu';
 import { ModalBaixaEstoque } from './components/modal-baixa/modal-baixa';
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
-
-export interface ProdutoEstoqueOption {
-  id: number;
-  nome: string;
-}
-
-export interface EntradaEstoqueForm {
-  produtoId: number;
-  quantidade: number;
-  dataEntrada: string;
-  dataVencimento: string;
-}
+import { HistoricoEstoque } from '../../models/estoque/estoque.models';
+import { EstoqueService } from '../../services/estoque/estoque.service';
+import { ProdutoService } from '../../services/produto/produto.service';
+import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
+import { EstoqueResponseDTO, EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
+import { EntradaEstoqueForm } from '../../models/estoque/estoque.dto';
 
 @Component({
   selector: 'app-estoque',
@@ -36,124 +29,76 @@ export interface EntradaEstoqueForm {
   templateUrl: './estoque.html',
   styleUrl: './estoque.css',
 })
-export class Estoque {
+export class Estoque implements OnInit {
+
+  ngOnInit(): void {
+    this.carregarProdutos();
+    this.carregarEstoque();
+  }
 
   abaSelecionada: 'estoque' | 'historico' = 'estoque';
   modalEntradaAberto = false;
   modalBaixaAberto = false;
   modalEdicaoAberto = false;
-  loteSelecionado: LoteEstoque | null = null;
-
+  
+  constructor(
+    private estoqueService: EstoqueService,
+    private produtoService: ProdutoService
+  ) {}
+  
+  produtos: ProdutoResponseDTO[] = [];
+  carregando = false;
+  
   estoqueFields: ModalField[] = [
-      {
-        name: 'produto',
-        label: 'Produto',
-        type: 'select',
-        options: [
-          { label: 'Luva branca', value: 'Luva branca' },
-          { label: 'Óleo de argan', value: 'Óleo de argan' },
-          { label: 'Descrição do procedimento', value: 'Descrição do procedimento' }
-        ],
-        colSpan: 2
-      },
-      {
-        name: 'quantidade',
-        label: 'Quantidade',
-        type: 'number',
-        colSpan: 1
-      },
-      {
-        name: 'Data de vencimento',
-        label: 'Data de vencimento',
-        type: 'date',
-        colSpan: 1
-      }
-    ];
-
-  itens: ItemEstoque[] = [
     {
-      id: 1,
-      quantidade: 10,
-      produto: 'Descrição do procedimento',
-      descricao: '',
-      tipo: {
-        nome: 'Estética',
-        cor: '#7FE6E1'
-      },
-      quantidadeMinima: 3,
-      proximoVencimento: 1,
-      lotes: [
-        {
-          id: 1,
-          produtoId: 1,
-          produto: 'Descrição do procedimento',
-          dataEntrada: '20/06/2026',
-          dataVencimento: '30/10/2026',
-          quantidade: 10
-        }
-      ]
+      name: 'idProduto',
+      label: 'Produto',
+      type: 'select',
+      required: true,
+      options: [],
+      colSpan: 2
     },
     {
-      id: 2,
-      quantidade: 2,
-      produto: 'Luva branca',
-      descricao: 'Luva branca caixa com 100un',
-      tipo: {
-        nome: 'Descartáveis',
-        cor: '#F5AAE1'
-      },
-      quantidadeMinima: 1,
-      proximoVencimento: 0,
-      lotes: [
-        {
-          id: 2,
-          produtoId: 2,
-          produto: 'Luva branca',
-          dataEntrada: '20/07/2026',
-          dataVencimento: '30/11/2026',
-          quantidade: 2
-        }
-      ]
+      name: 'quantidade',
+      label: 'Quantidade',
+      type: 'number',
+      required: true
     },
     {
-      id: 3,
-      quantidade: 15,
-      produto: 'Óleo de argan',
-      descricao: 'Frasco com 100ml',
-      tipo: {
-        nome: 'Cosméticos',
-        cor: '#BEA0E6'
-      },
-      quantidadeMinima: 3,
-      proximoVencimento: 0,
-      lotes: [
-        {
-          id: 3,
-          produtoId: 3,
-          produto: 'Óleo de argan',
-          dataEntrada: '20/06/2026',
-          dataVencimento: '30/10/2026',
-          quantidade: 5
-        },
-        {
-          id: 4,
-          produtoId: 3,
-          produto: 'Óleo de argan',
-          dataEntrada: '20/07/2026',
-          dataVencimento: '30/11/2026',
-          quantidade: 5
-        },
-        {
-          id: 5,
-          produtoId: 3,
-          produto: 'Óleo de argan',
-          dataEntrada: '20/08/2026',
-          dataVencimento: '30/12/2026',
-          quantidade: 5
-        }
-      ]
+      name: 'dataValidade',
+      label: 'Data de vencimento',
+      type: 'date',
+      required: true
     }
   ];
+
+  estoqueEdicaoFields: ModalField[] = [
+    {
+      name: 'produto',
+      label: 'Produto',
+      type: 'text',
+      required: true,
+      readonly: true,
+      colSpan: 2
+    },
+    {
+      name: 'quantidade',
+      label: 'Quantidade',
+      type: 'number',
+      required: true
+    },
+    {
+      name: 'dataValidade',
+      label: 'Data de vencimento',
+      type: 'date'
+    }
+  ];
+
+  loteSelecionado: EstoqueResponseDTO | null = null;
+
+  itens: EstoqueResumoResponseDTO[] = [];
+
+  entradas: EstoqueResponseDTO[] = [];
 
   historico: HistoricoEstoque[] = [
     {
@@ -194,11 +139,50 @@ export class Estoque {
     { title: 'Data alteração', field: 'dataAlteracao' }
   ];
 
-  get produtosOptions(): ProdutoEstoqueOption[] {
-    return this.itens.map(item => ({
-      id: item.id,
-      nome: item.produto
-    }));
+  private carregarProdutos(): void {
+    this.produtoService.listar().subscribe({
+      next: (produtos) => {
+        this.produtos = produtos;
+
+        this.estoqueFields[0].options = produtos.map(produto => ({
+          label: produto.nome,
+          value: produto.idProduto
+        }));
+
+        this.carregarEstoque();
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
+  }
+
+  private carregarEstoque(): void {
+    this.carregando = true;
+
+    this.estoqueService.listarResumo().subscribe({
+      next: (resumo) => {
+        this.itens = resumo;
+        this.carregando = false;
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
+  }
+
+  carregarEntradas(idProduto: number): void {
+    this.entradas = [];
+
+    this.estoqueService.listarPorProduto(idProduto).subscribe({
+      next: (entradas) => {
+        this.entradas = entradas;
+        console.log('Entradas do produto:', entradas);
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
   }
 
   selecionarAba(aba: 'estoque' | 'historico') {
@@ -213,8 +197,20 @@ export class Estoque {
     this.modalEntradaAberto = false;
   }
 
-  salvarEntrada(entrada: EntradaEstoqueForm) {
-    console.log('Nova entrada:', entrada);
+  salvarEntrada(entrada: EntradaEstoqueForm): void {
+    this.estoqueService.cadastrar({
+      idProduto: Number(entrada.idProduto),
+      quantidade: Number(entrada.quantidade),
+      dataValidade: entrada.dataValidade || null
+    }).subscribe({
+      next: () => {
+        this.fecharEntradaItem();
+        this.carregarEstoque();
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
 
     this.modalEntradaAberto = false;
   }
@@ -223,7 +219,7 @@ export class Estoque {
     console.log('Busca:', valor);
   }
 
-  abrirDarBaixa(lote: LoteEstoque) {
+  abrirDarBaixa(lote: EstoqueResponseDTO) {
     this.loteSelecionado = lote;
     this.modalBaixaAberto = true;
   }
@@ -233,30 +229,61 @@ export class Estoque {
     this.loteSelecionado = null;
   }
 
-  confirmarDarBaixa(quantidade: number) {
+  confirmarDarBaixa(quantidade: number): void {
     if (!this.loteSelecionado) {
       return;
     }
 
-    console.log(
-      'Dar baixa:',
-      this.loteSelecionado,
-      quantidade
-    );
+    const idEstoque = this.loteSelecionado.idEstoque;
+    const idProduto = this.loteSelecionado.idProduto;
 
-    this.modalBaixaAberto = false;
-    this.loteSelecionado = null;
+    this.estoqueService.darBaixa(idEstoque, { quantidade }).subscribe({
+      next: () => {
+        this.fecharDarBaixa();
+        this.carregarEstoque();
+        this.carregarEntradas(idProduto);
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
   }
 
-  editarLote(lote: LoteEstoque) {
-    console.log('Editar:', lote);
+  editarLote(lote: EstoqueResponseDTO): void {
+    const estoqueAtualizado = {
+      idProduto: lote.idProduto,
+      quantidade: Number(lote.quantidade),
+      dataValidade: lote.dataValidade
+    };
+
+    this.estoqueService.atualizar(
+      lote.idEstoque,
+      estoqueAtualizado
+    ).subscribe({
+      next: () => {
+        this.fecharModalEdicao();
+        this.carregarEstoque();
+        this.carregarEntradas(lote.idProduto);
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
   }
 
-  excluirLote(lote: LoteEstoque) {
-    console.log('Excluir:', lote);
+  excluirLote(lote: EstoqueResponseDTO): void {
+    this.estoqueService.excluir(lote.idEstoque).subscribe({
+      next: () => {
+        this.carregarEstoque();
+        this.carregarEntradas(lote.idProduto);
+      },
+      error: (erro) => {
+        alert(erro.error.message);
+      }
+    });
   }
 
-  abrirModalEdicao(lote: LoteEstoque) {
+  abrirModalEdicao(lote: EstoqueResponseDTO) {
     this.loteSelecionado = lote;
     this.modalEdicaoAberto = true;
   }

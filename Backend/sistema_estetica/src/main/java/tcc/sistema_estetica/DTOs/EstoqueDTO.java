@@ -4,7 +4,6 @@ import java.time.LocalDate;
 
 public class EstoqueDTO {
 
-    private LocalDate dataEntrada;
     private int quantidade;
     private LocalDate dataValidade;
     private Long idProduto;
@@ -12,20 +11,10 @@ public class EstoqueDTO {
     public EstoqueDTO() {
     }
 
-    public EstoqueDTO(LocalDate dataEntrada, int quantidade,
-                      LocalDate dataValidade, Long idProduto) {
-        this.dataEntrada = dataEntrada;
+    public EstoqueDTO(int quantidade, LocalDate dataValidade, Long idProduto) {
         this.quantidade = quantidade;
         this.dataValidade = dataValidade;
         this.idProduto = idProduto;
-    }
-
-    public LocalDate getDataEntrada() {
-        return dataEntrada;
-    }
-
-    public void setDataEntrada(LocalDate dataEntrada) {
-        this.dataEntrada = dataEntrada;
     }
 
     public int getQuantidade() {

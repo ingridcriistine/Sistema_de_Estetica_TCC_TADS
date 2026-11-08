@@ -16,6 +16,7 @@ export interface ModalField {
     value: any;
   }[];
   colSpan?: 1 | 2;
+  readonly?: boolean;
 }
 
 @Component({

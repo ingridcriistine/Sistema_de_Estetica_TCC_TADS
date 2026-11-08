@@ -5,5 +5,5 @@ export interface ProdutoResponseDTO {
   estoqueMin: number;
   idTipo: number;
   tipo: string;
-  tipoCor: string;
+  corTipo: string;
 }
