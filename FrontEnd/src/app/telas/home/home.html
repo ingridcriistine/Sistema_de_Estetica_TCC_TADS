@@ -14,6 +14,8 @@
     </div>
 
     <div class="flex-1 min-h-0 grid grid-cols-2 grid-rows-[100px_1fr] gap-x-14 gap-y-8 px-4">
+
+      <!-- CARD AGENDAMENTOS -->
       <div class="bg-white rounded-2xl shadow-md flex flex-col items-center justify-center">
 
         <span class="text-sm text-gray-500">
@@ -25,7 +27,9 @@
         </span>
       </div>
 
+      <!-- CARD ALERTAS -->
       <div class="bg-white rounded-2xl shadow-md flex flex-col items-center justify-center">
+
         <span class="text-sm text-gray-500">
           Itens em alerta
         </span>
@@ -35,13 +39,38 @@
         </span>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden">
+      <!-- AGENDAMENTOS DO DIA -->
+      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden flex flex-col">
+
         <h2 class="text-sm font-semibold text-gray-500 mb-8">
           Agendamentos do dia
         </h2>
 
-        <div class="w-full">
+        <div class="w-full flex-1 overflow-y-auto">
 
+          @if (carregandoAgendamentos) {
+          <p class="text-xs text-gray-500 text-center py-6">
+            Carregando agendamentos...
+          </p>
+          }
+
+          @else if (erroAgendamentos) {
+          <div class="text-xs text-red-500 text-center py-6">
+            Não foi possível carregar os agendamentos.
+
+            <button type="button" (click)="buscarAgendamentosHoje()" class="underline ml-1 cursor-pointer">
+              Tentar novamente
+            </button>
+          </div>
+          }
+
+          @else if (agendamentosHoje.length === 0) {
+          <p class="text-xs text-gray-500 text-center py-6">
+            Nenhum agendamento para hoje.
+          </p>
+          }
+
+          @else {
           @for (agendamento of agendamentosHoje; track agendamento.id) {
           <div class="grid grid-cols-[60px_1fr_auto] items-center min-h-[60px] border-b border-gray-200">
 
@@ -63,19 +92,46 @@
               [style.background-color]="agendamento.categoria.cor">
               {{ agendamento.categoria.nome }}
             </span>
+
           </div>
           }
-        </div>
+          }
 
+        </div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden">
+      <!-- ALERTAS DE ESTOQUE -->
+      <div class="bg-white rounded-2xl shadow-md p-7 min-h-0 overflow-hidden flex flex-col">
+
         <h2 class="text-sm font-semibold text-gray-500 mb-8">
           Alertas de estoque
         </h2>
 
-        <div class="w-full">
+        <div class="w-full flex-1 overflow-y-auto">
 
+          @if (carregandoEstoque) {
+          <p class="text-xs text-gray-500 text-center py-6">
+            Carregando alertas...
+          </p>
+          }
+
+          @else if (erroEstoque) {
+          <div class="text-xs text-red-500 text-center py-6">
+            Não foi possível carregar os alertas.
+
+            <button type="button" (click)="buscarAlertasEstoque()" class="underline ml-1 cursor-pointer">
+              Tentar novamente
+            </button>
+          </div>
+          }
+
+          @else if (alertasEstoque.length === 0) {
+          <p class="text-xs text-gray-500 text-center py-6">
+            Nenhum alerta de estoque no momento.
+          </p>
+          }
+
+          @else {
           @for (alerta of alertasEstoque; track alerta.id) {
           <div class="grid grid-cols-[1fr_auto] items-center min-h-[60px] border-b border-gray-200">
 
@@ -92,10 +148,14 @@
             <mat-icon class="!text-[18px] !w-[18px] !h-[18px] !text-red-500">
               warning
             </mat-icon>
+
           </div>
           }
+          }
+
         </div>
       </div>
+
     </div>
   </main>
 </div>
