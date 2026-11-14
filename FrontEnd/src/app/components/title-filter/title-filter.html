@@ -12,10 +12,12 @@
             }
         </div>
 
-        <button type="button" (click)="onBotaoClick()"
-            class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md font-semibold hover:bg-[#acadf3] transition cursor-pointer">
-            {{ tituloBotao }}
-        </button>
+        @if (mostrarBotao) {
+            <button type="button" (click)="onBotaoClick()"
+                class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md font-semibold hover:bg-[#acadf3] transition cursor-pointer">
+                {{ tituloBotao }}
+            </button>
+        }
     </div>
 
     <div class="flex items-center gap-3 mt-7">
