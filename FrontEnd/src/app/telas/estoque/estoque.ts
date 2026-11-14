@@ -7,12 +7,13 @@ import { ModalBaixaEstoque } from './components/modal-baixa/modal-baixa';
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
 import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
-import { HistoricoEstoque } from '../../models/estoque/estoque.models';
 import { EstoqueService } from '../../services/estoque/estoque.service';
 import { ProdutoService } from '../../services/produto/produto.service';
 import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
 import { EstoqueResponseDTO, EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
 import { EntradaEstoqueForm } from '../../models/estoque/estoque.dto';
+import { HistoricoEstoqueResponseDTO } from '../../models/historico/historico.estoque.response.dto';
+import { HistoricoService } from '../../services/historico/historico,estoque,.service';
 
 @Component({
   selector: 'app-estoque',
@@ -43,7 +44,8 @@ export class Estoque implements OnInit {
   
   constructor(
     private estoqueService: EstoqueService,
-    private produtoService: ProdutoService
+    private produtoService: ProdutoService,
+    private historicoService: HistoricoService
   ) {}
   
   produtos: ProdutoResponseDTO[] = [];
@@ -100,43 +102,15 @@ export class Estoque implements OnInit {
 
   entradas: EstoqueResponseDTO[] = [];
 
-  historico: HistoricoEstoque[] = [
-    {
-      id: 1,
-      quantidade: 10,
-      dataEntrada: '20/06/2026',
-      produto: 'Descrição do procedimento',
-      descricao: '',
-      dataVencimento: '30/10/2026',
-      dataAlteracao: '25/06/2026'
-    },
-    {
-      id: 2,
-      quantidade: 2,
-      dataEntrada: '20/07/2026',
-      produto: 'Luva branca',
-      descricao: 'Luva branca caixa com 100un',
-      dataVencimento: '30/11/2026',
-      dataAlteracao: '21/07/2026'
-    },
-    {
-      id: 3,
-      quantidade: 15,
-      dataEntrada: '20/08/2026',
-      produto: 'Óleo de argan',
-      descricao: 'Frasco com 100ml',
-      dataVencimento: '30/12/2026',
-      dataAlteracao: '21/08/2026'
-    }
-  ];
+  historico: HistoricoEstoqueResponseDTO[] = [];
 
   colunasHistorico: TableColumn[] = [
-    { title: 'Quantidade', field: 'quantidade' },
-    { title: 'Data de entrada', field: 'dataEntrada' },
+    { title: 'Quantidade', field: 'quantidade', type: 'number' },
+    { title: 'Data de entrada', field: 'dataEntrada', type: 'date' },
     { title: 'Produto', field: 'produto' },
     { title: 'Descrição', field: 'descricao' },
-    { title: 'Data de vencimento', field: 'dataVencimento' },
-    { title: 'Data alteração', field: 'dataAlteracao' }
+    { title: 'Data de vencimento', field: 'dataValidade', type: 'date' },
+    { title: 'Data alteração', field: 'dataHora', type: 'datetime' }
   ];
 
   private carregarProdutos(): void {
@@ -185,8 +159,22 @@ export class Estoque implements OnInit {
     });
   }
 
+  carregarHistorico(): void {
+    this.historicoService.listarHistoricoEstoque().subscribe({
+      next: (historico) => {
+        this.historico = historico;
+      },
+      error: (erro) => {
+        alert(erro.error?.message || 'Erro ao carregar histórico.');
+      }
+    });
+  }
+
   selecionarAba(aba: 'estoque' | 'historico') {
     this.abaSelecionada = aba;
+    if (aba === 'historico') {
+      this.carregarHistorico();
+    }
   }
 
   abrirEntradaItem() {
