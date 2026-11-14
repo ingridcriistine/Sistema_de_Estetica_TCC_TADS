@@ -1,0 +1,39 @@
+
+<div class="h-screen w-full flex overflow-hidden">
+    <app-menu></app-menu>
+
+    <main class="bg-[rgb(244,244,253)] h-full w-full flex flex-col p-8 px-12">
+        <div class="w-full h-full bg-white rounded-lg p-6 shadow-md flex flex-col">
+
+            <div class="flex items-center justify-between w-full mb-4">
+                <div class="flex items-center gap-2">
+                    <h2 class="text-[20px] font-semibold text-gray-900">Agenda</h2>
+                    <span class="text-gray-400">→</span>
+                    <h2 class="text-lg font-medium text-gray-700">Histórico</h2>
+                </div>
+            </div>
+
+            <div class="w-full mb-4">
+               <app-title-filter
+                    titulo=""
+                    descricao="Histórico de agendamentos"
+                    placeholder="Buscar cliente ou serviço"
+                    [mostrarFiltro]="false"
+                    [mostrarBotao]="false"
+                    (buscaChange)="buscar($event)">
+                </app-title-filter>
+            </div>
+
+            <div class="flex-1 min-h-0">
+                <app-table
+                    [itens]="historicoFiltrado"
+                    [columns]="colunasHistorico"
+                    [sortField]="'dataModificacao'"
+                    [sortDirection]="'desc'"
+                    [actions]="{ view: false, edit: false, delete: false }">
+                </app-table>
+            </div>
+
+        </div>
+    </main>
+</div>

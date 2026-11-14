@@ -49,7 +49,6 @@ public class AgendamentoService {
         this.sessaoRepository = sessaoRepository;
     }
 
-    // LISTAR TODOS
     public List<AgendamentoResponseDTO> listarTodos() {
 
         return agendamentoRepository.findAll()
@@ -58,7 +57,6 @@ public class AgendamentoService {
                 .toList();
     }
 
-    // BUSCAR POR ID
     public AgendamentoResponseDTO buscarPorId(Long id) {
 
         Agendamento agendamento = buscarEntidadePorId(id);
@@ -66,7 +64,6 @@ public class AgendamentoService {
         return toResponseDTO(agendamento);
     }
 
-    // BUSCAR POR CLIENTE
     public List<AgendamentoResponseDTO> buscarPorCliente(Long idCliente) {
 
         return agendamentoRepository.findByClienteIdCliente(idCliente)
@@ -75,7 +72,6 @@ public class AgendamentoService {
                 .toList();
     }
 
-    // BUSCAR POR SERVIÇO
     public List<AgendamentoResponseDTO> buscarPorServico(Long idServico) {
 
         return agendamentoRepository.findByServicoIdServico(idServico)
@@ -84,7 +80,6 @@ public class AgendamentoService {
                 .toList();
     }
 
-    // BUSCAR POR DATA
     public List<AgendamentoResponseDTO> buscarPorData(LocalDate data) {
         return agendamentoRepository.findByData(data)
                 .stream()
@@ -92,7 +87,6 @@ public class AgendamentoService {
                 .toList();
     }
 
-    // BUSCAR POR PERÍODO
     public List<AgendamentoResponseDTO> buscarPorPeriodo(
             LocalDate dataInicio,
             LocalDate dataFim) {
@@ -104,7 +98,6 @@ public class AgendamentoService {
                 .toList();
     }
 
-    // CADASTRAR AGENDAMENTO ÚNICO
     public AgendamentoResponseDTO cadastrar(AgendamentoDTO dto) {
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
@@ -117,6 +110,9 @@ public class AgendamentoService {
                         -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
 
+        String nomeClienteHistorico = cliente.getNome();
+        String nomeServicoHistorico = servico.getNome();         
+                               
         // O valor vem do preço cadastrado no serviço.
         BigDecimal valor = servico.getPreco();
 
@@ -135,13 +131,14 @@ public class AgendamentoService {
                 servico,
                 null
         );
+        agendamento.setNomeClienteHistorico(nomeClienteHistorico);
+        agendamento.setNomeServicoHistorico(nomeServicoHistorico);  
 
         Agendamento salvo = agendamentoRepository.save(agendamento);
 
         return toResponseDTO(salvo);
     }
 
-    // CADASTRAR PACOTE DE SESSÕES
     @Transactional
     public List<AgendamentoResponseDTO> cadastrarPacote(AgendamentoPacoteDTO dto) {
 
@@ -215,6 +212,9 @@ public class AgendamentoService {
                     sessao
             );
 
+            agendamento.setNomeClienteHistorico(cliente.getNome());
+            agendamento.setNomeServicoHistorico(servico.getNome());
+
             sessao.setAgendamento(agendamento);
 
             Agendamento salvo = agendamentoRepository.save(agendamento);
@@ -225,7 +225,6 @@ public class AgendamentoService {
         return agendamentos;
     }
 
-    // ATUALIZAR
     @Transactional
     public AgendamentoResponseDTO atualizar(
             Long id,
@@ -254,8 +253,8 @@ public class AgendamentoService {
         agendamento.setServico(servico);
         agendamento.setPago(dto.getPago());
         agendamento.setFinalizado(dto.getFinalizado());
-
-        // Atualiza o valor caso o preço do serviço tenha mudado.
+        agendamento.setNomeClienteHistorico(cliente.getNome());
+        agendamento.setNomeServicoHistorico(servico.getNome());
         agendamento.setValor(servico.getPreco());
 
         Agendamento atualizado = agendamentoRepository.save(agendamento);
@@ -263,7 +262,6 @@ public class AgendamentoService {
         return toResponseDTO(atualizado);
     }
 
-    // EXCLUIR
     @Transactional
     public void excluir(Long id) {
 

@@ -31,14 +31,12 @@ public class AgendamentoController {
         this.agendamentoService = agendamentoService;
     }
 
-    // LISTAR TODOS OS AGENDAMENTOS
     @GetMapping
     public List<AgendamentoResponseDTO> listarTodos() {
 
         return agendamentoService.listarTodos();
     }
 
-    // BUSCAR POR ID
     @GetMapping("/{id}")
     public AgendamentoResponseDTO buscarPorId(
             @PathVariable Long id) {
@@ -46,7 +44,6 @@ public class AgendamentoController {
         return agendamentoService.buscarPorId(id);
     }
 
-    // BUSCAR POR CLIENTE
     @GetMapping("/cliente/{idCliente}")
     public List<AgendamentoResponseDTO> buscarPorCliente(
             @PathVariable Long idCliente) {
@@ -54,7 +51,6 @@ public class AgendamentoController {
         return agendamentoService.buscarPorCliente(idCliente);
     }
 
-    // BUSCAR POR SERVIÇO
     @GetMapping("/servico/{idServico}")
     public List<AgendamentoResponseDTO> buscarPorServico(
             @PathVariable Long idServico) {
@@ -62,7 +58,6 @@ public class AgendamentoController {
         return agendamentoService.buscarPorServico(idServico);
     }
 
-    // BUSCAR POR DATA
     @GetMapping("/data")
     public List<AgendamentoResponseDTO> buscarPorData(
             @RequestParam LocalDate data) {
@@ -70,7 +65,6 @@ public class AgendamentoController {
         return agendamentoService.buscarPorData(data);
     }
 
-    // BUSCAR POR PERÍODO
     @GetMapping("/periodo")
     public List<AgendamentoResponseDTO> buscarPorPeriodo(
             @RequestParam LocalDate dataInicio,
@@ -81,7 +75,6 @@ public class AgendamentoController {
                 dataFim);
     }
 
-    // CADASTRAR AGENDAMENTO ÚNICO
     @PostMapping
     public AgendamentoResponseDTO cadastrar(
             @RequestBody AgendamentoDTO dto) {

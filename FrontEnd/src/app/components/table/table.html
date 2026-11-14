@@ -7,13 +7,30 @@
                 <tr class="h-[45px] border-b border-gray-200 shadow-sm rounded-t-[5px] bg-gray-100">
 
                     @for (column of columns; track column.field) {
-                    <th class="px-6 py-0 font-semibold text-left">
-                        {{ column.title }}
+                     <th class="px-6 py-0 font-semibold text-left">
+                        @if (column.sortable) {
+                            <button
+                                type="button"
+                                (click)="ordenarPor(column)"
+                                class="flex items-center gap-2 cursor-pointer hover:text-purple-700 transition">
+
+                                {{ column.title }}
+
+                                <mat-icon class="!text-[16px] !w-4 !h-4">
+                                    @if (sortField === column.field) {
+                                        {{ sortDirection === 'desc' ? 'arrow_downward' : 'arrow_upward' }}
+                                    } @else {
+                                        unfold_more
+                                    }
+                                </mat-icon>
+                            </button>
+                        } @else {
+                            {{ column.title }}
+                        }
                     </th>
                     }
-
                     @if (hasActions) {
-                    <th class="px-4 py-0 w-32 font-semibold text-center"></th>
+                        <th class="px-4 py-0 w-32 font-semibold text-center"></th>
                     }
 
                 </tr>
@@ -37,22 +54,36 @@
                             @else if (column.type === 'color') {
                             <div class="w-[100px] h-3 rounded-full" [style.background-color]="item[column.field]"></div>
                             } 
-                            
-                            @else if (column.type === 'date') {
+                            @else if (column.type === 'currency') {
                                 <div class="line-clamp-2">
-                                    {{ item[column.field] | date:'dd/MM/yyyy':'':'pt-BR' }}
+                                    {{ item[column.field] | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
                                 </div>
                             }
-
                             @else if (column.type === 'datetime') {
                                 <div class="line-clamp-2">
-                                    {{ item[column.field] | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}
+                                    {{ item[column.field] | date:'dd/MM/yyyy HH:mm:ss' }}
                                 </div>
-                            }                              
-                            
-                            @else {
-                            <div class="line-clamp-2">{{ item[column.field] }}</div>
                             }
+                            @else if (column.type === 'date') {
+                                <div class="line-clamp-2">
+                                    {{ item[column.field] | date:'dd/MM/yyyy' }}
+                                </div>
+                            }
+                            @else if (column.type === 'boolean') {
+                                @if (item[column.field]) {
+                                    <span class="rounded-full px-3 py-1 text-xs font-medium bg-green-100 text-green-700">
+                                        Sim
+                                    </span>
+                            } @else {
+                                <span class="rounded-full px-3 py-1 text-xs font-medium bg-red-100 text-red-700">
+                                    Não
+                                </span>
+                            }
+                            }
+                            @else {
+                                <div class="line-clamp-2">{{ item[column.field] }}</div>
+                            }
+                            
                         </td>
                     }
 

@@ -5,6 +5,7 @@ import { Cliente } from './telas/cliente/cliente';
 import { Servicos } from './telas/servicos/servicos';
 import { Produtos } from './telas/produtos/produtos';
 import { Estoque } from './telas/estoque/estoque';
+import { HistoricoAgendamento } from './telas/agenda/historico-agendamento/historico-agendamento';
 
 export const routes: Routes = [
     {
@@ -13,7 +14,16 @@ export const routes: Routes = [
     },
     {
         path: 'agenda',
-        component: Agenda,
+        children: [
+            {
+                path: '',
+                component: Agenda
+            },
+            {
+                path: 'historico',
+                component: HistoricoAgendamento
+            }
+        ]
     },
     {
         path: 'clientes',

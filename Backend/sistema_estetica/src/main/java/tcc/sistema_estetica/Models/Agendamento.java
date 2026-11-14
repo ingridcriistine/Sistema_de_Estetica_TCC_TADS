@@ -42,6 +42,10 @@ public class Agendamento {
 
     private BigDecimal desconto;
 
+    private String nomeClienteHistorico;
+    
+    private String nomeServicoHistorico;    
+
     @ManyToOne
     @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @JoinColumn(name = "cliente_id", nullable = false)
@@ -189,5 +193,21 @@ public class Agendamento {
 
     public void setSessao(Sessao sessao) {
         this.sessao = sessao;
+    }
+
+    public String getNomeClienteHistorico() {
+        return nomeClienteHistorico;
+    }
+
+    public void setNomeClienteHistorico(String nomeClienteHistorico) {
+        this.nomeClienteHistorico = nomeClienteHistorico;
+    }
+
+    public String getNomeServicoHistorico() {
+        return nomeServicoHistorico;
+    }
+
+    public void setNomeServicoHistorico(String nomeServicoHistorico) {
+        this.nomeServicoHistorico = nomeServicoHistorico;
     }
 }

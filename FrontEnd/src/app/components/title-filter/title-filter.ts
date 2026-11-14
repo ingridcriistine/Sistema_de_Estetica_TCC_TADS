@@ -24,6 +24,7 @@ export class TitleFilter {
   @Input() mostrarFiltro = false;
   @Input() placeholderFiltro = 'Selecione uma opção';
   @Input() opcoesFiltro: FilterOption[] = [];
+  @Input() mostrarBotao = true;
 
   @Output() botaoClick = new EventEmitter<void>();
   @Output() buscaChange = new EventEmitter<string>();

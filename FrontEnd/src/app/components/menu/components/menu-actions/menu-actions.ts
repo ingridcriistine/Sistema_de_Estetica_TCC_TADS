@@ -12,4 +12,5 @@ export class MenuActions {
   @Input() icon!:string
   @Input() label!: string 
   @Input() routerLink!: string | any[]
+  @Input() exact: boolean = true;
 }
