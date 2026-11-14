@@ -38,6 +38,18 @@
                             <div class="w-[100px] h-3 rounded-full" [style.background-color]="item[column.field]"></div>
                             } 
                             
+                            @else if (column.type === 'date') {
+                                <div class="line-clamp-2">
+                                    {{ item[column.field] | date:'dd/MM/yyyy':'':'pt-BR' }}
+                                </div>
+                            }
+
+                            @else if (column.type === 'datetime') {
+                                <div class="line-clamp-2">
+                                    {{ item[column.field] | date:'dd/MM/yyyy HH:mm':'':'pt-BR' }}
+                                </div>
+                            }                              
+                            
                             @else {
                             <div class="line-clamp-2">{{ item[column.field] }}</div>
                             }

@@ -2,9 +2,9 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, O
 import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../modal-exclusao/modal-exclusao';
 import { ChangeDetectorRef } from '@angular/core';
+import { DatePipe } from '@angular/common';
 
-export type TableColumnType = 'text' | 'number' | 'color' | 'badge';
-
+export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'date' | 'datetime';
 export interface TableColumn {
   title: string;
   field: string;
@@ -17,7 +17,7 @@ export interface TableColumn {
 
 @Component({
   selector: 'app-table',
-  imports: [MatIconModule, ModalExclusao],
+  imports: [MatIconModule, ModalExclusao, DatePipe],
   templateUrl: './table.html',
   styleUrl: './table.css',
 })

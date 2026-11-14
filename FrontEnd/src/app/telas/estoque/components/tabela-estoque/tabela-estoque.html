@@ -68,7 +68,7 @@
                        @if (item.proximoVencimento) {
                         <span
                             class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-yellow-200 text-xs">
-                            {{ item.proximoVencimento | date:'dd/MM/yyyy' }}
+                            {{ item.proximoVencimento | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
                         </span>
 
                         } @else {
@@ -138,11 +138,11 @@
                                         </td>
 
                                         <td class="px-4 py-0">
-                                            {{ lote.dataEntrada }}
+                                            {{ lote.dataEntrada | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
                                         </td>
 
                                         <td class="px-4 py-0">
-                                            {{ lote.dataValidade }}
+                                            {{ lote.dataValidade | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
                                         </td>
 
                                         <td class="px-4 py-0 text-center">
