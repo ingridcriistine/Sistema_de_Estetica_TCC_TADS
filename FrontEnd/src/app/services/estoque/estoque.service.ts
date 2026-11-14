@@ -10,6 +10,7 @@ import {
   EstoqueResponseDTO,
   EstoqueResumoResponseDTO
 } from '../../models/estoque/estoque.response.dto';
+import { HistoricoEstoqueResponseDTO } from '../../models/historico/historico.estoque.response.dto';
 
 @Injectable({
   providedIn: 'root'
