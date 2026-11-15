@@ -75,15 +75,6 @@ export class Servicos implements OnInit {
 
   columnsServicos: TableColumn[] = [
     {
-      title: 'Categoria',
-      field: 'categoria',
-      type: 'badge',
-      displayConfig: {
-        labelField: 'categoria',
-        colorField: 'corCategoria'
-      }
-    },
-    {
       title: 'Nome',
       field: 'nome'
     },
@@ -94,6 +85,15 @@ export class Servicos implements OnInit {
     {
       title: 'Preço',
       field: 'preco'
+    },
+    {
+      title: 'Categoria',
+      field: 'categoria',
+      type: 'badge',
+      displayConfig: {
+        labelField: 'categoria',
+        colorField: 'corCategoria'
+      }
     }
   ];
 
