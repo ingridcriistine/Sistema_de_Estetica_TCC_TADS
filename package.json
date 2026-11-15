@@ -1,6 +1,0 @@
-{
-  "dependencies": {
-    "chart.js": "^4.6.1",
-    "ng2-charts": "^11.0.0"
-  }
-}
