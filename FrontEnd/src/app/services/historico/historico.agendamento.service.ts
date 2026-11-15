@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { HistoricoAgendamentoResponseDTO } from '../../models/historico/historico.agendamento.response.dto';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HistoricoAgendamentoService {
 
-  private apiUrl = 'http://localhost:8080/historico';
+  private apiUrl = `${environment.apiUrl}/historico`;
 
   constructor(private http: HttpClient) {}
 

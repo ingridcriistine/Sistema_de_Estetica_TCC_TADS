@@ -13,7 +13,7 @@ import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
 import { EstoqueResponseDTO, EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
 import { EntradaEstoqueForm } from '../../models/estoque/estoque.dto';
 import { HistoricoEstoqueResponseDTO } from '../../models/historico/historico.estoque.response.dto';
-import { HistoricoService } from '../../services/historico/historico,estoque,.service';
+import { HistoricoService } from '../../services/historico/historico.estoque.service';
 
 @Component({
   selector: 'app-estoque',
