@@ -77,6 +77,9 @@ export class Produtos {
   }
 
   produtoColumns: TableColumn[] = [
+    { title: 'Nome', field: 'nome' },
+    { title: 'Descrição', field: 'descricao' },
+    { title: 'Quantidade Mínima', field: 'estoqueMin' },
     {
       title: 'Tipo',
       field: 'tipo',
@@ -85,10 +88,7 @@ export class Produtos {
         labelField: 'tipo',
         colorField: 'corTipo'
       }
-    },
-    { title: 'Nome', field: 'nome' },
-    { title: 'Descrição', field: 'descricao' },
-    { title: 'Quantidade Mínima', field: 'estoqueMin' }
+    }
   ];
 
   tipoColumns: TableColumn[] = [
