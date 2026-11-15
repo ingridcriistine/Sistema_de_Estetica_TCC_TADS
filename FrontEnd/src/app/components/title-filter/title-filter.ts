@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 
 export interface FilterOption {
   label: string;
@@ -8,7 +9,7 @@ export interface FilterOption {
 
 @Component({
   selector: 'app-title-filter',
-  imports: [MatIconModule],
+  imports: [MatIconModule, MatSelectModule],
   templateUrl: './title-filter.html',
   styleUrl: './title-filter.css',
 })
@@ -18,7 +19,7 @@ export class TitleFilter {
   @Input() descricao: string = '';
 
   @Input() tituloBotao: string = '';
-  
+
   @Input() placeholder: string = '';
 
   @Input() mostrarFiltro = false;
@@ -41,11 +42,8 @@ export class TitleFilter {
     this.buscaChange.emit(this.busca);
   }
 
-  onFiltroChange(event: Event) {
-    const select = event.target as HTMLSelectElement;
-
-    this.filtro = select.value;
-
+  onFiltroChange(event: MatSelectChange) {
+    this.filtro = event.value;
     this.filtroChange.emit(this.filtro);
   }
 
