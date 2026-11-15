@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { DashboardCategoriaDTO } from '../../models/financeiro/dashboard.categoria.dto';
 import { DashboardServicoDTO } from '../../models/financeiro/dashboard.servico.dto';
 import { environment } from '../../../environments/environment';
+import { DashboardMensalCategoriaDTO } from '../../models/financeiro/dashboard.mensal.categoria.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -27,7 +28,6 @@ private apiUrl = `${environment.apiUrl}/dashboard-financeiro`;
   }
 
   buscarPorServico(dataInicial: string, dataFim: string): Observable<DashboardServicoDTO[]> {
-
     const params = new HttpParams()
       .set('dataInicial', dataInicial)
       .set('dataFim', dataFim);
@@ -35,6 +35,18 @@ private apiUrl = `${environment.apiUrl}/dashboard-financeiro`;
     return this.http.get<DashboardServicoDTO[]>(
       `${this.apiUrl}/servicos`,
       { params }
+    );
+  }
+
+  buscarMensalPorCategoria(dataInicial: string,dataFim: string): Observable<DashboardMensalCategoriaDTO[]> {
+    return this.http.get<DashboardMensalCategoriaDTO[]>(
+      `${this.apiUrl}/mensal-categorias`,
+      {
+        params: {
+          dataInicial,
+          dataFim
+        }
+      }
     );
   }
 }

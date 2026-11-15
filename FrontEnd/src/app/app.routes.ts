@@ -6,6 +6,7 @@ import { Servicos } from './telas/servicos/servicos';
 import { Produtos } from './telas/produtos/produtos';
 import { Estoque } from './telas/estoque/estoque';
 import { HistoricoAgendamento } from './telas/agenda/historico-agendamento/historico-agendamento';
+import { Financeiro } from './telas/financeiro/financeiro';
 
 export const routes: Routes = [
     {
@@ -40,5 +41,9 @@ export const routes: Routes = [
     {
         path: 'estoque',
         component: Estoque,
+    },
+    {
+        path: 'financeiro',
+        component: Financeiro,
     }
 ];
