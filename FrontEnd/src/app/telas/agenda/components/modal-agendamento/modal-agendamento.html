@@ -40,19 +40,28 @@
                         Cliente
                     </label>
 
-                    <select formControlName="cliente"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                    <select formControlName="idCliente"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.border-red-500]="campoInvalido('idCliente')"
+                        [class.border-gray-300]="!campoInvalido('idCliente')">
 
-                        <option value="">
+                        <option [ngValue]="null">
                             Selecione
                         </option>
 
-                        @for (cliente of clientes; track cliente.value) {
-                        <option [value]="cliente.value">
-                            {{ cliente.label }}
+                        @for (cliente of clientes; track cliente.idCliente) {
+                        <option [ngValue]="cliente.idCliente">
+                            {{ cliente.nome }}
                         </option>
                         }
+
                     </select>
+
+                    @if (campoInvalido('idCliente')) {
+                    <p class="text-[10px] text-red-500 mt-1">
+                        {{ mensagemErro('idCliente') }}
+                    </p>
+                    }
                 </div>
 
                 <div class="col-span-2">
@@ -60,19 +69,62 @@
                         Serviço
                     </label>
 
-                    <select formControlName="servico"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">
+                    <select formControlName="idServico" (change)="atualizarServicoSelecionado()"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.border-red-500]="campoInvalido('idServico')"
+                        [class.border-gray-300]="!campoInvalido('idServico')">
+
+                        <option [ngValue]="null">
                             Selecione
                         </option>
 
-                        @for (servico of servicos; track servico.value) {
-                        <option [value]="servico.value">
-                            {{ servico.label }}
+                        @for (servico of servicos; track servico.idServico) {
+                        <option [ngValue]="servico.idServico">
+                            {{ servico.nome }}
                         </option>
                         }
+
                     </select>
+                    @if (campoInvalido('idServico')) {
+                    <p class="text-[10px] text-red-500 mt-1">
+                        {{ mensagemErro('idServico') }}
+                    </p>
+                    }
                 </div>
+
+                @if (servicoSelecionado) {
+                <div class="col-span-2 grid grid-cols-3 gap-3 items-center">
+
+                    <div class="flex gap-1 items-center">
+                        <span class="text-xs font-semibold text-gray-800">Preço:</span>
+                        <span class="text-xs text-gray-700">
+                            {{ precoUnitario | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                        </span>
+                    </div>
+
+                    <div class="flex gap-1 items-center">
+                        <label class="text-xs font-semibold text-gray-800">Desconto:</label>
+
+                        <input type="number" formControlName="desconto" min="0" step="0.01"
+                            class="w-[90px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <span class="text-xs font-semibold text-gray-800">Preço final:</span>
+
+                        <span class="text-xs font-semibold text-[#5557b7]">
+                            {{ precoFinal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                        </span>
+
+                        @if (tipoAgendamento === 'pacote' && quantidadeSessoes > 0) {
+                        <span class="text-[10px] text-gray-500">
+                            {{ quantidadeSessoes }} sessões
+                        </span>
+                        }
+                    </div>
+
+                </div>
+                }
 
                 <div class="col-span-2">
                     <label class="block text-xs text-gray-700 mb-1">
@@ -80,8 +132,16 @@
                     </label>
 
                     <textarea formControlName="descricao"
-                        class="w-full h-20 px-2 py-1 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500">
+                        class="w-full h-20 px-2 py-1 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500"
+                        [class.border-red-500]="campoInvalido('descricao')"
+                        [class.border-gray-300]="!campoInvalido('descricao')">
                         </textarea>
+
+                    @if (campoInvalido('descricao')) {
+                    <p class="text-[10px] text-red-500 mt-1">
+                        {{ mensagemErro('descricao') }}
+                    </p>
+                    }
                 </div>
 
                 <div class="col-span-2 flex items-center gap-6 mt-1">
@@ -111,8 +171,16 @@
                             Data
                         </label>
 
-                        <input type="date"
-                            class="w-[250px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                        <input type="date" formControlName="data"
+                            class="w-[250px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.border-red-500]="campoInvalido('data')"
+                            [class.border-gray-300]="!campoInvalido('data')">
+
+                        @if (campoInvalido('data')) {
+                        <p class="text-[10px] text-red-500 mt-1">
+                            {{ mensagemErro('data') }}
+                        </p>
+                        }
                     </div>
 
                     <div class="ml-4 flex flex-col">
@@ -120,8 +188,16 @@
                             Hora de início
                         </label>
 
-                        <input type="time"
-                            class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                        <input type="time" formControlName="horaInicio"
+                            class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.border-red-500]="campoInvalido('horaInicio')"
+                            [class.border-gray-300]="!campoInvalido('horaInicio')">
+
+                        @if (campoInvalido('horaInicio')) {
+                        <p class="text-[10px] text-red-500 mt-1">
+                            {{ mensagemErro('horaInicio') }}
+                        </p>
+                        }
                     </div>
 
                     <div class="ml-4 flex flex-col items-center w-full">
@@ -129,8 +205,16 @@
                             Hora de fim
                         </label>
 
-                        <input type="time"
-                            class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                        <input type="time" formControlName="horaFim"
+                            class="w-[120px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.border-red-500]="campoInvalido('horaFim')"
+                            [class.border-gray-300]="!campoInvalido('horaFim')">
+
+                        @if (campoInvalido('horaFim')) {
+                        <p class="text-[10px] text-red-500 mt-1">
+                            {{ mensagemErro('horaFim') }}
+                        </p>
+                        }
                     </div>
                 </div>
                 }
@@ -143,7 +227,18 @@
 
                     <input type="number" min="1" formControlName="quantidadeSessoes"
                         (input)="alterarQuantidadeSessoes($event)"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                        class="w-full h-8 px-2 border rounded text-xs outline-none focus:border-gray-500"
+                        [class.border-red-500]="quantidadeInvalida()" [class.border-gray-300]="!quantidadeInvalida()">
+
+                    @if (quantidadeInvalida()) {
+                    <p class="text-[10px] text-red-500 mt-1">
+                        @if (form.controls.quantidadeSessoes.hasError('required')) {
+                        Informe a quantidade de sessões.
+                        } @else if (form.controls.quantidadeSessoes.hasError('min')) {
+                        A quantidade deve ser de pelo menos uma sessão.
+                        }
+                    </p>
+                    }
                 </div>
                 }
             </div>
@@ -173,7 +268,15 @@
                             </label>
 
                             <input type="date" [value]="sessao.data" (input)="alterarSessao($index, 'data', $event)"
-                                class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                                class="w-full h-8 px-2 border rounded text-xs outline-none focus:border-gray-500"
+                                [class.border-red-500]="sessaoCampoInvalido($index, 'data')"
+                                [class.border-gray-300]="!sessaoCampoInvalido($index, 'data')">
+
+                            @if (sessaoCampoInvalido($index, 'data')) {
+                            <p class="text-[10px] text-red-500 mt-1">
+                                {{ mensagemErroSessao($index, 'data') }}
+                            </p>
+                            }
                         </div>
 
                         <div>
@@ -182,7 +285,15 @@
                             </label>
 
                             <input type="time" [value]="sessao.inicio" (input)="alterarSessao($index, 'inicio', $event)"
-                                class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                                class="w-full h-8 px-2 border rounded text-xs outline-none focus:border-gray-500"
+                                [class.border-red-500]="sessaoCampoInvalido($index, 'inicio')"
+                                [class.border-gray-300]="!sessaoCampoInvalido($index, 'inicio')">
+
+                            @if (sessaoCampoInvalido($index, 'inicio')) {
+                            <p class="text-[10px] text-red-500 mt-1">
+                                {{ mensagemErroSessao($index, 'inicio') }}
+                            </p>
+                            }
                         </div>
 
                         <div>
@@ -191,7 +302,15 @@
                             </label>
 
                             <input type="time" [value]="sessao.fim" (input)="alterarSessao($index, 'fim', $event)"
-                                class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
+                                class="w-full h-8 px-2 border rounded text-xs outline-none focus:border-gray-500"
+                                [class.border-red-500]="sessaoCampoInvalido($index, 'fim')"
+                                [class.border-gray-300]="!sessaoCampoInvalido($index, 'fim')">
+
+                            @if (sessaoCampoInvalido($index, 'fim')) {
+                            <p class="text-[10px] text-red-500 mt-1">
+                                {{ mensagemErroSessao($index, 'fim') }}
+                            </p>
+                            }
                         </div>
                     </div>
                 </div>
@@ -204,7 +323,33 @@
                     SALVAR
                 </button>
             </div>
+
         </div>
         }
+
+        @if (erroCadastro) {
+        <div class="mx-8 mb-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-start gap-2">
+            <mat-icon class="text-red-500 !text-[18px] !w-[18px] !h-[18px]">
+                error_outline
+            </mat-icon>
+
+            <p class="text-xs text-red-600">
+                {{ erroCadastro }}
+            </p>
+        </div>
+        }
+
+        @if (conflitoDetectado && !conflitoInternoPacote) {
+        <div class="flex justify-end gap-2 mt-4">
+            <button type="button" (click)="voltarAlterarHorario()" class="...">
+                Voltar e alterar
+            </button>
+
+            <button type="button" (click)="confirmarMesmoAssim()" class="...">
+                Confirmar mesmo assim
+            </button>
+        </div>
+        }
+
     </div>
 </div>

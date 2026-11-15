@@ -2,6 +2,7 @@ package tcc.sistema_estetica.Services;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -27,7 +28,7 @@ public class EstoqueService {
     private final ProdutoRepository produtoRepository;
 
     public EstoqueService(EstoqueRepository estoqueRepository,
-                          ProdutoRepository produtoRepository) {
+            ProdutoRepository produtoRepository) {
         this.estoqueRepository = estoqueRepository;
         this.produtoRepository = produtoRepository;
     }
@@ -85,9 +86,10 @@ public class EstoqueService {
 
                 quantidadeTotal += estoque.getQuantidade();
 
-                if (estoque.getDataValidade() != null &&
-                    (proximoVencimento == null ||
-                    estoque.getDataValidade().isBefore(proximoVencimento))) {
+                if (estoque.getQuantidade() > 0
+                        && estoque.getDataValidade() != null
+                        && (proximoVencimento == null
+                        || estoque.getDataValidade().isBefore(proximoVencimento))) {
 
                     proximoVencimento = estoque.getDataValidade();
                 }
@@ -104,8 +106,15 @@ public class EstoqueService {
             ));
         }
 
+        resumo.sort(
+            Comparator.comparing(
+                EstoqueResumoResponseDTO::getProximoVencimento,
+                Comparator.nullsLast(Comparator.naturalOrder())
+            )
+        );
+
         return resumo;
-}
+    }
 
     public EstoqueResponseDTO buscarPorId(Long id) {
 
@@ -122,7 +131,7 @@ public class EstoqueService {
             );
         }
 
-        return estoqueRepository.findByProdutoIdProduto(idProduto)
+        return estoqueRepository.findByProdutoIdProdutoOrderByDataValidadeAsc(idProduto)
                 .stream()
                 .map(this::toResponseDTO)
                 .toList();
@@ -132,14 +141,21 @@ public class EstoqueService {
 
         Produto produto = buscarProdutoPorId(dto.getIdProduto());
 
-        if (dto.getQuantidade() <= 0) {
+        validarQuantidade(dto.getQuantidade());
+        
+        if (dto.getDataValidade() == null) {
+            throw new IllegalArgumentException("A data de validade é obrigatória.");
+        }
+
+        if (dto.getDataValidade() != null
+                && dto.getDataValidade().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException(
-                    "A quantidade deve ser maior que zero."
+                    "A data de validade não pode ser anterior à data atual."
             );
         }
 
         Estoque estoque = new Estoque(
-                dto.getDataEntrada(),
+                LocalDate.now(),
                 dto.getQuantidade(),
                 dto.getDataValidade(),
                 produto
@@ -156,13 +172,15 @@ public class EstoqueService {
 
         Produto produto = buscarProdutoPorId(dto.getIdProduto());
 
-        if (dto.getQuantidade() < 0) {
+        validarQuantidade(dto.getQuantidade());
+
+        if (dto.getDataValidade() != null
+                && dto.getDataValidade().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException(
-                    "A quantidade não pode ser negativa."
+                    "A data de validade não pode ser anterior à data atual."
             );
         }
 
-        estoque.setDataEntrada(dto.getDataEntrada());
         estoque.setQuantidade(dto.getQuantidade());
         estoque.setDataValidade(dto.getDataValidade());
         estoque.setProduto(produto);
@@ -207,8 +225,8 @@ public class EstoqueService {
     private Estoque buscarEntidadePorId(Long id) {
 
         return estoqueRepository.findById(id)
-                .orElseThrow(() ->
-                        new EstoqueNotFoundException(
+                .orElseThrow(()
+                        -> new EstoqueNotFoundException(
                                 "Entrada de estoque não encontrada."
                         ));
     }
@@ -216,9 +234,17 @@ public class EstoqueService {
     private Produto buscarProdutoPorId(Long idProduto) {
 
         return produtoRepository.findById(idProduto)
-                .orElseThrow(() ->
-                        new ProdutoNotFoundException(
+                .orElseThrow(()
+                        -> new ProdutoNotFoundException(
                                 "Produto não encontrado."
                         ));
     }
+
+    private void validarQuantidade(Integer quantidade) {
+    if (quantidade == null || quantidade < 1) {
+        throw new IllegalArgumentException(
+                "A quantidade deve ser maior ou igual a 1."
+        );
+    }
+}
 }

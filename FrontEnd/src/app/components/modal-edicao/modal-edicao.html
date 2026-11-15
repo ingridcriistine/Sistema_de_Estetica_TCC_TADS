@@ -22,10 +22,17 @@
                         }
                     </label>
 
-                    @if (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type ===
-                    'date') {
-                    <input [type]="field.type" [formControlName]="field.name" [placeholder]="field.placeholder || ''"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500" />
+                   @if (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type === 'date') {
+                    <input
+                        [type]="field.type"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [readOnly]="field.readonly === true"
+                        [disabled]="field.readonly === true"
+                        [attr.tabindex]="field.readonly ? -1 : null"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.bg-gray-100]="field.readonly"
+                        [class.cursor-not-allowed]="field.readonly" />
                     }
 
                     @if (field.type === 'select') {
@@ -36,7 +43,7 @@
                         </option>
 
                         @for (option of field.options; track option.value) {
-                        <option [value]="option.value">
+                        <option [ngValue]="option.value">
                             {{ option.label }}
                         </option>
                         }
@@ -66,8 +73,8 @@
             </div>
 
             <div class="flex justify-center items-center mt-6">
-                <button type="submit"
-                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer">
+                <button type="submit" [disabled]="!houveAlteracao || form.invalid"
+                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
                     {{ buttonText }}
                 </button>
             </div>

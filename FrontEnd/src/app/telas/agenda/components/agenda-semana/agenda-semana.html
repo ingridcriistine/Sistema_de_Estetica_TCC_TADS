@@ -1,29 +1,92 @@
-<div class="w-full h-full border border-gray-200 rounded-lg overflow-auto">
-    <div class="grid grid-cols-[55px_repeat(7,minmax(120px,1fr))] min-w-[950px]">
-        <div class="h-14 border-r border-b border-gray-200 bg-gray-50"></div>
+<div class="w-full h-full flex flex-col border border-gray-200 rounded-lg overflow-hidden bg-white">
+
+    <div class="grid grid-cols-[86px_repeat(7,minmax(130px,1fr))] bg-white border-b border-gray-200 z-30 pr-[10px]">
+
+        <div class="h-[64px] border-r border-gray-200"></div>
+
         @for (dia of diasSemana; track dia.getTime()) {
-            <div class="h-14 border-b border-r border-gray-200 flex items-center justify-around bg-gray-50">
-                <span class="text-[16px] font-semibold text-[#8d8edb]">{{ dia | date:'dd' }}</span>
-                <span class="text-[10px] text-gray-500 mr-8">{{ dia | date:'EEE' }}</span>
-            </div>
+        <div class="h-[64px] flex flex-col items-center justify-center border-r border-gray-200 last:border-r-0"
+            [class.bg-[#F5F5F5]]="isHoje(dia)">
+
+            <span class="text-[11px] font-medium" [class.text-[#5557b7]]="isHoje(dia)"
+                [class.text-gray-500]="!isHoje(dia)">
+                {{ dia | date:'EEE' }}
+            </span>
+
+            <span class="text-[17px] font-semibold mt-1" [class.text-[#5557b7]]="isHoje(dia)"
+                [class.text-gray-800]="!isHoje(dia)">
+                {{ dia | date:'dd' }}
+            </span>
+
+        </div>
         }
 
-        @for (hora of horas; track hora) {
-            <div class="h-16 border-r border-b border-gray-200 flex items-start justify-center pt-1 text-[10px] text-gray-500">
-                {{ hora }}:00
+    </div>
+
+    <div #scrollContainer class="flex-1 min-h-0 overflow-y-auto overflow-x-auto">
+
+        <div class="grid grid-cols-[86px_repeat(7,minmax(130px,1fr))] min-w-[1050px]">
+
+            <div class="relative bg-white border-r border-gray-200" [style.height.px]="alturaTotal">
+
+                @for (hora of horas; track hora) {
+
+                <span class="absolute right-3 -translate-y-1/2 bg-white px-1 text-[10px] text-gray-500 z-10"
+                    [style.top.px]="hora * alturaHora">
+
+                    {{ formatarHora(hora) }}
+
+                </span>
+
+                }
+
             </div>
 
             @for (dia of diasSemana; track dia.getTime()) {
-                <div class="h-16 border-r border-b border-gray-200 relative">
 
-                    @if (getAgendamento(dia, hora); as agendamento) {
-                        <button type="button" (click)="selecionarAgendamento(agendamento)" class="absolute inset-x-1 top-1 h-14 bg-[#dcf6f7] border-l-4 border-[#8dd7db] rounded px-2 py-1 text-left hover:bg-[#8dd7db] cursor-pointer">
-                            <p class="text-[9px] font-semibold text-gray-800 truncate">{{ agendamento.titulo }}</p>
-                            <p class="text-[8px] text-gray-600 truncate">{{ agendamento.cliente }}</p>
-                        </button>
-                    }
+            <div class="relative border-r border-gray-200 last:border-r-0" [class.bg-[#fafaff]]="isHoje(dia)"
+                [style.height.px]="alturaTotal">
+
+                @for (hora of horas; track hora) {
+                <div class="absolute left-0 right-0 border-t border-gray-200/80 pointer-events-none"
+                    [style.top.px]="hora * alturaHora">
                 </div>
+                }
+
+
+                @for (layout of getLayoutsDoDia(dia); track layout.agendamento.idAgendamento) {
+                <button type="button" (click)="selecionarAgendamento(layout.agendamento)"
+                    class="card-agendamento absolute z-20 rounded-md px-2 py-2 text-left overflow-hidden cursor-pointer border-l-4 hover:brightness-95 transition"
+                    [style.backgroundColor]="obterCorServico(layout.agendamento.idServico)"
+                    [style.borderLeftColor]="obterCorBorda(layout.agendamento.idServico)"
+                    [style.height.px]="layout.height" [style.left.%]="layout.left" [style.width.%]="layout.width" [style.top.px]="layout.top">
+                    <div class="text-[10px] font-semibold text-gray-900 truncate">
+                        {{ layout.agendamento.servico }}
+                    </div>
+
+                    @if (layout.height >= 38) {
+                    <div class="text-[9px] text-gray-600 truncate mt-1">
+                        {{ layout.agendamento.cliente }}
+                    </div>
+                    }
+
+                    @if (layout.height >= 58) {
+                    <div class="text-[9px] text-gray-500 mt-1">
+                        {{ layout.agendamento.horaInicio.substring(0, 5) }}
+                        -
+                        {{ layout.agendamento.horaFim.substring(0, 5) }}
+                    </div>
+                    }
+                </button>
+                }
+
+
+            </div>
+
             }
-        }
+
+        </div>
+
     </div>
+
 </div>

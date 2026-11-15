@@ -31,6 +31,8 @@ export class ModalEdicao {
 
   form = new FormGroup({});
 
+  valoresOriginais: Record<string, any> = {};
+
   ngOnInit() {
     this.createForm();
   }
@@ -44,6 +46,23 @@ export class ModalEdicao {
           field.required ? Validators.required : []
         )
       );
+    });
+
+    this.valoresOriginais = this.form.getRawValue() as Record<string, any>;
+  }
+
+  get houveAlteracao(): boolean {
+    const valoresAtuais = this.form.getRawValue() as Record<string, any>;
+
+    return this.fields.some(field => {
+      const valorAtual = valoresAtuais[field.name];
+      const valorOriginal = this.valoresOriginais[field.name];
+
+      if (field.type === 'number') {
+        return Number(valorAtual || 0) !== Number(valorOriginal || 0);
+      }
+
+      return String(valorAtual ?? '') !== String(valorOriginal ?? '');
     });
   }
 

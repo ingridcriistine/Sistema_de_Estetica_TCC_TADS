@@ -1,7 +1,9 @@
+
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { ModalCores } from '../modal-cores/modal-cores';
+import { ViaCepService } from '../../services/via-cep/via-cep.service';
 
 export interface ModalField {
   name: string;
@@ -14,6 +16,7 @@ export interface ModalField {
     value: any;
   }[];
   colSpan?: 1 | 2;
+  readonly?: boolean;
 }
 
 @Component({
@@ -37,6 +40,10 @@ export class ModalCadastro {
   campoCorAtual: ModalField | null = null;
   mostrarModalCor = false;
 
+  mensagemCep = '';
+
+  constructor(private viaCepService: ViaCepService) {}
+
   ngOnInit() {
     this.createForm();
   }
@@ -51,6 +58,72 @@ export class ModalCadastro {
         )
       );
     });
+  }
+
+  buscarCep() {
+    const cep = String(this.form.get('cep')?.value ?? '')
+      .replace(/\D/g, '');
+
+    if (cep.length !== 8) {
+      this.mensagemCep = 'Informe um CEP com 8 números.';
+      return;
+    }
+
+    this.mensagemCep = '';
+
+    this.viaCepService.buscarPorCep(cep).subscribe({
+      next: (endereco) => {
+        this.form.patchValue({
+          logradouro: endereco.logradouro || '',
+          cidade: endereco.localidade || '',
+          estado: endereco.uf || ''
+        });
+
+        this.mensagemCep = '';
+      },
+      error: () => {
+        this.mensagemCep = 'Não foi possível localizar o CEP.';
+      }
+    });
+  }
+
+  aoSairDoCampo(field: ModalField) {
+    if (field.name !== 'cep') {
+      return;
+    }
+
+    const cep = String(this.form.get('cep')?.value ?? '').replace(/\D/g, '');
+
+    // Se o CEP foi apagado, limpa os campos de endereço
+    if (!cep) {
+      this.form.patchValue({
+        logradouro: '',
+        cidade: '',
+        estado: ''
+      });
+
+      this.mensagemCep = '';
+      return;
+    }
+    this.buscarCep();
+  }
+
+  aoDigitarCampo(field: ModalField) {
+    if (field.name !== 'cep') {
+      return;
+    }
+
+    const cep = String(this.form.get('cep')?.value ?? '').replace(/\D/g, '');
+
+    if (!cep) {
+      this.form.patchValue({
+        logradouro: '',
+        cidade: '',
+        estado: ''
+      });
+
+      this.mensagemCep = '';
+    }
   }
 
   onSave() {

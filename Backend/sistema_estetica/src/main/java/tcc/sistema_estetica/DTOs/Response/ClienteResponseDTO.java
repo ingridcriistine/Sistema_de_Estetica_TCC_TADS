@@ -14,14 +14,15 @@ public class ClienteResponseDTO {
     private String cidade;
     private String estado;
     private String numero;
+    private String email;
 
     public ClienteResponseDTO() {
     }
 
     public ClienteResponseDTO(Long idCliente, String nome, LocalDate dataNasc,
-                              String telefone, String cpf, String cep,
-                              String logradouro, String cidade,
-                              String estado, String numero) {
+            String telefone, String cpf, String cep,
+            String logradouro, String cidade,
+            String estado, String numero, String email) {
         this.idCliente = idCliente;
         this.nome = nome;
         this.dataNasc = dataNasc;
@@ -32,6 +33,7 @@ public class ClienteResponseDTO {
         this.cidade = cidade;
         this.estado = estado;
         this.numero = numero;
+        this.email = email;
     }
 
     public Long getIdCliente() {
@@ -72,5 +74,13 @@ public class ClienteResponseDTO {
 
     public String getNumero() {
         return numero;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setIdCliente(Long idCliente) {
+        this.idCliente = idCliente;
     }
 }

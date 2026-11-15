@@ -7,7 +7,10 @@
     <div class="w-full h-full min-h-0 flex flex-col bg-white rounded-lg p-6 shadow-md">
 
       <app-title-filter titulo="Serviços" descricao="Lista de serviços e procedimentos cadastrados." tituloBotao="Adicionar serviço"
-        placeholder="Buscar serviço ou categoria" [mostrarFiltro]="true" placeholderFiltro="Filtrar por categoria" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarServico()"
+        placeholder="Buscar serviço ou categoria" placeholderFiltro="Filtrar por categoria" [mostrarFiltro]="abaSelecionada === 'servicos'"
+        [placeholder]="abaSelecionada === 'servicos'
+          ? 'Buscar serviço ou categoria'
+          : 'Buscar categoria'" [opcoesFiltro]="opcoesFiltro" (botaoClick)="abrirModalAdicionarServico()"
         (buscaChange)="buscar($event)" (filtroChange)="filtrar($event)">
       </app-title-filter>
 
@@ -43,13 +46,13 @@
 
       <div class="flex-1 min-h-0 w-full">
         @if (abaSelecionada === 'servicos') {
-        <app-table class="block w-full h-full" [itens]="servicos" [columns]="columnsServicos"
+        <app-table class="block w-full h-full" [itens]="servicosFiltrados" [columns]="columnsServicos"
           [actions]="{ view: false, edit: true, delete: true }" tituloExclusao="Excluir serviço"
           mensagemExclusao="Esta ação removerá permanentemente os dados do serviço. Tem certeza de que deseja prosseguir?"
           textoBotaoExclusao="Excluir serviço" (editar)="abrirModalEdicaoServico($event)" (excluir)="excluirItem($event)">
         </app-table>
         } @else {
-        <app-table class="block w-full h-full" [itens]="categorias" [columns]="columnsCategorias"
+        <app-table class="block w-full h-full" [itens]="categoriasFiltradas" [columns]="columnsCategorias"
           [actions]="{ view: false, edit: true, delete: true }" tituloExclusao="Excluir categoria"
           mensagemExclusao="Esta ação removerá permanentemente a categoria selecionada. Tem certeza de que deseja prosseguir?"
           textoBotaoExclusao="Excluir categoria" (editar)="abrirModalEdicaoCategoria($event)" (excluir)="excluirItem($event)">

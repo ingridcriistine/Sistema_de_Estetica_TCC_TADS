@@ -2,30 +2,54 @@ import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, O
 import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../modal-exclusao/modal-exclusao';
 import { ChangeDetectorRef } from '@angular/core';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+
+export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime'| 'boolean';
 
 export interface TableColumn {
   title: string;
   field: string;
-  type?: 'text' | 'color' | 'category';
+  type?: TableColumnType;
+  sortable?: boolean;
+  displayConfig?: {
+    labelField?: string;
+    colorField?: string;
+  };
 }
 
 @Component({
   selector: 'app-table',
-  imports: [MatIconModule, ModalExclusao],
+  imports: [MatIconModule, ModalExclusao, CurrencyPipe, DatePipe],
   templateUrl: './table.html',
   styleUrl: './table.css',
 })
+
 export class Table implements AfterViewInit, OnDestroy {
 
-  @Input() itens: any[] = [];
-  @Input() columns: TableColumn[] = [];
+  @Input()
+  set itens(value: any[]) {
+    this._itens = value ?? [];
 
+    if (this.currentPage > this.totalPages) {
+      this.currentPage = this.totalPages;
+    }
+  }
+
+  get itens(): any[] {
+    return this._itens;
+  }
+
+  private _itens: any[] = []; 
+  @Input() columns: TableColumn[] = [];
+  
   @Input() actions = {
     view: false,
     edit: false,
     delete: false
   };
-
+  
+  @Input() sortField: string | null = null;
+  @Input() sortDirection: 'asc' | 'desc' = 'desc';
   @Input() tituloExclusao = 'Confirmar Exclusão';
   @Input() mensagemExclusao = 'Tem certeza de que deseja excluir este item?';
   @Input() textoBotaoExclusao = 'Excluir';
@@ -33,6 +57,7 @@ export class Table implements AfterViewInit, OnDestroy {
   @Output() visualizar = new EventEmitter<any>();
   @Output() editar = new EventEmitter<any>();
   @Output() excluir = new EventEmitter<any>();
+  @Output() ordenar = new EventEmitter<string>(); 
 
   @ViewChild('tableContainer') tableContainer!: ElementRef<HTMLDivElement>;
 
@@ -68,11 +93,47 @@ export class Table implements AfterViewInit, OnDestroy {
     return Math.ceil(this.itens.length / this.itemsPerPage);
   }
 
+  get sortedItems(): any[] {
+    if (!this.sortField) {
+      return this.itens;
+    }
+
+    return [...this.itens].sort((a, b) => {
+      const valorA = a[this.sortField!];
+      const valorB = b[this.sortField!];
+
+      let comparacao = 0;
+
+      if (valorA == null || valorB == null) {
+        comparacao = valorA == null
+          ? (valorB == null ? 0 : -1)
+          : 1;
+      } else if (
+        typeof valorA === 'number' &&
+        typeof valorB === 'number'
+      ) {
+        comparacao = valorA - valorB;
+      } else if (
+        this.columns.find(c => c.field === this.sortField)?.type === 'date' ||
+        this.columns.find(c => c.field === this.sortField)?.type === 'datetime'
+      ) {
+        comparacao =
+          new Date(valorA).getTime() - new Date(valorB).getTime();
+      } else {
+        comparacao = String(valorA).localeCompare(String(valorB), 'pt-BR');
+      }
+
+      return this.sortDirection === 'asc'
+        ? comparacao
+        : -comparacao;
+    });
+  }
+
   get paginatedItems(): any[] {
     const start = (this.currentPage - 1) * this.itemsPerPage;
     const end = start + this.itemsPerPage;
 
-    return this.itens.slice(start, end);
+    return this.sortedItems.slice(start, end);
   }
 
   get hasActions(): boolean {
@@ -152,5 +213,21 @@ export class Table implements AfterViewInit, OnDestroy {
 
     this.modalExclusaoAberto = false;
     this.itemParaExcluir = null;
+  }
+
+  ordenarPor(column: TableColumn): void {
+    if (!column.sortable) {
+      return;
+    }
+
+    if (this.sortField === column.field) {
+      this.sortDirection =
+        this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      this.sortField = column.field;
+      this.sortDirection = 'desc';
+    }
+
+    this.currentPage = 1;
   }
 }

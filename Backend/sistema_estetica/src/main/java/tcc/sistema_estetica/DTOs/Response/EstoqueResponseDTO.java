@@ -18,14 +18,14 @@ public class EstoqueResponseDTO {
     }
 
     public EstoqueResponseDTO(Long idEstoque,
-                              LocalDate dataEntrada,
-                              int quantidade,
-                              LocalDate dataValidade,
-                              Long idProduto,
-                              String produto,
-                              String descricao,
-                              String tipo,
-                              int estoqueMin) {
+            LocalDate dataEntrada,
+            int quantidade,
+            LocalDate dataValidade,
+            Long idProduto,
+            String produto,
+            String descricao,
+            String tipo,
+            int estoqueMin) {
 
         this.idEstoque = idEstoque;
         this.dataEntrada = dataEntrada;

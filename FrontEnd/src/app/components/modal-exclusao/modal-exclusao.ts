@@ -12,9 +12,12 @@ export class ModalExclusao {
   @Input() titulo = 'Confirmar Exclusão';
   @Input() mensagem = 'Tem certeza de que deseja excluir este item?';
   @Input() textoBotao = 'Excluir';
+  @Input() mostrarOpcoesPacote = false;
+  @Input() detalhes: { label: string; valor: string }[] = [];
   
   @Output() fechar = new EventEmitter<void>();
   @Output() confirmar = new EventEmitter<void>();
+  @Output() confirmarPacote = new EventEmitter<void>();
 
   fecharModal() {
     this.fechar.emit();
@@ -22,5 +25,9 @@ export class ModalExclusao {
 
   confirmarExclusao() {
     this.confirmar.emit();
+  }
+
+  confirmarExclusaoPacote(): void {
+    this.confirmarPacote.emit();
   }
 }

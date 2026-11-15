@@ -27,6 +27,7 @@ public class Cliente {
     private String cidade;
     private String estado;
     private String numero;
+    private String email;
 
     @OneToMany(mappedBy = "cliente")
     private List<Agendamento> agendamentos;
@@ -34,7 +35,7 @@ public class Cliente {
     public Cliente() {
     }
 
-    public Cliente(String nome, LocalDate dataNasc, String telefone, String cpf, String cep, String logradouro, String cidade, String estado, String numero) {
+    public Cliente(String nome, LocalDate dataNasc, String telefone, String cpf, String cep, String logradouro, String cidade, String estado, String numero, String email) {
         this.nome = nome;
         this.dataNasc = dataNasc;
         this.telefone = telefone;
@@ -44,6 +45,7 @@ public class Cliente {
         this.cidade = cidade;
         this.estado = estado;
         this.numero = numero;
+        this.email = email;
     }
 
     public Long getIdCliente() {
@@ -126,5 +128,11 @@ public class Cliente {
         return agendamentos;
     }
 
-    
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
 }

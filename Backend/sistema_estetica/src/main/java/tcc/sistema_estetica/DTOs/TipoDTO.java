@@ -1,8 +1,13 @@
 package tcc.sistema_estetica.DTOs;
 
+import jakarta.validation.constraints.NotBlank;
+
 public class TipoDTO {
 
+    @NotBlank(message = "A descrição do tipo é obrigatória.")
     private String descricao;
+    
+    @NotBlank(message = "A cor de identificação é obrigatória.")
     private String cor;
 
     public TipoDTO() {

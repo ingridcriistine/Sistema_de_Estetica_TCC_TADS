@@ -1,0 +1,126 @@
+<div class="w-full flex flex-col gap-4">
+
+    <!-- Seleção de mês, ano e categoria -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl">
+
+        <div class="flex flex-col gap-1">
+            <label for="mes" class="text-sm font-medium text-gray-700">
+                Mês
+            </label>
+
+            <select
+                id="mes"
+                [value]="mesSelecionado"
+                (change)="alterarMes($any($event.target).value)"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
+
+                @for (mes of meses; track mes.valor) {
+                    <option [value]="mes.valor">
+                        {{ mes.nome }}
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label for="ano" class="text-sm font-medium text-gray-700">
+                Ano
+            </label>
+
+            <select
+                id="ano"
+                [value]="anoSelecionado"
+                (change)="alterarAno($any($event.target).value)"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
+
+                @for (ano of anos; track ano) {
+                    <option [value]="ano">
+                        {{ ano }}
+                    </option>
+                }
+            </select>
+        </div>
+
+        <div class="flex flex-col gap-1">
+            <label for="categoria" class="text-sm font-medium text-gray-700">
+                Categoria
+            </label>
+
+            <select
+                id="categoria"
+                [value]="idCategoriaSelecionada ?? 'todas'"
+                (change)="alterarCategoria($any($event.target).value)"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
+
+                <option value="todas">Todas as categorias</option>
+
+                @for (categoria of categorias; track categoria.idCategoria) {
+                    <option [value]="categoria.idCategoria">
+                        {{ categoria.categoria }}
+                    </option>
+                }
+            </select>
+        </div>
+
+    </div>
+
+    <!-- Período personalizado -->
+    <div class="flex flex-col gap-3">
+
+        <button
+            type="button"
+            (click)="alternarPeriodoPersonalizado()"
+            class="text-sm text-purple-700 font-medium hover:text-purple-900 text-left">
+
+            {{ personalizarPeriodo ? '− Ocultar período personalizado' : '+ Personalizar período' }}
+
+        </button>
+
+        @if (personalizarPeriodo) {
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+                <div class="flex flex-col gap-1">
+                    <label for="dataInicial" class="text-sm font-medium text-gray-700">
+                        Data inicial
+                    </label>
+
+                    <input
+                        id="dataInicial"
+                        type="date"
+                        [value]="dataInicialPersonalizada"
+                        (input)="dataInicialPersonalizada = $any($event.target).value"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
+                </div>
+
+                <div class="flex flex-col gap-1">
+                    <label for="dataFim" class="text-sm font-medium text-gray-700">
+                        Data final
+                    </label>
+
+                    <input
+                        id="dataFim"
+                        type="date"
+                        [value]="dataFimPersonalizada"
+                        (input)="dataFimPersonalizada = $any($event.target).value"
+                        class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    <!-- Botão -->
+    <div class="flex justify-end">
+        <button
+            type="button"
+            (click)="aplicar()"
+            [disabled]="personalizarPeriodo && (!dataInicialPersonalizada || !dataFimPersonalizada || dataInicialPersonalizada > dataFimPersonalizada)"
+            class="bg-purple-700 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-purple-800 disabled:opacity-50 disabled:cursor-not-allowed transition">
+
+            Aplicar filtros
+
+        </button>
+    </div>
+
+</div>

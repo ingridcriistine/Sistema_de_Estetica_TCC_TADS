@@ -4,6 +4,9 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 
+import tools.jackson.databind.annotation.JsonSerialize;
+import tools.jackson.databind.ser.std.ToStringSerializer;
+
 public class AgendamentoResponseDTO {
 
     private Long idAgendamento;
@@ -12,6 +15,7 @@ public class AgendamentoResponseDTO {
     private LocalTime horaInicio;
     private LocalTime horaFim;
 
+    private String descricao;
     private BigDecimal valor;
     private BigDecimal desconto;
 
@@ -27,6 +31,8 @@ public class AgendamentoResponseDTO {
     private Long idSessao;
     private int numeroSessao;
     private int quantidadeSessoes;
+
+    @JsonSerialize(using = ToStringSerializer.class)
     private Long idPacote;
 
     public AgendamentoResponseDTO() {
@@ -37,6 +43,7 @@ public class AgendamentoResponseDTO {
             LocalDate data,
             LocalTime horaInicio,
             LocalTime horaFim,
+            String descricao,
             BigDecimal valor,
             BigDecimal desconto,
             boolean finalizado,
@@ -54,6 +61,7 @@ public class AgendamentoResponseDTO {
         this.data = data;
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
+        this.descricao = descricao;
         this.valor = valor;
         this.desconto = desconto;
         this.finalizado = finalizado;
@@ -130,5 +138,13 @@ public class AgendamentoResponseDTO {
 
     public Long getIdPacote() {
         return idPacote;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public void setDescricao(String descricao) {
+        this.descricao = descricao;
     }
 }

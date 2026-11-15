@@ -1,9 +1,12 @@
 <div class="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
     <div class="bg-white rounded-xl shadow-lg w-[600px] max-h-[90vh] overflow-y-auto">
-        <div class="flex items-center justify-between px-8 pt-6 pb-6">
+
+        <div class="flex items-center justify-between px-8 pt-6 pb-5">
             <div class="flex items-center gap-2">
                 <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">event</mat-icon>
-                <h2 class="font-semibold text-sm">Editar agendamento</h2>
+                <h2 class="font-semibold text-sm">
+                    {{ ehPacote ? 'Editar sessão do pacote' : 'Editar agendamento' }}
+                </h2>
             </div>
 
             <button type="button" (click)="fechar()" class="cursor-pointer">
@@ -11,48 +14,112 @@
             </button>
         </div>
 
-        <form [formGroup]="form" (ngSubmit)="salvar()" class="px-8 pb-6">
+        @if (ehPacote) {
+        <div class="flex justify-center gap-16 border-b border-gray-200 px-8">
+            <button type="button" (click)="abaAtiva = 'informacoes'"
+                class="px-5 pb-3 text-xs font-medium border-b-2 cursor-pointer"
+                [class.border-[#5557b7]]="abaAtiva === 'informacoes'" [class.text-gray-900]="abaAtiva === 'informacoes'"
+                [class.border-transparent]="abaAtiva !== 'informacoes'"
+                [class.text-gray-500]="abaAtiva !== 'informacoes'">
+                Informações
+            </button>
+
+            <button type="button" (click)="abaAtiva = 'sessoes'"
+                class="px-5 pb-3 text-xs font-medium border-b-2 cursor-pointer"
+                [class.border-[#5557b7]]="abaAtiva === 'sessoes'" [class.text-gray-900]="abaAtiva === 'sessoes'"
+                [class.border-transparent]="abaAtiva !== 'sessoes'" [class.text-gray-500]="abaAtiva !== 'sessoes'">
+                Sessões
+            </button>
+        </div>
+        }
+
+        @if (!ehPacote || abaAtiva === 'informacoes') {
+        <form [formGroup]="form" (ngSubmit)="salvar()" class="px-8 py-6">
+
+            @if (ehPacote) {
+            <div class="mb-5 flex items-start gap-2 p-3 bg-[#F5F5FC] border border-[#E1E1F2] rounded-lg">
+                <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-[#5557b7]">
+                    info
+                </mat-icon>
+
+                <p class="text-[11px] text-gray-700 leading-relaxed">
+                    Este agendamento faz parte de um pacote de
+                    {{ quantidadeSessoes }} sessões.
+                    Você está editando a sessão
+                    <strong>{{ numeroSessaoAtual }} de {{ quantidadeSessoes }}</strong>.
+                </p>
+            </div>
+            }
 
             <div class="grid grid-cols-2 gap-x-3 gap-y-4">
 
                 <div class="col-span-2">
-                    <label class="block text-xs text-gray-700 mb-1">
-                        Cliente *
-                    </label>
+                    <label class="block text-xs text-gray-700 mb-1">Cliente *</label>
 
-                    <select formControlName="cliente"
+                    <select formControlName="idCliente"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">Selecione o cliente</option>
+                        <option [ngValue]="null">Selecione o cliente</option>
 
-                        @for (cliente of clientes; track cliente.value) {
-                        <option [value]="cliente.value">
-                            {{ cliente.label }}
+                        @for (cliente of clientes; track cliente.idCliente) {
+                        <option [ngValue]="cliente.idCliente">
+                            {{ cliente.nome }}
                         </option>
                         }
                     </select>
                 </div>
 
                 <div class="col-span-2">
-                    <label class="block text-xs text-gray-700 mb-1">
-                        Procedimento *
-                    </label>
+                    <label class="block text-xs text-gray-700 mb-1">Serviço *</label>
 
-                    <select formControlName="procedimento"
+                    <select formControlName="idServico" (change)="atualizarServicoSelecionado()"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">Selecione o procedimento</option>
+                        <option [ngValue]="null">Selecione o serviço</option>
 
-                        @for (procedimento of procedimentos; track procedimento.value) {
-                        <option [value]="procedimento.value">
-                            {{ procedimento.label }}
+                        @for (servico of servicos; track servico.idServico) {
+                        <option [ngValue]="servico.idServico">
+                            {{ servico.nome }}
                         </option>
                         }
                     </select>
                 </div>
 
+                @if (servicoSelecionado) {
+                <div class="col-span-2 grid grid-cols-3 gap-3 items-center">
+
+                    <div class="flex gap-1 items-center">
+                        <span class="text-xs font-semibold text-gray-800">Preço:</span>
+                        <span class="text-xs text-gray-700">
+                            {{ servicoSelecionado.preco | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                        </span>
+                    </div>
+
+                    <div class="flex gap-1 items-center">
+                        <label class="text-xs font-semibold text-gray-800">Desconto:</label>
+
+                        <input type="number" formControlName="desconto" min="0" step="0.01" [readonly]="ehPacote"
+                            class="w-[90px] h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.bg-gray-50]="ehPacote">
+                    </div>
+
+                    <div class="flex gap-1 items-center">
+                        <span class="text-xs font-semibold text-gray-800">Preço final:</span>
+                        <span class="text-xs font-semibold text-[#5557b7]">
+                            {{ precoFinal | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                        </span>
+                    </div>
+
+                </div>
+                }
+
+                <div class="col-span-2">
+                    <label class="block text-xs text-gray-700 mb-1">Descrição</label>
+
+                    <textarea formControlName="descricao"
+                        class="w-full h-20 px-2 py-2 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500"></textarea>
+                </div>
+
                 <div>
-                    <label class="block text-xs text-gray-700 mb-1">
-                        Data *
-                    </label>
+                    <label class="block text-xs text-gray-700 mb-1">Data *</label>
 
                     <input type="date" formControlName="data"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
@@ -61,25 +128,20 @@
                 <div></div>
 
                 <div>
-                    <label class="block text-xs text-gray-700 mb-1">
-                        Hora de início *
-                    </label>
+                    <label class="block text-xs text-gray-700 mb-1">Hora de início *</label>
 
-                    <input type="time" formControlName="inicio"
+                    <input type="time" formControlName="horaInicio"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                 </div>
 
                 <div>
-                    <label class="block text-xs text-gray-700 mb-1">
-                        Hora de fim *
-                    </label>
+                    <label class="block text-xs text-gray-700 mb-1">Hora de fim *</label>
 
-                    <input type="time" formControlName="fim"
+                    <input type="time" formControlName="horaFim"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
                 </div>
 
                 <div class="col-span-2 flex items-center gap-3 mt-2">
-
                     <button type="button" (click)="alternarStatus('pago')"
                         [class.bg-[#b8e7b2]]="form.controls.pago.value" [class.bg-[#d6d6d6]]="!form.controls.pago.value"
                         class="flex items-center justify-center gap-1 px-4 py-2 rounded text-xs text-gray-800 hover:opacity-80 cursor-pointer">
@@ -98,10 +160,32 @@
                         </mat-icon>
                         Finalizado
                     </button>
-
                 </div>
-
             </div>
+
+            @if (erroEdicao) {
+            <div class="mt-4 p-3 bg-red-50 border border-red-200 rounded-md flex items-start gap-2">
+                <mat-icon class="text-red-500 !text-[18px] !w-[18px] !h-[18px]">
+                    error_outline
+                </mat-icon>
+
+                <p class="text-xs text-red-600">{{ erroEdicao }}</p>
+            </div>
+            }
+
+            @if (conflitoEdicaoDetectado) {
+            <div class="flex justify-end gap-2 mt-4">
+                <button type="button" (click)="voltarAlterarHorario()"
+                    class="px-4 py-2 border border-gray-300 rounded-md text-xs hover:bg-gray-50 cursor-pointer">
+                    Voltar e alterar
+                </button>
+
+                <button type="button" (click)="confirmarMesmoAssim()"
+                    class="px-4 py-2 bg-[#c1c2f1] rounded-md text-xs font-semibold hover:bg-[#acadf3] cursor-pointer">
+                    Confirmar mesmo assim
+                </button>
+            </div>
+            }
 
             <div class="flex items-center justify-center gap-3 mt-6">
 
@@ -110,13 +194,86 @@
                     EXCLUIR
                 </button>
 
+                @if (!conflitoEdicaoDetectado) {
                 <button type="submit"
                     class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer">
                     SALVAR
                 </button>
+                }
 
             </div>
-
         </form>
+        }
+
+        @if (ehPacote && abaAtiva === 'sessoes') {
+        <div class="px-8 py-6">
+
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <p class="text-xs font-semibold text-gray-800">Sessões do pacote</p>
+                    <p class="text-[10px] text-gray-500 mt-1">
+                        Selecione uma sessão para visualizar ou editar.
+                    </p>
+                </div>
+
+                <span class="text-[10px] text-gray-500">
+                    {{ sessoesPacote.length }} sessões
+                </span>
+            </div>
+
+            @if (sessoesPacote.length > 0) {
+            <div class="flex flex-col gap-2">
+
+                @for (sessao of sessoesPacote; track sessao.idAgendamento) {
+                <button type="button" (click)="selecionarSessao(sessao)"
+                    class="w-full flex items-center justify-between p-3 rounded-lg border border-gray-200 hover:bg-[#F8F8FC] hover:border-[#B8B9E8] transition cursor-pointer text-left"
+                    [class.bg-[#F5F5FC]]="sessao.idAgendamento === agendamento?.idAgendamento"
+                    [class.border-[#B8B9E8]]="sessao.idAgendamento === agendamento?.idAgendamento">
+
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 flex items-center justify-center rounded-full text-xs font-semibold"
+                            [class.bg-[#5557b7]]="sessao.idAgendamento === agendamento?.idAgendamento"
+                            [class.text-white]="sessao.idAgendamento === agendamento?.idAgendamento"
+                            [class.bg-gray-100]="sessao.idAgendamento !== agendamento?.idAgendamento"
+                            [class.text-gray-600]="sessao.idAgendamento !== agendamento?.idAgendamento">
+                            {{ sessao.numeroSessao }}
+                        </span>
+
+                        <div>
+                            <p class="text-xs font-semibold text-gray-800">
+                                Sessão {{ sessao.numeroSessao }}
+                            </p>
+
+                            <p class="text-[10px] text-gray-500 mt-1">
+                                {{ sessao.data | date:'dd/MM/yyyy' }}
+                                · {{ sessao.horaInicio }} – {{ sessao.horaFim }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-gray-400">
+                        chevron_right
+                    </mat-icon>
+
+                </button>
+                }
+
+            </div>
+            } @else {
+            <p class="text-xs text-gray-500 text-center py-8">
+                Nenhuma sessão encontrada para este pacote.
+            </p>
+            }
+
+            <div class="flex justify-center mt-6">
+                <button type="button" (click)="abaAtiva = 'informacoes'"
+                    class="w-[196px] h-9 border border-gray-300 rounded text-[10px] font-semibold hover:bg-gray-50 cursor-pointer">
+                    VOLTAR
+                </button>
+            </div>
+
+        </div>
+        }
+
     </div>
 </div>

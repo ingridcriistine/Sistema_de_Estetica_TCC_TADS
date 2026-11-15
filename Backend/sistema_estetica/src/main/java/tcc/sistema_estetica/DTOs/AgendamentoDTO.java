@@ -13,6 +13,9 @@ public class AgendamentoDTO {
     private BigDecimal desconto;
     private Long idCliente;
     private Long idServico;
+    private boolean pago;
+    private boolean finalizado;
+    private Boolean confirmarConflito = false;
 
     public AgendamentoDTO() {
     }
@@ -71,5 +74,29 @@ public class AgendamentoDTO {
 
     public void setIdServico(Long idServico) {
         this.idServico = idServico;
+    }
+
+    public Boolean getPago() {
+        return pago;
+    }
+
+    public void setPago(Boolean pago) {
+        this.pago = pago;
+    }
+
+    public Boolean getFinalizado() {
+        return finalizado;
+    }
+
+    public void setFinalizado(Boolean finalizado) {
+        this.finalizado = finalizado;
+    }
+
+    public Boolean getConfirmarConflito() {
+        return confirmarConflito;
+    }
+
+    public void setConfirmarConflito(Boolean confirmarConflito) {
+        this.confirmarConflito = confirmarConflito;
     }
 }

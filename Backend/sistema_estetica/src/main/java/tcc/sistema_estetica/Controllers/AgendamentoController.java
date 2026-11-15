@@ -3,6 +3,7 @@ package tcc.sistema_estetica.Controllers;
 import java.time.LocalDate;
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,15 +31,11 @@ public class AgendamentoController {
         this.agendamentoService = agendamentoService;
     }
 
-    // LISTAR TODOS OS AGENDAMENTOS
-
     @GetMapping
     public List<AgendamentoResponseDTO> listarTodos() {
 
         return agendamentoService.listarTodos();
     }
-
-    // BUSCAR POR ID
 
     @GetMapping("/{id}")
     public AgendamentoResponseDTO buscarPorId(
@@ -47,16 +44,12 @@ public class AgendamentoController {
         return agendamentoService.buscarPorId(id);
     }
 
-    // BUSCAR POR CLIENTE
-
     @GetMapping("/cliente/{idCliente}")
     public List<AgendamentoResponseDTO> buscarPorCliente(
             @PathVariable Long idCliente) {
 
         return agendamentoService.buscarPorCliente(idCliente);
     }
-
-    // BUSCAR POR SERVIÇO
 
     @GetMapping("/servico/{idServico}")
     public List<AgendamentoResponseDTO> buscarPorServico(
@@ -65,16 +58,12 @@ public class AgendamentoController {
         return agendamentoService.buscarPorServico(idServico);
     }
 
-    // BUSCAR POR DATA
-
     @GetMapping("/data")
     public List<AgendamentoResponseDTO> buscarPorData(
             @RequestParam LocalDate data) {
 
         return agendamentoService.buscarPorData(data);
     }
-
-    // BUSCAR POR PERÍODO
 
     @GetMapping("/periodo")
     public List<AgendamentoResponseDTO> buscarPorPeriodo(
@@ -86,8 +75,6 @@ public class AgendamentoController {
                 dataFim);
     }
 
-    // CADASTRAR AGENDAMENTO ÚNICO
-
     @PostMapping
     public AgendamentoResponseDTO cadastrar(
             @RequestBody AgendamentoDTO dto) {
@@ -96,7 +83,6 @@ public class AgendamentoController {
     }
 
     // CADASTRAR PACOTE DE SESSÕES
-
     @PostMapping("/pacote")
     public List<AgendamentoResponseDTO> cadastrarPacote(
             @RequestBody AgendamentoPacoteDTO dto) {
@@ -105,7 +91,6 @@ public class AgendamentoController {
     }
 
     // ATUALIZAR
-
     @PutMapping("/{id}")
     public AgendamentoResponseDTO atualizar(
             @PathVariable Long id,
@@ -115,11 +100,25 @@ public class AgendamentoController {
     }
 
     // EXCLUIR
-
     @DeleteMapping("/{id}")
     public void excluir(
             @PathVariable Long id) {
 
         agendamentoService.excluir(id);
+    }
+
+    @DeleteMapping("/pacote/{idPacote}")
+    public void excluirPacote(@PathVariable Long idPacote) {
+        agendamentoService.excluirPacote(idPacote);
+    }
+
+    @GetMapping("/pacote/{idPacote}")
+    public ResponseEntity<List<AgendamentoResponseDTO>> buscarPorPacote(
+            @PathVariable Long idPacote) {
+
+        List<AgendamentoResponseDTO> sessoes
+                = agendamentoService.buscarPorPacote(idPacote);
+
+        return ResponseEntity.ok(sessoes);
     }
 }

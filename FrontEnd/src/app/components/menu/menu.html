@@ -11,7 +11,15 @@
                     icon="calendar_today"
                     label="Agenda"
                     routerLink="/agenda"
+                    [exact]="false"
                 ></app-menu-actions>
+                <div class="ml-7 flex flex-col">
+                    <app-menu-actions  
+                        icon="history"
+                        label="Histórico"
+                        routerLink="/agenda/historico"
+                    ></app-menu-actions>
+                </div>
                 <app-menu-actions  
                     icon="person"
                     label="Clientes"
