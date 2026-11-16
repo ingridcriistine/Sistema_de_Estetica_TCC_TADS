@@ -54,6 +54,8 @@ export class Agenda implements OnInit {
 
   servicos: ServicoResponseDTO[] = [];
 
+  erroExclusao: string | null = null;
+
   constructor(private agendaService: AgendaService, private servicoService: ServicoService) { }
 
   ngOnInit(): void {
@@ -241,20 +243,25 @@ export class Agenda implements OnInit {
   }
 
   excluirAgendamento(agendamento: AgendaResponseDTO): void {
-    console.log('Agendamento a excluir:', agendamento);
+    if (agendamento.pago || agendamento.finalizado) {
+      return;
+    }
 
     this.agendaService.excluir(agendamento.idAgendamento).subscribe({
       next: () => {
-        console.log('Agendamento excluído com sucesso.');
-
         this.fecharModalExclusao();
         this.listarAgendamentos();
       },
       error: (erro) => {
         console.error('Erro ao excluir agendamento:', erro);
+
+        this.erroExclusao =
+          erro.error?.message ??
+          'Não foi possível excluir o agendamento. Verifique se ele possui restrições.';
       }
     });
   }
+
 
   get tituloPeriodo(): string {
     if (this.tipoVisualizacao === 'dia') {
@@ -386,6 +393,7 @@ export class Agenda implements OnInit {
 
   abrirModalExclusao(agendamento: AgendaResponseDTO): void {
     this.agendamentoSelecionado = agendamento;
+    this.erroExclusao = null;
     this.modalEditarAberto = false;
     this.modalExcluirAberto = true;
   }
@@ -393,11 +401,18 @@ export class Agenda implements OnInit {
   fecharModalExclusao(): void {
     this.modalExcluirAberto = false;
     this.agendamentoSelecionado = null;
+    this.erroExclusao = null;
   }
 
   confirmarExclusao(): void {
-    if (!this.agendamentoSelecionado) return;
-    this.excluirAgendamento(this.agendamentoSelecionado);
+    const agendamento = this.agendamentoSelecionado;
+
+    if (!agendamento || this.sessaoSelecionadaBloqueada) {
+      return;
+    }
+
+    this.erroExclusao = null;
+    this.excluirAgendamento(agendamento);
   }
 
   private inicioDaSemana(data: Date): Date {
@@ -415,18 +430,27 @@ export class Agenda implements OnInit {
   confirmarExclusaoPacote(): void {
     const idPacote = this.agendamentoSelecionado?.idPacote;
 
-    if (!idPacote) return;
+    if (
+      idPacote === null ||
+      idPacote === undefined ||
+      this.pacoteBloqueado
+    ) {
+      return;
+    }
 
-    console.log('ID do pacote selecionado:', idPacote);
+    this.erroExclusao = null;
 
     this.agendaService.excluirPacote(idPacote).subscribe({
       next: () => {
-        console.log('Pacote excluído com sucesso.');
         this.fecharModalExclusao();
         this.listarAgendamentos();
       },
       error: (erro) => {
         console.error('Erro ao excluir pacote:', erro);
+
+        this.erroExclusao =
+          erro.error?.message ??
+          'Não foi possível excluir o pacote. Verifique se existem sessões pagas ou realizadas.';
       }
     });
   }
@@ -473,5 +497,60 @@ export class Agenda implements OnInit {
 
   editarSessaoDoPacote(sessao: AgendaResponseDTO): void {
     this.agendamentoSelecionado = sessao;
+  }
+
+  get sessaoSelecionadaBloqueada(): boolean {
+    const agendamento = this.agendamentoSelecionado;
+
+    return !!agendamento && (
+      agendamento.pago || agendamento.finalizado
+    );
+  }
+
+  get pacoteBloqueado(): boolean {
+    const idPacote = this.agendamentoSelecionado?.idPacote;
+
+    if (idPacote === null || idPacote === undefined) {
+      return false;
+    }
+
+    return this.agendamentos.some(agendamento =>
+      String(agendamento.idPacote) === String(idPacote) &&
+      (agendamento.pago || agendamento.finalizado)
+    );
+  }
+
+  get motivoBloqueioSessao(): string {
+    if (this.agendamentoSelecionado?.pago) {
+      return 'Esta sessão não pode ser excluída porque já foi paga.';
+    }
+
+    if (this.agendamentoSelecionado?.finalizado) {
+      return 'Esta sessão não pode ser excluída porque já foi realizada.';
+    }
+
+    return '';
+  }
+
+  get motivoBloqueioPacote(): string {
+    const idPacote = this.agendamentoSelecionado?.idPacote;
+
+    if (idPacote === null || idPacote === undefined) {
+      return '';
+    }
+
+    const sessoesPacote = this.agendamentos.filter(agendamento =>
+      String(agendamento.idPacote) === String(idPacote)
+    );
+
+    if (sessoesPacote.some(sessao => sessao.pago)) {
+      return 'O pacote não pode ser excluído porque possui sessões pagas.';
+    }
+
+    if (sessoesPacote.some(sessao => sessao.finalizado)) {
+      return 'O pacote não pode ser excluído porque possui sessões realizadas.';
+    }
+
+    return '';
   }
 }
