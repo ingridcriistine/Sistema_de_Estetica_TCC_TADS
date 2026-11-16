@@ -8,7 +8,9 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "electron": "electron ."
+    "electron": "electron .",
+    "dist": "npm run build && electron-builder",
+    "dist:win": "npm run build && electron-builder --win"
   },
   "prettier": {
     "printWidth": 100,
@@ -46,6 +48,7 @@
     "@tailwindcss/postcss": "^4.3.3",
     "@types/jasmine": "~5.1.0",
     "electron": "^44.5.1",
+    "electron-builder": "^26.18.0",
     "jasmine-core": "~5.9.0",
     "karma": "~6.4.0",
     "karma-chrome-launcher": "~3.2.0",
@@ -55,5 +58,36 @@
     "postcss": "^8.5.26",
     "tailwindcss": "^4.3.3",
     "typescript": "~5.9.2"
+  },
+  "build": {
+    "appId": "com.sistemaestetica.app",
+    "productName": "Sistema de Estética",
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "extraResources": [
+      {
+        "from": "../Backend/sistema_estetica/target/sistema_estetica-0.0.1-SNAPSHOT.jar",
+        "to": "backend/sistema_estetica-0.0.1-SNAPSHOT.jar"
+      },
+      {
+        "from": "runtime",
+        "to": "java"
+      }
+    ],
+    "files": [
+      "electron/**/*",
+      "dist/FrontEnd/browser/**/*",
+      "package.json"
+    ]
   }
 }

@@ -40,3 +40,8 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+# Java Runtime para o instalador Electron
+
+**/target/
+# Java Runtime para o instalador Electron
+/runtime/
