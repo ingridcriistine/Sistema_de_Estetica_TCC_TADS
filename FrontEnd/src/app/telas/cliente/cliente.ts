@@ -45,7 +45,7 @@ export class Cliente implements OnInit {
   ];
 
   clientFields: ModalField[] = [
-    { name: 'cpf', label: 'CPF', type: 'text' },
+    { name: 'cpf', label: 'CPF', type: 'text', required: true },
     { name: 'dataNasc', label: 'Data de Nascimento', type: 'date' },
     { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
     { name: 'email', label: 'E-mail', type: 'email', required: true, colSpan: 2 },
