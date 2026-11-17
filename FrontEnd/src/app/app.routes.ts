@@ -7,10 +7,15 @@ import { Produtos } from './telas/produtos/produtos';
 import { Estoque } from './telas/estoque/estoque';
 import { HistoricoAgendamento } from './telas/agenda/historico-agendamento/historico-agendamento';
 import { Financeiro } from './telas/financeiro/financeiro';
+import { Login } from './telas/login/login';
 
 export const routes: Routes = [
     {
         path: '',
+        component: Login,
+    },
+    {
+        path: 'home',
         component: Home,
     },
     {
