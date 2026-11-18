@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-// import { AuthService } from '../../services/auth/auth.service';
+import { AuthService } from '../../services/login/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -31,7 +31,7 @@ export class Login {
   });
 
   constructor(
-    // private authService: AuthService,
+    private authService: AuthService,
     private router: Router
   ) {}
 
@@ -49,20 +49,20 @@ export class Login {
     const email = this.form.controls.email.value!;
     const senha = this.form.controls.senha.value!;
 
-    // this.authService.login({ email, senha }).subscribe({
-    //   next: () => {
-    //     this.carregando = false;
-    //     this.router.navigate(['/inicio']);
-    //   },
-    //   error: (erro) => {
-    //     console.error('Erro ao realizar login:', erro);
+    this.authService.login({ email, senha }).subscribe({
+      next: () => {
+        this.carregando = false;
+        this.router.navigate(['/home']);
+      },
+      error: (erro) => {
+        console.error('Erro ao realizar login:', erro);
 
-    //     this.carregando = false;
-    //     this.erroLogin =
-    //       erro.error?.message ??
-    //       'E-mail ou senha inválidos. Verifique seus dados e tente novamente.';
-    //   }
-    // });
+        this.carregando = false;
+        this.erroLogin =
+          erro.error?.message ??
+          'E-mail ou senha inválidos. Verifique seus dados e tente novamente.';
+      }
+    });
   }
 
   alternarVisibilidadeSenha(): void {
