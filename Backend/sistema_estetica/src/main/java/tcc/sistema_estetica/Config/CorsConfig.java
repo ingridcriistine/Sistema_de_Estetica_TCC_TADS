@@ -1,4 +1,4 @@
-package tcc.sistema_estetica;
+package tcc.sistema_estetica.Config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
