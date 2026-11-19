@@ -18,6 +18,7 @@ interface LoginResponse {
 export class AuthService {
 
   private readonly API_URL = 'http://localhost:8080/auth';
+  private readonly TOKEN_KEY = 'token';
 
   constructor(private http: HttpClient) {}
 
@@ -27,20 +28,44 @@ export class AuthService {
       dados
     ).pipe(
       tap(resposta => {
-        sessionStorage.setItem('token', resposta.token);
+        sessionStorage.setItem(this.TOKEN_KEY, resposta.token);
       })
     );
   }
 
   obterToken(): string | null {
-    return sessionStorage.getItem('token');
+    return sessionStorage.getItem(this.TOKEN_KEY);
   }
 
   estaAutenticado(): boolean {
-    return !!this.obterToken();
+    const token = this.obterToken();
+
+    if (!token) {
+      return false;
+    }
+
+    try {
+      const payload = token.split('.')[1];
+      const dados = JSON.parse(
+        atob(payload.replace(/-/g, '+').replace(/_/g, '/'))
+      );
+
+      const expiracao = dados.exp;
+
+      if (!expiracao || expiracao * 1000 <= Date.now()) {
+        this.logout();
+        return false;
+      }
+
+      return true;
+
+    } catch {
+      this.logout();
+      return false;
+    }
   }
 
   logout(): void {
-    sessionStorage.removeItem('token');
+    sessionStorage.removeItem(this.TOKEN_KEY);
   }
 }

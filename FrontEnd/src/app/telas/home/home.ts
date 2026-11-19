@@ -43,7 +43,7 @@ interface AlertaEstoque {
 })
 export class Home implements OnInit {
 
-  nomeUsuario = 'Cristina';
+  nomeUsuario = 'Admin';
 
   dataAtual = new Intl.DateTimeFormat('pt-BR', {
     weekday: 'long',

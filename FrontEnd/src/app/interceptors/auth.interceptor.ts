@@ -1,20 +1,31 @@
 
-import { HttpInterceptorFn } from '@angular/common/http';
+import { HttpInterceptorFn, HttpErrorResponse } from '@angular/common/http';
+import { inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { catchError, throwError } from 'rxjs';
 
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
+
+  const router = inject(Router);
   const token = sessionStorage.getItem('token');
 
-  // Não adiciona o token na requisição de login
-  if (!token || req.url.includes('/auth/login')) {
-    return next(req);
-  }
+  const requisicao = token && !req.url.includes('/auth/login')
+    ? req.clone({
+        setHeaders: {
+          Authorization: `Bearer ${token}`
+        }
+      })
+    : req;
 
-  // Adiciona o JWT nas demais requisições
-  const requisicaoAutenticada = req.clone({
-    setHeaders: {
-      Authorization: `Bearer ${token}`
-    }
-  });
+  return next(requisicao).pipe(
+    catchError((erro: HttpErrorResponse) => {
 
-  return next(requisicaoAutenticada);
+      if (erro.status === 401 && !req.url.includes('/auth/login')) {
+        sessionStorage.removeItem('token');
+        router.navigate(['/']);
+      }
+
+      return throwError(() => erro);
+    })
+  );
 };
