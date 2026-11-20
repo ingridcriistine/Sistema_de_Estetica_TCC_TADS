@@ -1,0 +1,53 @@
+<div class="pointer-events-none fixed right-4 top-4 z-[1200] flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2">
+
+    @for (toast of erros; track toast.id) {
+    <div class="toast-card relative pointer-events-auto overflow-hidden rounded-xl border border-red-100 bg-white shadow-xl ring-1 ring-black/5"
+        role="alert" aria-live="assertive" aria-atomic="true">
+
+        <div class="flex items-start gap-3 p-4">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-red-100">
+                <mat-icon class="!h-5 !w-5 !text-[20px] text-red-600">error_outline</mat-icon>
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-gray-800">Ops! Algo deu errado</p>
+                <p class="mt-1 break-words text-xs leading-relaxed text-gray-600">{{ toast.mensagem }}</p>
+            </div>
+
+            <button type="button" (click)="popup.fecharErro()" aria-label="Fechar aviso"
+                class="-mr-1 -mt-1 rounded-md p-1 text-gray-400 transition hover:cursor-pointer hover:bg-gray-100 hover:text-gray-600">
+                <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
+            </button>
+        </div>
+
+        <div class="barra-progresso absolute bottom-0 left-0 h-1 w-full bg-red-500"
+            [style.animation-duration.ms]="popup.duracao"></div>
+    </div>
+    }
+
+    @for (toast of sucessos; track toast.id) {
+    <div class="toast-card relative pointer-events-auto overflow-hidden rounded-xl border border-green-100 bg-white shadow-xl ring-1 ring-black/5"
+        role="status" aria-live="polite" aria-atomic="true">
+
+        <div class="flex items-start gap-3 p-4">
+            <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-green-100">
+                <mat-icon class="!h-5 !w-5 !text-[20px] text-green-600">check_circle_outline</mat-icon>
+            </div>
+
+            <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-gray-800">Tudo certo!</p>
+                <p class="mt-1 break-words text-xs leading-relaxed text-gray-600">{{ toast.mensagem }}</p>
+            </div>
+
+            <button type="button" (click)="popup.fecharSucesso()" aria-label="Fechar aviso"
+                class="-mr-1 -mt-1 rounded-md p-1 text-gray-400 transition hover:cursor-pointer hover:bg-gray-100 hover:text-gray-600">
+                <mat-icon class="!h-5 !w-5 !text-[20px]">close</mat-icon>
+            </button>
+        </div>
+
+        <div class="barra-progresso absolute bottom-0 left-0 h-1 w-full bg-green-500"
+            [style.animation-duration.ms]="popup.duracao"></div>
+    </div>
+    }
+
+</div>

@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -70,7 +71,7 @@ export class Cliente implements OnInit {
         this.clientes = clientes;
       },
       error: (erro) => {
-        console.error('Erro ao buscar clientes:', erro);
+        mostrarErro('Erro ao buscar clientes:', erro);
       }
     });
   }
@@ -87,7 +88,7 @@ export class Cliente implements OnInit {
         this.clientes = clientes;
       },
       error: (erro) => {
-        console.error('Erro ao buscar clientes:', erro);
+        mostrarErro('Erro ao buscar clientes:', erro);
       }
     });
   }
@@ -104,7 +105,7 @@ export class Cliente implements OnInit {
         this.clientes = [cliente];
       },
       error: (erro) => {
-        console.error('Erro ao buscar cliente:', erro);
+        mostrarErro('Erro ao buscar cliente:', erro);
       }
     });
   }
@@ -115,7 +116,7 @@ export class Cliente implements OnInit {
         this.clienteSelecionado = cliente;
       },
       error: (erro) => {
-        console.error('Erro ao buscar cliente:', erro);
+        mostrarErro('Erro ao buscar cliente:', erro);
       }
     });
   }
@@ -141,29 +142,31 @@ export class Cliente implements OnInit {
     this.clienteService.cadastrar(cliente).subscribe({
       next: (novoCliente) => {
         console.log('Cliente cadastrado:', novoCliente);
+        mostrarSucesso('Cliente cadastrado com sucesso.');
         this.fecharModalAdicionarCliente();
         this.listarClientes();
       },
       error: (erro) => {
-        console.error('Erro ao cadastrar cliente:', erro);
+        mostrarErro(erro);
       }
     });
   }
 
   editarCliente(cliente: ClienteDTO): void {
     if (!this.clienteSelecionado?.idCliente) {
-      console.error('Cliente não selecionado para edição.');
+      mostrarErro('Cliente não selecionado para edição.');
       return;
     }
 
     this.clienteService.atualizar(this.clienteSelecionado.idCliente, cliente).subscribe({
       next: (clienteAtualizado) => {
         console.log('Cliente atualizado:', clienteAtualizado);
+        mostrarSucesso('Cliente atualizado com sucesso.');
         this.fecharModalEdicao();
         this.listarClientes();
       },
       error: (erro) => {
-        console.error('Erro ao atualizar cliente:', erro);
+        mostrarErro(erro);
       }
     });
   }
@@ -181,6 +184,7 @@ export class Cliente implements OnInit {
     this.clienteService.excluir(cliente.idCliente).subscribe({
       next: () => {
         console.log('Cliente excluído com sucesso.');
+        mostrarSucesso('Cliente excluído com sucesso.');
 
         this.exclusaoEmAndamento = false;
         this.exclusaoConcluida = true;
@@ -188,7 +192,7 @@ export class Cliente implements OnInit {
         this.listarClientes();
       },
       error: (erro) => {
-        console.error('Erro ao excluir cliente:', erro);
+        mostrarErro('Erro ao excluir cliente:', erro);
 
         this.exclusaoEmAndamento = false;
         this.exclusaoConcluida = false;
@@ -217,7 +221,7 @@ export class Cliente implements OnInit {
       next: (endereco) => {
 
         if (endereco.erro) {
-          console.error('CEP não encontrado.');
+          mostrarErro('CEP não encontrado.');
           return;
         }
 
@@ -231,7 +235,7 @@ export class Cliente implements OnInit {
       },
 
       error: (erro) => {
-        console.error('Erro ao consultar ViaCEP:', erro);
+        mostrarErro('Erro ao consultar ViaCEP:', erro);
       }
     });
   }

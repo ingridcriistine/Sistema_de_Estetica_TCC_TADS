@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -60,7 +61,7 @@ export class Produtos {
         this.tipos = tipos;
       },
       error: (erro) => {
-        console.error('Erro ao listar tipos:', erro);
+        mostrarErro('Erro ao listar tipos:', erro);
       }
     });
   }
@@ -71,7 +72,7 @@ export class Produtos {
         this.produtos = produtos;
       },
       error: (erro) => {
-        console.error('Erro ao carregar produtos:', erro);
+        mostrarErro('Erro ao carregar produtos:', erro);
       }
     });
   }
@@ -269,12 +270,12 @@ export class Produtos {
   adicionarProduto(produto: ProdutoDTO) {
     this.produtoService.cadastrar(produto).subscribe({
       next: () => {
+        mostrarSucesso('Produto cadastrado com sucesso.');
         this.carregarProdutos();
         this.fecharModalAdicionarProduto();
       },
       error: (erro) => {
-        const mensagem = erro.error?.message || 'Erro ao cadastrar produto.';
-        alert(mensagem);
+        mostrarErro(erro, 'Erro ao cadastrar produto.');
       }
     });
   }
@@ -282,14 +283,12 @@ export class Produtos {
   adicionarTipo(tipo: TipoDTO) {
     this.tipoService.cadastrar(tipo).subscribe({
       next: () => {
+        mostrarSucesso('Tipo cadastrado com sucesso.');
         this.carregarTipos();
         this.fecharModalAdicionarTipo();
       },
       error: (erro) => {
-        console.error('Erro ao cadastrar tipo:', erro);
-        alert(
-          erro.error?.message || 'Não foi possível cadastrar o tipo.'
-        );
+        mostrarErro(erro, 'Não foi possível cadastrar o tipo.');
       }
     });
   }
@@ -303,12 +302,12 @@ export class Produtos {
 
     this.produtoService.atualizar(id, produto).subscribe({
       next: () => {
+        mostrarSucesso('Produto atualizado com sucesso.');
         this.carregarProdutos();
         this.fecharModalEdicaoProduto();
       },
       error: (erro) => {
-        const mensagem = erro.error?.message || 'Erro ao editar produto.';
-        alert(mensagem);
+        mostrarErro(erro, 'Erro ao editar produto.');
       }
     });
   }
@@ -316,11 +315,11 @@ export class Produtos {
   excluirProduto(produto: ProdutoResponseDTO) {
     this.produtoService.excluir(produto.idProduto).subscribe({
       next: () => {
+        mostrarSucesso('Produto excluído com sucesso.');
         this.carregarProdutos();
       },
       error: (erro) => {
-        const mensagem = erro.error?.message || 'Erro ao excluir produto.';
-        alert(mensagem);
+        mostrarErro(erro, 'Erro ao excluir produto.');
       }
     });
   }
@@ -334,14 +333,12 @@ export class Produtos {
 
     this.tipoService.atualizar(id, tipo).subscribe({
       next: () => {
+        mostrarSucesso('Tipo atualizado com sucesso.');
         this.carregarTipos();
         this.fecharModalEdicaoTipo();
       },
       error: (erro) => {
-        console.error('Erro ao editar tipo:', erro);
-        alert(
-          erro.error?.message || 'Não foi possível editar o tipo.'
-        );
+        mostrarErro(erro);
       }
     });
   }
@@ -349,13 +346,11 @@ export class Produtos {
   excluirTipo(tipo: TipoResponseDTO) {
     this.tipoService.excluir(tipo.idTipo).subscribe({
       next: () => {
+        mostrarSucesso('Tipo excluído com sucesso.');
         this.carregarTipos();
       },
       error: (erro) => {
-        console.error('Erro ao excluir tipo:', erro);
-        alert(
-          erro.error?.message || 'Não foi possível excluir o tipo.'
-        );
+        mostrarErro(erro);
       }
     });
   }

@@ -13,6 +13,7 @@ import { ServicoResponseDTO } from '../../../../models/servico/servico-response.
 import { ClienteService } from '../../../../services/cliente/cliente.service';
 import { ServicoService } from '../../../../services/servico/servico.service';
 import { AgendaService } from '../../../../services/agenda/agenda.service';
+import { mostrarErro } from '../../../../services/notificacao/error-popup.service';
 
 @Component({
   selector: 'app-modal-editar-agendamento',
@@ -103,7 +104,7 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
         console.log('Clientes carregados:', this.clientes);
         console.log('Cliente selecionado:', this.form.controls.idCliente.value);
       },
-      error: (erro) => console.error('Erro ao buscar clientes:', erro)
+      error: (erro) => mostrarErro('Erro ao buscar clientes:', erro)
     });
   }
 
@@ -122,7 +123,7 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
         console.log('Serviço selecionado:', this.servicoSelecionado);
       },
-      error: (erro) => console.error('Erro ao buscar serviços:', erro)
+      error: (erro) => mostrarErro('Erro ao buscar serviços:', erro)
     });
   }
 
@@ -287,7 +288,7 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
         );
       },
       error: (erro) => {
-        console.error('Erro ao buscar sessões do pacote:', erro);
+        mostrarErro('Erro ao buscar sessões do pacote:', erro);
         this.sessoesPacote = [];
       }
     });

@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -51,11 +52,12 @@ export class Login {
 
     this.authService.login({ email, senha }).subscribe({
       next: () => {
+        mostrarSucesso('Login realizado com sucesso.');
         this.carregando = false;
         this.router.navigate(['/home']);
       },
       error: (erro) => {
-        console.error('Erro ao realizar login:', erro);
+        mostrarErro('Erro ao realizar login');
 
         this.carregando = false;
         this.erroLogin =

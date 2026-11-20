@@ -11,6 +11,7 @@ import { EstoqueService } from '../../services/estoque/estoque.service';
 import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
 import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
 import { EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
+import { mostrarErro } from '../../services/notificacao/error-popup.service';
 
 interface AgendamentoHoje {
   id: number;
@@ -109,7 +110,7 @@ export class Home implements OnInit {
             this.carregandoAgendamentos = false;
           },
           error: (erro) => {
-            console.error('Erro ao buscar serviços:', erro);
+            mostrarErro('Erro ao buscar serviços:', erro);
 
             this.atualizarAgendamentosHome();
             this.erroAgendamentos = true;
@@ -118,7 +119,7 @@ export class Home implements OnInit {
         });
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos de hoje:', erro);
+        mostrarErro('Erro ao buscar agendamentos de hoje:', erro);
 
         this.erroAgendamentos = true;
         this.carregandoAgendamentos = false;
@@ -160,7 +161,7 @@ export class Home implements OnInit {
         this.carregandoEstoque = false;
       },
       error: (erro) => {
-        console.error('Erro ao buscar alertas de estoque:', erro);
+        mostrarErro('Erro ao buscar alertas de estoque:', erro);
 
         this.erroEstoque = true;
         this.carregandoEstoque = false;
