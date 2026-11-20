@@ -45,7 +45,7 @@ export class Servicos implements OnInit {
         this.categorias = categorias;
       },
       error: (erro) => {
-        mostrarErro('Erro ao carregar categorias:', erro);
+        mostrarErro(erro);
       }
     });
   }
@@ -56,7 +56,7 @@ export class Servicos implements OnInit {
         this.servicos = servicos;
       },
       error: (erro) => {
-        mostrarErro('Erro ao carregar serviços:', erro);
+        mostrarErro(erro);
       }
     });
   }
@@ -223,7 +223,7 @@ export class Servicos implements OnInit {
         this.fecharModalAdicionarServico();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Não foi possível cadastrar o serviço.');
+        mostrarErro(erro);
       }
     });
 }
@@ -236,7 +236,7 @@ export class Servicos implements OnInit {
         this.fecharModalAdicionarCategoria();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Não foi possível cadastrar a categoria.');
+        mostrarErro(erro);
       }
     });
   }

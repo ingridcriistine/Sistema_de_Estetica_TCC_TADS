@@ -2,6 +2,7 @@ import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxMaskDirective } from 'ngx-mask';
 
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
@@ -25,7 +26,8 @@ interface Sessao {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatIconModule
+    MatIconModule,
+    NgxMaskDirective
   ],
   templateUrl: './modal-agendamento.html',
   styleUrl: './modal-agendamento.css'
@@ -268,7 +270,7 @@ export class ModalAgendamento implements OnInit {
         horaInicio: valores.horaInicio!,
         horaFim: valores.horaFim!,
         descricao: valores.descricao ?? '',
-        desconto: valores.desconto ?? 0,
+        desconto: Number(valores.desconto) || 0,
         idCliente: valores.idCliente!,
         idServico: valores.idServico!,
         pago: false,
@@ -311,7 +313,7 @@ export class ModalAgendamento implements OnInit {
 
       const pacote: AgendaPacoteDTO = {
         descricao: valores.descricao ?? '',
-        desconto: valores.desconto ?? 0,
+        desconto: Number(valores.desconto) || 0,
         idCliente: valores.idCliente!,
         idServico: valores.idServico!,
         sessoes: this.sessoes.map(sessao => ({

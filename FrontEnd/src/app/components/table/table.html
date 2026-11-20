@@ -80,7 +80,9 @@
                         }
                         }
                         @else {
-                        <div class="line-clamp-2">{{ item[column.field] }}</div>
+                        <div class="line-clamp-2">
+                            {{ column.mask ? (item[column.field] | mask:column.mask) : item[column.field] }}
+                        </div>
                         }
 
                     </td>

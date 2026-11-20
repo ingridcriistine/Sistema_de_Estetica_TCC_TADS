@@ -3,6 +3,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxMaskDirective } from 'ngx-mask';
 
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
@@ -18,7 +19,7 @@ import { mostrarErro } from '../../../../services/notificacao/error-popup.servic
 @Component({
   selector: 'app-modal-editar-agendamento',
   standalone: true,
-  imports: [ReactiveFormsModule, MatIconModule, DatePipe, CurrencyPipe],
+  imports: [ReactiveFormsModule, MatIconModule, DatePipe, CurrencyPipe, NgxMaskDirective],
   templateUrl: './modal-editar-agendamento.html',
   styleUrl: './modal-editar-agendamento.css'
 })
@@ -243,7 +244,7 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
       horaInicio: valores.horaInicio!,
       horaFim: valores.horaFim!,
       descricao: valores.descricao ?? '',
-      desconto: this.form.controls.desconto.value ?? 0,
+      desconto: Number(this.form.controls.desconto.value) || 0,
 
       pago: valores.pago ?? false,
       finalizado: valores.finalizado ?? false,
