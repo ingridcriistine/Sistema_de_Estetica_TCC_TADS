@@ -639,9 +639,14 @@ function createWindow() {
     return;
   }
 
+  const iconPath = app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.ico')
+    : path.join(__dirname, 'icon.ico');
+
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
+    icon: iconPath,
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false
@@ -733,7 +738,10 @@ if (gotSingleInstanceLock) {
 
       if (backupConfig.configured) {
         backup.startScheduler(backupConfig.intervalMinutes, backupRunner);
-        void backupRunner();
+
+        if (backupConfig.backupOnStartup) {
+          void backupRunner();
+        }
       }
     } catch (error) {
       console.error(error);

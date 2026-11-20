@@ -63,19 +63,21 @@
     "appId": "com.sistemaestetica.app",
     "asar": true,
     "productName": "Sistema de Estética",
+    "icon": "electron/icon.ico",
     "directories": {
       "output": "release-novo"
     },
     "win": {
-      "target": "nsis"
+      "target": "nsis",
+      "icon": "electron/icon.ico"
     },
-"nsis": {
-  "oneClick": false,
-  "perMachine": false,
-  "allowToChangeInstallationDirectory": true,
-  "createDesktopShortcut": true,
-  "createStartMenuShortcut": true
-},
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
     "extraResources": [
       {
         "from": "../Backend/sistema_estetica/target/sistema_estetica-0.0.1-SNAPSHOT.jar",
@@ -84,6 +86,10 @@
       {
         "from": "runtime",
         "to": "java"
+      },
+      {
+        "from": "electron/icon.ico",
+        "to": "icon.ico"
       }
     ],
     "files": [
