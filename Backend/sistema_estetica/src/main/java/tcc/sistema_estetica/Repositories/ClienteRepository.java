@@ -12,4 +12,5 @@ public interface ClienteRepository extends JpaRepository<Cliente, Long> {
     Optional<Cliente> findByCpf(String cpf);
 
     List<Cliente> findByNomeContainingIgnoreCase(String nome);
+
 }

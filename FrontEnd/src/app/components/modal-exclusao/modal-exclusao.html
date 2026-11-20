@@ -1,74 +1,89 @@
 @if (isOpen) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" (click)="fecharModal()">
-    <div class="bg-white rounded-lg shadow-lg p-8 w-full max-w-md" (click)="$event.stopPropagation()">
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
 
-        <div class="flex items-center gap-4 mb-6">
-            <mat-icon class="!text-red-500">delete</mat-icon>
-            <h2 class="text-lg font-semibold">{{ titulo }}</h2>
+        <div class="mb-4 flex items-center gap-3">
+            <mat-icon class="text-red-500">delete</mat-icon>
+            <h2 class="text-lg font-semibold text-gray-800">{{ titulo }}</h2>
         </div>
 
-        <p class="mb-6 text-gray-700">{{ mensagem }}</p>
+        <p class="mb-4 text-sm text-gray-600">{{ mensagem }}</p>
 
-        @if (mostrarOpcoesPacote) {
-        <div class="mb-6 border border-gray-200 rounded-lg p-4">
-            <h3 class="text-sm font-semibold text-gray-800 mb-3">Detalhes do pacote</h3>
-
-            <div class="space-y-2">
-                @for (detalhe of detalhes; track detalhe.label) {
-                <div class="flex justify-between gap-4 text-sm">
-                    <span class="text-gray-500">{{ detalhe.label }}</span>
-                    <span class="text-gray-800 font-medium text-right">{{ detalhe.valor }}</span>
-                </div>
-                }
+        @if (detalhes.length > 0) {
+        <div class="mb-4 rounded-lg bg-gray-50 p-3">
+            @for (detalhe of detalhes; track detalhe.label) {
+            <div class="flex justify-between gap-3 py-1 text-sm">
+                <span class="text-gray-500">{{ detalhe.label }}</span>
+                <span class="text-right font-medium text-gray-700">{{ detalhe.valor }}</span>
             </div>
+            }
         </div>
+        }
 
-        <p class="text-sm font-semibold text-gray-800 mb-3">
-            O que deseja excluir?
-        </p>
-
-        <div class="flex flex-col gap-3">
-            <button type="button" (click)="confirmarExclusao()"
-                class="w-full text-left border border-gray-300 rounded-lg p-4 hover:bg-gray-50 cursor-pointer">
-                <span class="block text-sm font-semibold text-gray-800">
-                    Excluir somente esta sessão
-                </span>
-                <span class="block text-xs text-gray-500 mt-1">
-                    Remove apenas o agendamento selecionado. As demais sessões permanecem na agenda.
-                </span>
-            </button>
-
-            <button type="button" (click)="confirmarExclusaoPacote()"
-                class="w-full text-left border border-red-200 rounded-lg p-4 hover:bg-red-50 cursor-pointer">
-                <span class="block text-sm font-semibold text-red-600">
-                    Excluir pacote completo
-                </span>
-                <span class="block text-xs text-gray-500 mt-1">
-                    Remove todas as sessões vinculadas a este pacote.
-                </span>
-            </button>
-        </div>
-        } @else {
-        <div class="flex justify-end gap-4">
-            <button type="button" (click)="fecharModal()"
-                class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 cursor-pointer">
-                Cancelar
-            </button>
-
-            <button type="button" (click)="confirmarExclusao()"
-                class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700 cursor-pointer">
-                {{ textoBotao }}
-            </button>
+        @if (erroExclusao) {
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {{ erroExclusao }}
         </div>
         }
 
         @if (mostrarOpcoesPacote) {
-        <div class="flex justify-end mt-5">
+        <p class="mb-3 text-sm font-medium text-gray-700">
+            O que deseja excluir?
+        </p>
+
+        <div class="flex flex-col gap-3">
+
+            <div>
+                <button type="button" (click)="confirmarExclusao()" [disabled]="bloquearExclusao"
+                    class="w-full rounded-lg px-4 py-3 text-sm font-medium transition" [disabled]="bloquearExclusao || desabilitarConfirmacao" [ngClass]="bloquearExclusao
+                ? 'cursor-not-allowed bg-gray-100 text-gray-400'
+                : 'bg-red-50 text-red-600 hover:bg-red-100'">
+                    Excluir somente esta sessão
+                </button>
+
+                @if (bloquearExclusao && motivoBloqueio) {
+                <p class="mt-1 text-xs text-red-600">{{ motivoBloqueio }}</p>
+                }
+            </div>
+
+            <div>
+                <button type="button" (click)="confirmarExclusaoPacote()" [disabled]="bloquearExclusaoPacote"
+                    class="w-full rounded-lg px-4 py-3 text-sm font-medium transition" [disabled]="bloquearExclusao || desabilitarConfirmacao" [ngClass]="bloquearExclusaoPacote
+                ? 'cursor-not-allowed bg-gray-100 text-gray-400'
+                : 'bg-red-600 text-white hover:bg-red-700'">
+                    Excluir pacote completo
+                </button>
+
+                @if (bloquearExclusaoPacote && motivoBloqueioPacote) {
+                <p class="mt-1 text-xs text-red-600">{{ motivoBloqueioPacote }}</p>
+                }
+            </div>
+
+        </div>
+
+        <button type="button" (click)="fecharModal()"
+            class="mt-4 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
+            Cancelar
+        </button>
+
+        } @else {
+        <div class="mt-6 flex justify-end gap-3">
             <button type="button" (click)="fecharModal()"
-                class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 cursor-pointer">
+                class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
                 Cancelar
             </button>
+
+            <button type="button" (click)="confirmarExclusao()" [disabled]="bloquearExclusao"
+                class="rounded-lg px-4 py-2 text-sm font-medium transition" [ngClass]="bloquearExclusao
+              ? 'cursor-not-allowed bg-gray-200 text-gray-400'
+              : 'bg-red-600 text-white hover:bg-red-700'">
+                {{ textoBotao }}
+            </button>
         </div>
+
+        @if (bloquearExclusao && motivoBloqueio) {
+        <p class="mt-2 text-xs text-red-600">{{ motivoBloqueio }}</p>
+        }
         }
 
     </div>

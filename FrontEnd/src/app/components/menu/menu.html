@@ -2,49 +2,47 @@
     <div class="flex flex-col">
         <h2 class="text-[#6366F1] mt-4 mb-4 ml-2 font-bold text-2xl ">BioCris Estética</h2>
         <div class="flex flex-col h-auto">
-                <app-menu-actions  
-                    icon="home"
-                    label="Home"
-                    routerLink="/"
-                ></app-menu-actions>
-                <app-menu-actions  
-                    icon="calendar_today"
-                    label="Agenda"
-                    routerLink="/agenda"
-                    [exact]="false"
-                ></app-menu-actions>
-                <div class="ml-7 flex flex-col">
-                    <app-menu-actions  
-                        icon="history"
-                        label="Histórico"
-                        routerLink="/agenda/historico"
-                    ></app-menu-actions>
-                </div>
-                <app-menu-actions  
-                    icon="person"
-                    label="Clientes"
-                    routerLink="/clientes"
-                ></app-menu-actions>
-                <app-menu-actions  
-                    icon="spa"
-                    label="Serviços"
-                    routerLink="/servicos"
-                ></app-menu-actions>
-                <app-menu-actions  
-                    icon="category"
-                    label="Produtos"
-                    routerLink="/produtos"
-                ></app-menu-actions>
-                <app-menu-actions 
-                    icon="inventory"
-                    label="Estoque"
-                    routerLink="/estoque"
-                ></app-menu-actions>
-                <app-menu-actions 
-                    icon="attach_money"
-                    label="Financeiro"
-                    routerLink="/financeiro"
-                ></app-menu-actions>
+            <app-menu-actions icon="home" label="Home" routerLink="/home"></app-menu-actions>
+            <app-menu-actions icon="calendar_today" label="Agenda" routerLink="/agenda"
+                [exact]="false"></app-menu-actions>
+            <div class="ml-7 flex flex-col">
+                <app-menu-actions icon="history" label="Histórico" routerLink="/agenda/historico"></app-menu-actions>
+            </div>
+            <app-menu-actions icon="person" label="Clientes" routerLink="/clientes"></app-menu-actions>
+            <app-menu-actions icon="spa" label="Serviços" routerLink="/servicos"></app-menu-actions>
+            <app-menu-actions icon="category" label="Produtos" routerLink="/produtos"></app-menu-actions>
+            <app-menu-actions icon="inventory" label="Estoque" routerLink="/estoque"></app-menu-actions>
+            <app-menu-actions icon="attach_money" label="Financeiro" routerLink="/financeiro"></app-menu-actions>
+        </div>
+    </div>
+    <div class="relative border-t mt-24 border-gray-200 -mx-2.5 px-2.5 pt-3 pb-2">
+
+        <button type="button" (click)="alternarMenuPerfil()"
+            class="w-full flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 hover:cursor-pointer transition text-left">
+
+            <mat-icon class="text-gray-400 text-lg">more_vert</mat-icon>
+            <div class="flex flex-col flex-1 min-w-0">
+                <span class="text-sm text-gray-800">Configurações</span>
+            </div>
+        </button>
+
+        <div *ngIf="menuPerfilAberto"
+            class="absolute bottom-full left-2 right-2 mb-2 bg-white border border-gray-200 rounded-lg shadow-lg p-1 z-50">
+
+            <button type="button" (click)="abrirModalPerfil()"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-gray-700 hover:bg-gray-100 hover:cursor-pointer transition">
+
+                <mat-icon class="text-gray-500">manage_accounts</mat-icon>
+                Editar perfil
+            </button>
+
+            <button type="button" (click)="sair()"
+                class="w-full flex items-center gap-3 px-3 py-2.5 rounded-md text-sm text-red-600 hover:bg-red-50 transition hover:cursor-pointer">
+
+                <mat-icon>logout</mat-icon>
+                Sair do sistema
+            </button>
+
         </div>
     </div>
 </aside>
