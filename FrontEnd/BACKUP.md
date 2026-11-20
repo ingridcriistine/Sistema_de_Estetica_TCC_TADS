@@ -4,8 +4,10 @@ O Electron gera um dump lógico (`pg_dump -Fc`) do banco local e envia para o
 Supabase Storage. O backup roda:
 
 - periódicamente, conforme `intervalMinutes`;
-- ao fechar o aplicativo (antes de desligar o PostgreSQL);
-- uma vez logo após a inicialização.
+- ao fechar o aplicativo (antes de desligar o PostgreSQL).
+
+Por padrão **não** é feito backup na abertura (`backupOnStartup: false`). Se
+quiser esse comportamento, mude a opção para `true`.
 
 Se não estiver configurado, o app funciona normalmente e apenas ignora o backup.
 
@@ -113,6 +115,7 @@ Exemplo:
 | `key` | anon key do projeto |
 | `intervalMinutes` | Intervalo do backup automático (padrão `60`) |
 | `retention` | Quantos dumps locais manter em `%LOCALAPPDATA%\SistemaEstetica\backups` (padrão `5`) |
+| `backupOnStartup` | Se `true`, envia um dump também ao abrir o app (padrão `false`) |
 
 Ordem de prioridade: **arquivo JSON → variáveis de ambiente → valores embutidos**.
 
@@ -122,14 +125,16 @@ apagá-los manualmente em **Storage** → **backups** → **sistema_estetica**.
 Depois de alterar o JSON, **feche e abra o app** para ele reler a configuração.
 
 Também é possível usar variáveis de ambiente no desenvolvimento:
-`SUPABASE_URL`, `SUPABASE_BUCKET`, `SUPABASE_ANON_KEY`.
+`SUPABASE_URL`, `SUPABASE_BUCKET`, `SUPABASE_ANON_KEY` e
+`SUPABASE_BACKUP_ON_STARTUP`.
 
 Se `url` e `key` estiverem vazios em todos os lugares, o app funciona normal e
 apenas ignora o backup.
 
-Para conferir se funcionou, abra o app (ele já dispara um backup na
-inicialização) e veja se apareceu um arquivo no Storage do Supabase. Também é
-possível olhar os dumps locais em `%LOCALAPPDATA%\SistemaEstetica\backups`.
+Para conferir se funcionou, use o app por mais de um intervalo
+(`intervalMinutes`) ou feche o aplicativo, que dispara o backup final. Depois
+veja se apareceu um arquivo no Storage do Supabase. Também é possível olhar os
+dumps locais em `%LOCALAPPDATA%\SistemaEstetica\backups`.
 
 ## 3. Restaurar
 

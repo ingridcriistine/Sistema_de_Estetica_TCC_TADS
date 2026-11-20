@@ -15,6 +15,12 @@ const INSTALL_ID_FILE = 'install-id.json';
 const DEFAULT_RETENTION = 5;
 const DEFAULT_INTERVAL_MINUTES = 60;
 
+function asBoolean(value, fallback) {
+  if (value === undefined || value === null || value === '') return fallback;
+  if (typeof value === 'string') return value.toLowerCase() === 'true';
+  return Boolean(value);
+}
+
 function loadConfig(userData) {
   const fromEnv = {
     url: process.env.SUPABASE_URL || '',
@@ -22,7 +28,8 @@ function loadConfig(userData) {
     key:
       process.env.SUPABASE_ANON_KEY ||
       process.env.SUPABASE_SERVICE_KEY ||
-      ''
+      '',
+    backupOnStartup: process.env.SUPABASE_BACKUP_ON_STARTUP
   };
 
   const configPath = path.join(userData, CONFIG_FILE);
@@ -36,6 +43,11 @@ function loadConfig(userData) {
     }
   }
 
+  const backupOnStartupValue =
+    fromFile.backupOnStartup !== undefined
+      ? fromFile.backupOnStartup
+      : fromEnv.backupOnStartup;
+
   const config = {
     url: fromFile.url || fromEnv.url || defaults.url,
     bucket: fromFile.bucket || fromEnv.bucket || defaults.bucket,
@@ -44,7 +56,11 @@ function loadConfig(userData) {
       Number(fromFile.retention || defaults.retention) || DEFAULT_RETENTION,
     intervalMinutes:
       Number(fromFile.intervalMinutes || defaults.intervalMinutes) ||
-      DEFAULT_INTERVAL_MINUTES
+      DEFAULT_INTERVAL_MINUTES,
+    backupOnStartup: asBoolean(
+      backupOnStartupValue,
+      defaults.backupOnStartup !== false
+    )
   };
 
   return {
