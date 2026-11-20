@@ -45,10 +45,20 @@ function getCredentialsPath() {
   );
 }
 
+function getPostgresBin() {
+  // POSTGRES_BIN aponta para a pasta que contém initdb.exe, pg_ctl.exe, etc.
+  // Ex.: C:\Program Files\PostgreSQL\18\bin
+  if (process.env.POSTGRES_BIN) {
+    return path.resolve(process.env.POSTGRES_BIN);
+  }
+
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'java', 'postgresql', 'bin')
+    : path.join(__dirname, '../runtime/postgresql/bin');
+}
+
 function getPostgresPaths() {
-  const basePath = app.isPackaged
-    ? path.join(process.resourcesPath, 'java', 'postgresql')
-    : path.join(__dirname, '../runtime/postgresql');
+  const bin = getPostgresBin();
 
   const dataDir = path.join(
     app.getPath('userData'),
@@ -57,12 +67,12 @@ function getPostgresPaths() {
   );
 
   return {
-    bin: path.join(basePath, 'bin'),
-    initdb: path.join(basePath, 'bin', 'initdb.exe'),
-    postgres: path.join(basePath, 'bin', 'postgres.exe'),
-    pgCtl: path.join(basePath, 'bin', 'pg_ctl.exe'),
-    psql: path.join(basePath, 'bin', 'psql.exe'),
-    pgDump: path.join(basePath, 'bin', 'pg_dump.exe'),
+    bin,
+    initdb: path.join(bin, 'initdb.exe'),
+    postgres: path.join(bin, 'postgres.exe'),
+    pgCtl: path.join(bin, 'pg_ctl.exe'),
+    psql: path.join(bin, 'psql.exe'),
+    pgDump: path.join(bin, 'pg_dump.exe'),
     dataDir,
     logPath: path.join(
       app.getPath('userData'),
@@ -277,7 +287,9 @@ async function startPostgres() {
   ]) {
     if (!fs.existsSync(file)) {
       throw new Error(
-        `Arquivo do PostgreSQL não encontrado: ${file}`
+        `Arquivo do PostgreSQL não encontrado: ${file}. ` +
+        'Instale o PostgreSQL 18 ou configure POSTGRES_BIN ' +
+        'com o caminho da pasta bin.'
       );
     }
   }
@@ -455,6 +467,14 @@ async function ensurePostgres() {
     console.log('Banco inicializado.');
   }
 
+  if (!databaseExists) {
+    console.log('Inicializando banco de dados...');
+
+    await initializePostgres(credentials);
+
+    console.log('Banco inicializado.');
+  }
+
   console.log('Iniciando PostgreSQL...');
 
   await startPostgres();
@@ -505,6 +525,21 @@ async function stopPostgres() {
   }
 }
 
+function getJavaPath() {
+  // JAVA_BIN aponta direto para o java.exe; JAVA_HOME aponta para a raiz do JDK.
+  if (process.env.JAVA_BIN) {
+    return path.resolve(process.env.JAVA_BIN);
+  }
+
+  if (process.env.JAVA_HOME) {
+    return path.join(process.env.JAVA_HOME, 'bin', 'java.exe');
+  }
+
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'java', 'bin', 'java.exe')
+    : path.join(__dirname, '../runtime/bin/java.exe');
+}
+
 function getBackendPaths() {
   const jarPath = app.isPackaged
     ? path.join(
@@ -517,19 +552,7 @@ function getBackendPaths() {
       '../../Backend/sistema_estetica/target/sistema_estetica-0.0.1-SNAPSHOT.jar'
     );
 
-  const javaPath = app.isPackaged
-    ? path.join(
-      process.resourcesPath,
-      'java',
-      'bin',
-      'java.exe'
-    )
-    : path.join(
-      __dirname,
-      '../runtime/bin/java.exe'
-    );
-
-  return { jarPath, javaPath };
+  return { jarPath, javaPath: getJavaPath() };
 }
 
 function startBackend(credentials) {
@@ -540,7 +563,10 @@ function startBackend(credentials) {
   }
 
   if (!fs.existsSync(javaPath)) {
-    throw new Error('Java não encontrado no runtime do sistema.');
+    throw new Error(
+      `Java não encontrado em ${javaPath}. ` +
+      'Instale o JDK 21 ou configure JAVA_BIN/JAVA_HOME.'
+    );
   }
 
   backendProcess = spawn(
