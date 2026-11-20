@@ -26,9 +26,6 @@ public class CorsConfig {
     private static final List<String> ALLOWED_HEADERS = List.of(
             "Authorization", "Content-Type", "Accept", "*");
 
-    /**
-     * Configuracao usada pelo Spring Security (injetada em SecurityConfig).
-     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
@@ -44,9 +41,6 @@ public class CorsConfig {
         return source;
     }
 
-    /**
-     * Configuracao usada pelo MVC. Mantem o suporte ao desktop/Electron.
-     */
     @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
