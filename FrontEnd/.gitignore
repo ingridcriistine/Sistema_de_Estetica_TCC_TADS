@@ -41,3 +41,24 @@ testem.log
 # System files
 .DS_Store
 Thumbs.db
+# Java Runtime para o instalador Electron
+
+**/target/
+# Java Runtime para o instalador Electron
+/runtime/
+
+# Builds gerados pelo electron-builder (não versionar)
+/release/
+/release-novo/
+/release-final/
+/release-entrega/
+/release-ok/
+/release-final2/
+/release-old/
+/release-icone/
+/release-icone2/
+/release-backup/
+/release-backup2/
+
+# Instalador legado do PostgreSQL (abordagem antiga, não usada mais)
+/installer/postgresql-*.exe
