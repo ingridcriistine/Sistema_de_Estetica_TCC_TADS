@@ -45,3 +45,15 @@ Thumbs.db
 **/target/
 # Java Runtime para o instalador Electron
 /runtime/
+
+# Builds gerados pelo electron-builder (não versionar)
+/release/
+/release-novo/
+/release-final/
+/release-entrega/
+/release-ok/
+/release-final2/
+/release-old/
+
+# Instalador legado do PostgreSQL (abordagem antiga, não usada mais)
+/installer/postgresql-*.exe

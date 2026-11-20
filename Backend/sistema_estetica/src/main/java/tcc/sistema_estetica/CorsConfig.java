@@ -15,7 +15,12 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("http://localhost:4200")
+                        // "null" e "file://" sao as origens enviadas pelo Chromium
+                        // quando o Angular e carregado via loadFile() no Electron.
+                        .allowedOrigins(
+                                "http://localhost:4200",
+                                "null",
+                                "file://")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                         .allowedHeaders("*");
             }

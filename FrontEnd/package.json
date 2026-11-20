@@ -1,6 +1,6 @@
 {
-  "name": "front-end",
-  "version": "0.0.0",
+  "name": "sistema-estetica",
+  "version": "1.0.0",
   "main": "electron/main.js",
   "scripts": {
     "ng": "ng",
@@ -61,19 +61,21 @@
   },
   "build": {
     "appId": "com.sistemaestetica.app",
+    "asar": true,
     "productName": "Sistema de Estética",
     "directories": {
-      "output": "release"
+      "output": "release-novo"
     },
     "win": {
       "target": "nsis"
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
-    },
+"nsis": {
+  "oneClick": false,
+  "perMachine": false,
+  "allowToChangeInstallationDirectory": true,
+  "createDesktopShortcut": true,
+  "createStartMenuShortcut": true
+},
     "extraResources": [
       {
         "from": "../Backend/sistema_estetica/target/sistema_estetica-0.0.1-SNAPSHOT.jar",
