@@ -467,6 +467,14 @@ async function ensurePostgres() {
     console.log('Banco inicializado.');
   }
 
+  if (!databaseExists) {
+    console.log('Inicializando banco de dados...');
+
+    await initializePostgres(credentials);
+
+    console.log('Banco inicializado.');
+  }
+
   console.log('Iniciando PostgreSQL...');
 
   await startPostgres();
