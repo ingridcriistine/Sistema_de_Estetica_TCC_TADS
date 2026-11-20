@@ -9,46 +9,62 @@ import { HistoricoAgendamento } from './telas/agenda/historico-agendamento/histo
 import { Financeiro } from './telas/financeiro/financeiro';
 import { Login } from './telas/login/login';
 
+import { authGuard } from './guards/auth.guard';
+
 export const routes: Routes = [
     {
         path: '',
         component: Login,
+        pathMatch: 'full'
     },
     {
-        path: 'home',
-        component: Home,
-    },
-    {
-        path: 'agenda',
+        path: '',
+        canActivate: [authGuard],
         children: [
+
             {
-                path: '',
-                component: Agenda
+                path: 'home',
+                component: Home
             },
             {
-                path: 'historico',
-                component: HistoricoAgendamento
+                path: 'agenda',
+                children: [
+                    {
+                        path: '',
+                        component: Agenda
+                    },
+                    {
+                        path: 'historico',
+                        component: HistoricoAgendamento
+                    }
+                ]
+            },
+            {
+                path: 'clientes',
+                component: Cliente
+            },
+            {
+                path: 'servicos',
+                component: Servicos
+            },
+            {
+                path: 'produtos',
+                component: Produtos
+            },
+            {
+                path: 'estoque',
+                component: Estoque
+            },
+            {
+                path: 'financeiro',
+                component: Financeiro
             }
         ]
     },
+
+    // Qualquer endereço desconhecido volta para o login
     {
-        path: 'clientes',
-        component: Cliente,
-    },
-    {
-        path: 'servicos',
-        component: Servicos,
-    },
-    {
-        path: 'produtos',
-        component: Produtos,
-    },
-    {
-        path: 'estoque',
-        component: Estoque,
-    },
-    {
-        path: 'financeiro',
-        component: Financeiro,
+        path: '**',
+        redirectTo: ''
     }
 ];
