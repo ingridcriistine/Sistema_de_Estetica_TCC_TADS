@@ -23,6 +23,11 @@
         tituloExclusao="Excluir cliente"
         mensagemExclusao="Esta ação removerá permanentemente os dados do cliente. Tem certeza de que deseja prosseguir?"
         textoBotaoExclusao="Excluir cliente"
+        [aguardarResultadoExclusao]="true"
+        [exclusaoEmAndamento]="exclusaoEmAndamento"
+        [exclusaoConcluida]="exclusaoConcluida"
+        [erroExclusao]="erroExclusao"
+        (abrirExclusao)="prepararExclusao()"
         (visualizar)="abrirModalVisualizacao($event)"
         (editar)="abrirModalEdicao($event)"
         (excluir)="excluirCliente($event)">

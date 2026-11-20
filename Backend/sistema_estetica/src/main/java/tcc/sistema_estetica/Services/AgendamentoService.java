@@ -111,8 +111,8 @@ public class AgendamentoService {
                                 "Serviço não encontrado."));
 
         String nomeClienteHistorico = cliente.getNome();
-        String nomeServicoHistorico = servico.getNome();         
-                               
+        String nomeServicoHistorico = servico.getNome();
+
         // O valor vem do preço cadastrado no serviço.
         BigDecimal valor = servico.getPreco();
 
@@ -132,7 +132,7 @@ public class AgendamentoService {
                 null
         );
         agendamento.setNomeClienteHistorico(nomeClienteHistorico);
-        agendamento.setNomeServicoHistorico(nomeServicoHistorico);  
+        agendamento.setNomeServicoHistorico(nomeServicoHistorico);
 
         Agendamento salvo = agendamentoRepository.save(agendamento);
 
@@ -267,6 +267,20 @@ public class AgendamentoService {
 
         Agendamento agendamento = buscarEntidadePorId(id);
 
+        if (agendamento.isPago()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir um agendamento que já foi pago."
+            );
+        }
+
+        if (agendamento.isFinalizado()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir um agendamento que já foi realizado."
+            );
+        }
+
         Sessao sessao = agendamento.getSessao();
 
         agendamentoRepository.delete(agendamento);
@@ -282,7 +296,30 @@ public class AgendamentoService {
                 = agendamentoRepository.findBySessaoIdPacote(idPacote);
 
         if (agendamentos.isEmpty()) {
-            throw new RuntimeException("Pacote não encontrado.");
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Pacote não encontrado."
+            );
+        }
+
+        boolean possuiPagamento = agendamentos.stream()
+                .anyMatch(Agendamento::isPago);
+
+        if (possuiPagamento) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir o pacote porque existe uma ou mais sessões pagas."
+            );
+        }
+
+        boolean possuiSessaoRealizada = agendamentos.stream()
+                .anyMatch(Agendamento::isFinalizado);
+
+        if (possuiSessaoRealizada) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir o pacote porque existe uma ou mais sessões realizadas."
+            );
         }
 
         for (Agendamento agendamento : agendamentos) {

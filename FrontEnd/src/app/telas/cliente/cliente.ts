@@ -32,6 +32,10 @@ export class Cliente implements OnInit {
 
   dadosCadastro: Partial<ClienteDTO> = {};
 
+  exclusaoEmAndamento = false;
+  exclusaoConcluida = false;
+  erroExclusao: string | null = null;
+
   columns = [
     { title: 'Nome', field: 'nome' },
     { title: 'E-mail', field: 'email' },
@@ -41,7 +45,7 @@ export class Cliente implements OnInit {
   ];
 
   clientFields: ModalField[] = [
-    { name: 'cpf', label: 'CPF', type: 'text' },
+    { name: 'cpf', label: 'CPF', type: 'text', required: true },
     { name: 'dataNasc', label: 'Data de Nascimento', type: 'date' },
     { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
     { name: 'email', label: 'E-mail', type: 'email', required: true, colSpan: 2 },
@@ -53,7 +57,7 @@ export class Cliente implements OnInit {
     { name: 'estado', label: 'Estado', type: 'text' }
   ];
 
-  constructor(private clienteService: ClienteService, private viaCepService: ViaCepService) {}
+  constructor(private clienteService: ClienteService, private viaCepService: ViaCepService) { }
 
   ngOnInit(): void {
     this.listarClientes();
@@ -164,19 +168,38 @@ export class Cliente implements OnInit {
     });
   }
 
+
   excluirCliente(cliente: ClienteResponseDTO): void {
-    console.log('Cliente a excluir:', cliente);
+    if (this.exclusaoEmAndamento) {
+      return;
+    }
+
+    this.erroExclusao = null;
+    this.exclusaoConcluida = false;
+    this.exclusaoEmAndamento = true;
 
     this.clienteService.excluir(cliente.idCliente).subscribe({
       next: () => {
         console.log('Cliente excluído com sucesso.');
+
+        this.exclusaoEmAndamento = false;
+        this.exclusaoConcluida = true;
+
         this.listarClientes();
       },
       error: (erro) => {
         console.error('Erro ao excluir cliente:', erro);
+
+        this.exclusaoEmAndamento = false;
+        this.exclusaoConcluida = false;
+
+        this.erroExclusao =
+          erro.error?.message ??
+          'Não foi possível excluir o cliente. Verifique se existem agendamentos vinculados.';
       }
     });
   }
+
 
   buscarCep(evento: { name: string; value: any }): void {
 
@@ -239,5 +262,10 @@ export class Cliente implements OnInit {
   fecharModalEdicao() {
     this.modalEdicaoAberto = false;
     this.clienteSelecionado = null;
+  }
+
+  prepararExclusao(): void {
+    this.erroExclusao = null;
+    this.exclusaoConcluida = false;
   }
 }

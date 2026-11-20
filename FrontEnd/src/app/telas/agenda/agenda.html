@@ -88,7 +88,8 @@
       <div class="flex-1 min-h-0 overflow-hidden">
 
         @if (tipoVisualizacao === 'dia') {
-        <app-agenda-dia [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
+        <app-agenda-dia [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos"
+          (agendamentoClick)="abrirModalEdicao($event)">
         </app-agenda-dia>
         }
 
@@ -99,7 +100,8 @@
         }
 
         @if (tipoVisualizacao === 'mes') {
-        <app-agenda-mes [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos" (agendamentoClick)="abrirModalEdicao($event)">
+        <app-agenda-mes [servicos]="servicos" [data]="dataAtual" [agendamentos]="agendamentos"
+          (agendamentoClick)="abrirModalEdicao($event)">
         </app-agenda-mes>
         }
       </div>
@@ -116,23 +118,22 @@
 }
 
 @if (modalEditarAberto && agendamentoSelecionado) {
-  <app-modal-editar-agendamento
-    [agendamento]="agendamentoSelecionado"
-    [erroEdicao]="erroEdicao"
-    [conflitoEdicaoDetectado]="conflitoEdicaoDetectado"
-    (save)="editarAgendamento($event)"
-    (delete)="abrirModalExclusao($event)"
-    (close)="fecharModalEdicao()"
-    (cancelarConflito)="limparConflitoEdicao()"
-    (sessaoSelecionada)="editarSessaoDoPacote($event)">
-  </app-modal-editar-agendamento>
+<app-modal-editar-agendamento [agendamento]="agendamentoSelecionado" [erroEdicao]="erroEdicao"
+  [conflitoEdicaoDetectado]="conflitoEdicaoDetectado" (save)="editarAgendamento($event)"
+  (delete)="abrirModalExclusao($event)" (close)="fecharModalEdicao()" (cancelarConflito)="limparConflitoEdicao()"
+  (sessaoSelecionada)="editarSessaoDoPacote($event)">
+</app-modal-editar-agendamento>
 }
+
 
 
 <app-modal-exclusao [isOpen]="modalExcluirAberto" titulo="Excluir agendamento" [mensagem]="agendamentoSelecionado?.idPacote
     ? 'Este agendamento faz parte de um pacote. Escolha como deseja realizar a exclusão.'
     : 'Esta ação removerá permanentemente o agendamento. Tem certeza de que deseja prosseguir?'"
-  textoBotao="Excluir agendamento" [mostrarOpcoesPacote]="!!agendamentoSelecionado?.idPacote"
-  [detalhes]="detalhesExclusao" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()"
-  (confirmarPacote)="confirmarExclusaoPacote()">
+  textoBotao="Excluir agendamento"
+  [mostrarOpcoesPacote]="agendamentoSelecionado?.idPacote !== null && agendamentoSelecionado?.idPacote !== undefined"
+  [detalhes]="detalhesExclusao" [bloquearExclusao]="sessaoSelecionadaBloqueada"
+  [bloquearExclusaoPacote]="pacoteBloqueado" [motivoBloqueio]="motivoBloqueioSessao"
+  [motivoBloqueioPacote]="motivoBloqueioPacote" [erroExclusao]="erroExclusao" (fechar)="fecharModalExclusao()"
+  (confirmar)="confirmarExclusao()" (confirmarPacote)="confirmarExclusaoPacote()">
 </app-modal-exclusao>

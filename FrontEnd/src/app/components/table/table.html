@@ -157,7 +157,7 @@
     </div>
 
     <app-modal-exclusao [isOpen]="modalExclusaoAberto" [titulo]="tituloExclusao" [mensagem]="mensagemExclusao"
-        [textoBotao]="textoBotaoExclusao" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()">
+        [textoBotao]="textoBotaoExclusao" [erroExclusao]="erroExclusao" [desabilitarConfirmacao]="exclusaoEmAndamento" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()">
     </app-modal-exclusao>
 
 </div>

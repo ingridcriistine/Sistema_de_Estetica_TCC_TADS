@@ -1,10 +1,10 @@
-import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, OnDestroy, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../modal-exclusao/modal-exclusao';
 import { ChangeDetectorRef } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 
-export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime'| 'boolean';
+export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime' | 'boolean';
 
 export interface TableColumn {
   title: string;
@@ -39,25 +39,31 @@ export class Table implements AfterViewInit, OnDestroy {
     return this._itens;
   }
 
-  private _itens: any[] = []; 
+  private _itens: any[] = [];
   @Input() columns: TableColumn[] = [];
-  
+
   @Input() actions = {
     view: false,
     edit: false,
     delete: false
   };
-  
+
   @Input() sortField: string | null = null;
   @Input() sortDirection: 'asc' | 'desc' = 'desc';
   @Input() tituloExclusao = 'Confirmar Exclusão';
   @Input() mensagemExclusao = 'Tem certeza de que deseja excluir este item?';
   @Input() textoBotaoExclusao = 'Excluir';
 
+  @Input() aguardarResultadoExclusao = false;
+  @Input() exclusaoEmAndamento = false;
+  @Input() exclusaoConcluida = false;
+  @Input() erroExclusao: string | null = null;
+
   @Output() visualizar = new EventEmitter<any>();
   @Output() editar = new EventEmitter<any>();
   @Output() excluir = new EventEmitter<any>();
-  @Output() ordenar = new EventEmitter<string>(); 
+  @Output() ordenar = new EventEmitter<string>();
+  @Output() abrirExclusao = new EventEmitter<any>();
 
   @ViewChild('tableContainer') tableContainer!: ElementRef<HTMLDivElement>;
 
@@ -70,6 +76,16 @@ export class Table implements AfterViewInit, OnDestroy {
   private resizeObserver?: ResizeObserver;
 
   constructor(private cdr: ChangeDetectorRef) { }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes['exclusaoConcluida'] &&
+      this.exclusaoConcluida &&
+      this.aguardarResultadoExclusao
+    ) {
+      this.fecharModalExclusao();
+    }
+  }
 
   ngAfterViewInit() {
     this.calcularItensPorPagina();
@@ -196,23 +212,32 @@ export class Table implements AfterViewInit, OnDestroy {
     this.editar.emit(item);
   }
 
-  excluirItem(item: any) {
+  excluirItem(item: any): void {
     this.itemParaExcluir = item;
     this.modalExclusaoAberto = true;
+    this.abrirExclusao.emit(item);
   }
 
-  fecharModalExclusao() {
-    this.modalExclusaoAberto = false;
-    this.itemParaExcluir = null;
-  }
-
-  confirmarExclusao() {
-    if (this.itemParaExcluir) {
-      this.excluir.emit(this.itemParaExcluir);
+  fecharModalExclusao(): void {
+    if (this.exclusaoEmAndamento) {
+      return;
     }
 
     this.modalExclusaoAberto = false;
     this.itemParaExcluir = null;
+  }
+
+  confirmarExclusao(): void {
+    if (!this.itemParaExcluir || this.exclusaoEmAndamento) {
+      return;
+    }
+
+    this.excluir.emit(this.itemParaExcluir);
+
+    if (!this.aguardarResultadoExclusao) {
+      this.modalExclusaoAberto = false;
+      this.itemParaExcluir = null;
+    }
   }
 
   ordenarPor(column: TableColumn): void {
