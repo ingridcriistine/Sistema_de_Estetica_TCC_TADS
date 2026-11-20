@@ -161,9 +161,11 @@ runtime/
 - **PostgreSQL:** copie `C:\Program Files\PostgreSQL\18\bin`, `\share` e `\lib` para `runtime\postgresql\`.
 - Não use o JDK Oracle de `C:\Program Files\Java` para redistribuir — use o Temurin.
 
-### 3. Backup no Supabase (opcional)
+### 3. Backup no Supabase
 
-Se quiser que a cliente não configure nada, preencha `url` e `key` em `FrontEnd/electron/backup-defaults.js` **antes** de gerar o instalador. Sem isso o app abre e funciona normal, só não faz backup. A entrega anterior usava um `Instalar BioCris.cmd` que gravava `%LOCALAPPDATA%\SistemaEstetica\backup-config.json`; esse `.cmd` não está versionado.
+O `FrontEnd/electron/backup-defaults.js` **já vem com a URL e a publishable key preenchidas**, então o instalador gerado já sai com backup automático — a cliente não precisa criar arquivo nem rodar `.cmd`. Se existir um `%LOCALAPPDATA%\SistemaEstetica\backup-config.json` na máquina, ele continua tendo prioridade sobre os valores embutidos.
+
+A entrega antiga usava um `Instalar BioCris.cmd` para gravar esse JSON e renomear o instalador para `setup.exe`. Com os valores embutidos, ele não é mais necessário. Se quiser manter exatamente o fluxo antigo, use o `.cmd` e renomeie o `.exe` para `setup.exe`.
 
 ### 4. Gerar
 
