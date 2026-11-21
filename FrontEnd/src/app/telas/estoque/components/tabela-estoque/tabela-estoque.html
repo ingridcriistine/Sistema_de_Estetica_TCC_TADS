@@ -67,7 +67,8 @@
 
                        @if (item.proximoVencimento) {
                         <span
-                            class="inline-flex items-center justify-center px-2 py-0.5 rounded-full bg-yellow-200 text-xs">
+                            class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs"
+                             [ngClass]="classeValidade(item)">
                             {{ item.proximoVencimento | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
                         </span>
 

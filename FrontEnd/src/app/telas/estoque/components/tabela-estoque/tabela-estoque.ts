@@ -3,11 +3,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../../../../components/modal-exclusao/modal-exclusao';
 import { EstoqueResponseDTO, EstoqueResumoResponseDTO } from '../../../../models/estoque/estoque.response.dto';
 import { ProdutoResponseDTO } from '../../../../models/produto/produto.response.dto';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgClass } from '@angular/common';
+import { avaliarDataValidade } from '../../../../utils/alertas-estoque';
 
 @Component({
   selector: 'app-tabela-estoque',
-  imports: [MatIconModule, ModalExclusao, DatePipe],
+  imports: [MatIconModule, ModalExclusao, DatePipe, NgClass],
   templateUrl: './tabela-estoque.html',
   styleUrl: './tabela-estoque.css',
 })
@@ -74,5 +75,19 @@ export class TabelaEstoque {
     return this.produtos.find(
       produto => produto.idProduto === idProduto
     )?.corTipo ?? '';
+  }
+
+  classeValidade(item: EstoqueResumoResponseDTO): string {
+    const status = avaliarDataValidade(item.proximoVencimento);
+
+    if (status === 'vencido') {
+      return 'bg-red-100 text-red-700';
+    }
+
+    if (status === 'proximo') {
+      return 'bg-yellow-200 text-yellow-800';
+    }
+
+    return 'bg-gray-100 text-gray-600';
   }
 }
