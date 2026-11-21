@@ -516,7 +516,7 @@ async function stopPostgres() {
 
     console.log('PostgreSQL encerrado.');
   } catch (error) {
-    console.error(
+    mostrarErro(
       'Erro ao encerrar PostgreSQL:',
       error.message
     );
@@ -588,11 +588,11 @@ function startBackend(credentials) {
   });
 
   backendProcess.stderr.on('data', (data) => {
-    console.error(`Backend: ${data}`);
+    mostrarErro(`Backend: ${data}`);
   });
 
   backendProcess.on('error', (error) => {
-    console.error('Erro ao iniciar backend:', error);
+    mostrarErro('Erro ao iniciar backend:', error);
   });
 
   return backendProcess;
@@ -748,7 +748,7 @@ if (gotSingleInstanceLock) {
       try {
         backupConfig = backup.loadConfig(app.getPath('userData'));
       } catch (error) {
-        console.error(`[backup] Configuração inválida: ${error.message}`);
+        mostrarErro(`[backup] Configuração inválida: ${error.message}`);
         backupConfig = { configured: false };
       }
 
@@ -770,7 +770,7 @@ if (gotSingleInstanceLock) {
         }
       }
     } catch (error) {
-      console.error(error);
+      mostrarErro(error);
 
       await shutdown();
 

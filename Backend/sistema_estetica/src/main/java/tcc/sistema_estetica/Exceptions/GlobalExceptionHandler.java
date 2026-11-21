@@ -2,6 +2,8 @@ package tcc.sistema_estetica.Exceptions;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.server.ResponseStatusException;
@@ -10,6 +12,13 @@ import tcc.sistema_estetica.DTOs.Response.ErrorResponseDTO;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final String MENSAGEM_PADRAO = "Não foi possível processar a solicitação. Tente novamente.";
+    private static final String MENSAGEM_ERRO_INTERNO = "Erro interno do servidor. Tente novamente mais tarde.";
+
+    private String mensagemOuFallback(String mensagem, String fallback) {
+        return mensagem == null || mensagem.isBlank() ? fallback : mensagem;
+    }
 
     @ExceptionHandler({
         TipoAlreadyExistsException.class,
@@ -40,7 +49,7 @@ public class GlobalExceptionHandler {
 
         ErrorResponseDTO resposta = new ErrorResponseDTO(
                 status.value(),
-                exception.getReason()
+                mensagemOuFallback(exception.getReason(), MENSAGEM_PADRAO)
         );
 
         return ResponseEntity
@@ -86,12 +95,50 @@ public class GlobalExceptionHandler {
                 .body(resposta);
         }
 
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponseDTO> tratarValidacao(
+            MethodArgumentNotValidException exception) {
+
+        String mensagem = exception.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .findFirst()
+                .map(FieldError::getDefaultMessage)
+                .orElse("Verifique os dados informados e tente novamente.");
+
+        ErrorResponseDTO resposta = new ErrorResponseDTO(
+                HttpStatus.BAD_REQUEST.value(),
+                mensagem
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(resposta);
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponseDTO> tratarEstadoInvalido(
+            IllegalStateException exception) {
+
+        ErrorResponseDTO resposta = new ErrorResponseDTO(
+                HttpStatus.CONFLICT.value(),
+                mensagemOuFallback(
+                        exception.getMessage(),
+                        "Não foi possível concluir a operação no estado atual."
+                )
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(resposta);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponseDTO> tratarErro(Exception exception) {
 
         ErrorResponseDTO resposta = new ErrorResponseDTO(
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                exception.getMessage()
+                mensagemOuFallback(exception.getMessage(), MENSAGEM_ERRO_INTERNO)
         );
 
         return ResponseEntity

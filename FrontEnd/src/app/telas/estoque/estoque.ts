@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
 import { TitleFilter } from '../../components/title-filter/title-filter';
 import { Table, TableColumn } from '../../components/table/table';
@@ -126,7 +127,7 @@ export class Estoque implements OnInit {
         this.carregarEstoque();
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }
@@ -140,7 +141,7 @@ export class Estoque implements OnInit {
         this.carregando = false;
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }
@@ -154,7 +155,7 @@ export class Estoque implements OnInit {
         console.log('Entradas do produto:', entradas);
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }
@@ -165,7 +166,7 @@ export class Estoque implements OnInit {
         this.historico = historico;
       },
       error: (erro) => {
-        alert(erro.error?.message || 'Erro ao carregar histórico.');
+        mostrarErro(erro, 'Erro ao carregar histórico.');
       }
     });
   }
@@ -192,11 +193,12 @@ export class Estoque implements OnInit {
       dataValidade: entrada.dataValidade || null
     }).subscribe({
       next: () => {
+        mostrarSucesso('Entrada de estoque registrada com sucesso.');
         this.fecharEntradaItem();
         this.carregarEstoque();
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
 
@@ -227,12 +229,13 @@ export class Estoque implements OnInit {
 
     this.estoqueService.darBaixa(idEstoque, { quantidade }).subscribe({
       next: () => {
+        mostrarSucesso('Baixa de estoque realizada com sucesso.');
         this.fecharDarBaixa();
         this.carregarEstoque();
         this.carregarEntradas(idProduto);
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }
@@ -249,12 +252,13 @@ export class Estoque implements OnInit {
       estoqueAtualizado
     ).subscribe({
       next: () => {
+        mostrarSucesso('Lote atualizado com sucesso.');
         this.fecharModalEdicao();
         this.carregarEstoque();
         this.carregarEntradas(lote.idProduto);
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }
@@ -262,11 +266,12 @@ export class Estoque implements OnInit {
   excluirLote(lote: EstoqueResponseDTO): void {
     this.estoqueService.excluir(lote.idEstoque).subscribe({
       next: () => {
+        mostrarSucesso('Lote excluído com sucesso.');
         this.carregarEstoque();
         this.carregarEntradas(lote.idProduto);
       },
       error: (erro) => {
-        alert(erro.error.message);
+        mostrarErro(erro);
       }
     });
   }

@@ -5,6 +5,7 @@ import { HistoricoAgendamentoResponseDTO } from '../../../models/historico/histo
 import { HistoricoAgendamentoService } from '../../../services/historico/historico.agendamento.service';
 import { FormsModule } from '@angular/forms';
 import { TitleFilter } from '../../../components/title-filter/title-filter';
+import { mostrarErro } from '../../../services/notificacao/error-popup.service';
 
 @Component({
   selector: 'app-historico-agendamento',
@@ -40,7 +41,7 @@ export class HistoricoAgendamento implements OnInit {
         console.log('Histórico filtrado:', this.historicoFiltrado);
       },
       error: (erro) => {
-        console.error('Erro ao carregar histórico:', erro);
+        mostrarErro('Erro ao carregar histórico:', erro);
       }
     });
   }

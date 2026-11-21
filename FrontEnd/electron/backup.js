@@ -87,7 +87,7 @@ function getInstallId(userData) {
       if (data.id) return data.id;
     }
   } catch (error) {
-    console.error(`[backup] ID de instalação inválido: ${error.message}`);
+    mostrarErro(`[backup] ID de instalação inválido: ${error.message}`);
   }
 
   const id = crypto.randomUUID();
@@ -190,7 +190,7 @@ async function runBackup(options) {
     console.log(`[backup] Enviado com sucesso: ${remotePath}`);
     return { ok: true, filePath, remotePath };
   } catch (error) {
-    console.error(`[backup] Falha: ${error.message}`);
+    mostrarErro(`[backup] Falha: ${error.message}`);
     return { ok: false, error: error.message, filePath };
   }
 }

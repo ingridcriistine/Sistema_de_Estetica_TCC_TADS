@@ -11,6 +11,7 @@ import { ServicoDTO } from '../../../../models/servico/servico.dto';
 import { ClienteService } from '../../../../services/cliente/cliente.service';
 import { ServicoService } from '../../../../services/servico/servico.service';
 import { AgendaPacoteDTO } from '../../../../models/agenda/agenda-pacote.dto';
+import { mostrarErro } from '../../../../services/notificacao/error-popup.service';
 
 interface Sessao {
   data: string;
@@ -107,7 +108,7 @@ export class ModalAgendamento implements OnInit {
         this.clientes = clientes;
       },
       error: (erro) => {
-        console.error('Erro ao buscar clientes:', erro);
+        mostrarErro('Erro ao buscar clientes:', erro);
       }
     });
   }
@@ -121,7 +122,7 @@ export class ModalAgendamento implements OnInit {
         this.atualizarServicoSelecionado();
       },
       error: (erro) => {
-        console.error('Erro ao buscar serviços:', erro);
+        mostrarErro('Erro ao buscar serviços:', erro);
       }
     });
   }

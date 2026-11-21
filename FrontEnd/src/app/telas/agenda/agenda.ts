@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
@@ -70,7 +71,7 @@ export class Agenda implements OnInit {
         this.agendamentos = agendamentos;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos:', erro);
+        mostrarErro('Erro ao buscar agendamentos:', erro);
       }
     })
   }
@@ -81,7 +82,7 @@ export class Agenda implements OnInit {
         this.servicos = servicos;
       },
       error: (erro) => {
-        console.error('Erro ao carregar serviços:', erro);
+        mostrarErro('Erro ao carregar serviços:', erro);
       }
     });
   }
@@ -93,7 +94,7 @@ export class Agenda implements OnInit {
         this.agendamentoSelecionado = agendamento;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamento:', erro);
+        mostrarErro('Erro ao buscar agendamento:', erro);
       }
     });
   }
@@ -105,7 +106,7 @@ export class Agenda implements OnInit {
         this.agendamentos = agendamentos;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos do cliente:', erro);
+        mostrarErro('Erro ao buscar agendamentos do cliente:', erro);
       }
     });
   }
@@ -117,7 +118,7 @@ export class Agenda implements OnInit {
         this.agendamentos = agendamentos;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos do serviço:', erro);
+        mostrarErro('Erro ao buscar agendamentos do serviço:', erro);
       }
     });
   }
@@ -129,7 +130,7 @@ export class Agenda implements OnInit {
         this.agendamentos = agendamentos;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos por data:', erro);
+        mostrarErro('Erro ao buscar agendamentos por data:', erro);
       }
     });
   }
@@ -141,7 +142,7 @@ export class Agenda implements OnInit {
         this.agendamentos = agendamentos;
       },
       error: (erro) => {
-        console.error('Erro ao buscar agendamentos por período:', erro);
+        mostrarErro('Erro ao buscar agendamentos por período:', erro);
       }
     });
   }
@@ -153,6 +154,7 @@ export class Agenda implements OnInit {
     if (evento.tipo === 'unico') {
       this.agendaService.cadastrar(evento.dados).subscribe({
         next: () => {
+          mostrarSucesso('Agendamento cadastrado com sucesso.');
           this.erroCadastro = null;
           this.modalAgendamentoAberto = false;
           this.conflitoDetectado = false;
@@ -160,7 +162,7 @@ export class Agenda implements OnInit {
           this.listarAgendamentos();
         },
         error: (erro) => {
-          console.error('Erro ao cadastrar:', erro);
+          mostrarErro('Erro ao cadastrar:', erro);
 
           if (erro.status === 409) {
             this.conflitoDetectado = true;
@@ -182,6 +184,7 @@ export class Agenda implements OnInit {
     if (evento.tipo === 'pacote') {
       this.agendaService.cadastrarPacote(evento.dados).subscribe({
         next: () => {
+          mostrarSucesso('Pacote de sessões cadastrado com sucesso.');
           this.erroCadastro = null;
           this.modalAgendamentoAberto = false;
           this.conflitoDetectado = false;
@@ -211,7 +214,7 @@ export class Agenda implements OnInit {
 
   editarAgendamento(agendamento: AgendaDTO): void {
     if (!this.agendamentoSelecionado?.idAgendamento) {
-      console.error('Agendamento não selecionado para edição.');
+      mostrarErro('Agendamento não selecionado para edição.');
       return;
     }
 
@@ -223,11 +226,12 @@ export class Agenda implements OnInit {
       agendamento
     ).subscribe({
       next: () => {
+        mostrarSucesso('Agendamento atualizado com sucesso.');
         this.fecharModalEdicao();
         this.listarAgendamentos();
       },
       error: (erro) => {
-        console.error('Erro ao atualizar agendamento:', erro);
+        mostrarErro('Erro ao atualizar agendamento:', erro);
 
         if (erro.status === 409) {
           this.conflitoEdicaoDetectado = true;
@@ -249,11 +253,12 @@ export class Agenda implements OnInit {
 
     this.agendaService.excluir(agendamento.idAgendamento).subscribe({
       next: () => {
+        mostrarSucesso('Agendamento excluído com sucesso.');
         this.fecharModalExclusao();
         this.listarAgendamentos();
       },
       error: (erro) => {
-        console.error('Erro ao excluir agendamento:', erro);
+        mostrarErro('Erro ao excluir agendamento:', erro);
 
         this.erroExclusao =
           erro.error?.message ??
@@ -442,11 +447,12 @@ export class Agenda implements OnInit {
 
     this.agendaService.excluirPacote(idPacote).subscribe({
       next: () => {
+        mostrarSucesso('Pacote excluído com sucesso.');
         this.fecharModalExclusao();
         this.listarAgendamentos();
       },
       error: (erro) => {
-        console.error('Erro ao excluir pacote:', erro);
+        mostrarErro('Erro ao excluir pacote:', erro);
 
         this.erroExclusao =
           erro.error?.message ??

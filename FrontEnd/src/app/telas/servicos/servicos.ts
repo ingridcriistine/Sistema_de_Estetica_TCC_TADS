@@ -1,3 +1,4 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -44,7 +45,7 @@ export class Servicos implements OnInit {
         this.categorias = categorias;
       },
       error: (erro) => {
-        console.error('Erro ao carregar categorias:', erro);
+        mostrarErro('Erro ao carregar categorias:', erro);
       }
     });
   }
@@ -55,7 +56,7 @@ export class Servicos implements OnInit {
         this.servicos = servicos;
       },
       error: (erro) => {
-        console.error('Erro ao carregar serviços:', erro);
+        mostrarErro('Erro ao carregar serviços:', erro);
       }
     });
   }
@@ -217,15 +218,12 @@ export class Servicos implements OnInit {
 
     this.servicoService.cadastrar(novoServico).subscribe({
       next: (servicoCadastrado) => {
+        mostrarSucesso('Serviço cadastrado com sucesso.');
         this.servicos.push(servicoCadastrado);
         this.fecharModalAdicionarServico();
       },
       error: (erro) => {
-        const mensagem = erro.error?.message
-          || erro.error?.mensagem
-          || 'Não foi possível cadastrar o serviço.';
-
-        alert(mensagem);
+        mostrarErro(erro, 'Não foi possível cadastrar o serviço.');
       }
     });
 }
@@ -233,15 +231,12 @@ export class Servicos implements OnInit {
   adicionarCategoria(categoria: CategoriaDTO) {
     this.categoriaService.cadastrar(categoria).subscribe({
       next: (categoriaCadastrada) => {
+        mostrarSucesso('Categoria cadastrada com sucesso.');
         this.categorias.push(categoriaCadastrada);
         this.fecharModalAdicionarCategoria();
       },
       error: (erro) => {
-        const mensagem = erro.error?.message
-          || erro.error?.mensagem
-          || 'Não foi possível cadastrar a categoria.';
-
-        alert(mensagem);
+        mostrarErro(erro, 'Não foi possível cadastrar a categoria.');
       }
     });
   }
@@ -289,6 +284,7 @@ export class Servicos implements OnInit {
 
     this.servicoService.atualizar(id, servicoAtualizado).subscribe({
       next: (servicoAtualizado) => {
+        mostrarSucesso('Serviço atualizado com sucesso.');
         this.servicos = this.servicos.map(item =>
           item.idServico === id ? servicoAtualizado : item
         );
@@ -296,13 +292,9 @@ export class Servicos implements OnInit {
         this.fecharModalEdicaoServico();
       },
       error: (erro) => {
-        console.error('Erro ao editar serviço:', erro);
+        mostrarErro(erro);
 
-        const mensagem = erro.error?.message
-          || erro.error?.mensagem
-          || 'Não foi possível editar o serviço.';
-
-        alert(mensagem);
+        mostrarErro(erro);
       }
     });
   }
@@ -316,6 +308,7 @@ export class Servicos implements OnInit {
 
     this.categoriaService.atualizar(id, categoria).subscribe({
       next: (categoriaAtualizada) => {
+        mostrarSucesso('Categoria atualizada com sucesso.');
         this.categorias = this.categorias.map(item =>
           item.idCategoria === id ? categoriaAtualizada : item
         );
@@ -323,7 +316,7 @@ export class Servicos implements OnInit {
         this.fecharModalEdicaoCategoria();
       },
       error: (erro) => {
-        console.error('Erro ao editar categoria:', erro);
+        mostrarErro(erro);
       }
     });
 }
@@ -339,18 +332,15 @@ export class Servicos implements OnInit {
   excluirServico(servico: ServicoResponseDTO): void {
     this.servicoService.excluir(servico.idServico).subscribe({
       next: () => {
+        mostrarSucesso('Serviço excluído com sucesso.');
         this.servicos = this.servicos.filter(
           item => item.idServico !== servico.idServico
         );
       },
       error: (erro) => {
-        console.error('Erro ao excluir serviço:', erro);
+        mostrarErro(erro);
 
-        const mensagem = erro.error?.message
-          || erro.error?.mensagem
-          || 'Não foi possível excluir o serviço.';
-
-        alert(mensagem);
+        mostrarErro(erro);
       }
     });
   }
@@ -358,12 +348,13 @@ export class Servicos implements OnInit {
   excluirCategoria(categoria: CategoriaResponseDTO): void {
     this.categoriaService.excluir(categoria.idCategoria).subscribe({
       next: () => {
+        mostrarSucesso('Categoria excluída com sucesso.');
         this.categorias = this.categorias.filter(
           item => item.idCategoria !== categoria.idCategoria
         );
       },
       error: (erro) => {
-        console.error('Erro ao excluir categoria:', erro);
+        mostrarErro(erro);
       }
     });
   }

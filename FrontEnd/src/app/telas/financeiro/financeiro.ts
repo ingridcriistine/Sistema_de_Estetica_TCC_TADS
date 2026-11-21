@@ -8,6 +8,7 @@ import { DashboardServicoDTO } from '../../models/financeiro/dashboard.servico.d
 import { DashboardCategoriaDTO } from '../../models/financeiro/dashboard.categoria.dto';
 import { DashboardFinanceiroService } from '../../services/financeiro/dashboard.financeiro.service';
 import { FiltroFinanceiro } from '../../models/financeiro/filtro.financeiro';
+import { mostrarErro } from '../../services/notificacao/error-popup.service';
 
 @Component({
   selector: 'app-financeiro',
@@ -63,7 +64,6 @@ export class Financeiro implements OnInit {
         this.categorias = dados;
       },
       error: (erro) => {
-        console.error('Erro ao carregar categorias:', erro);
       }
     });
 
@@ -76,7 +76,7 @@ export class Financeiro implements OnInit {
         this.aplicarFiltroCategoria();
       },
       error: (erro) => {
-        console.error('Erro ao carregar faturamento por serviço:', erro);
+        mostrarErro('Erro ao carregar faturamento por serviço:', erro);
       }
     });
 
@@ -89,7 +89,7 @@ export class Financeiro implements OnInit {
         this.aplicarFiltroCategoria();
       },
       error: (erro) => {
-        console.error('Erro ao carregar faturamento mensal:', erro);
+        mostrarErro('Erro ao carregar faturamento mensal:', erro);
       }
     });
   }
