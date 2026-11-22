@@ -339,17 +339,19 @@
         </div>
         }
 
+
         @if (conflitoDetectado && !conflitoInternoPacote) {
-        <div class="flex justify-end gap-2 mt-4">
-            <button type="button" (click)="voltarAlterarHorario()" class="...">
+        <div class="flex justify-end items-center gap-4 mt-5 px-8 pb-6">
+            <button type="button" (click)="voltarAlterarHorario()"
+                class="px-5 h-8 border border-gray-300 rounded-md text-xs hover:bg-gray-50 cursor-pointer whitespace-nowrap">
                 Voltar e alterar
             </button>
 
-            <button type="button" (click)="confirmarMesmoAssim()" class="...">
+            <button type="button" (click)="confirmarMesmoAssim()"
+                class="px-5 h-8 bg-[#c1c2f1] rounded-md text-xs font-semibold hover:bg-[#acadf3] cursor-pointer whitespace-nowrap">
                 Confirmar mesmo assim
             </button>
         </div>
         }
-
     </div>
 </div>
