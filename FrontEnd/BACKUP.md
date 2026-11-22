@@ -38,9 +38,18 @@ using (
 );
 ```
 
-> A policy de `SELECT` é necessária: o Supabase Storage consulta se o arquivo
-> já existe antes de gravar. Ela fica restrita à pasta `sistema_estetica`.
+> A policy de `SELECT` é **obrigatória**: o Supabase Storage consulta se o
+> arquivo já existe antes de gravar. Sem ela, o upload falha com
+> `new row violates row-level security policy` — inclusive com `INSERT` comum e
+> nome de arquivo único. Ela fica restrita à pasta `sistema_estetica`.
 > A chave do app não consegue alterar nem apagar objetos.
+>
+> O bucket continua **privado** (`public = false`), mas a chave publishable
+> embutida no instalador consegue ler os dumps dessa pasta. Se isso for um
+> problema de LGPD, a solução não é remover a policy (o backup para de
+> funcionar), e sim criptografar o dump antes do envio com uma chave pública
+> cuja privada fica só com você. Para baixar e restaurar, use o painel do
+> Supabase autenticado como dono do projeto.
 
 3. Abra o **Connect** do projeto (ou **Settings → API Keys**) e copie:
    - **Project URL** (ex.: `https://abcd.supabase.co`, sem `/rest/v1/`);
@@ -48,7 +57,7 @@ using (
 
 Use a **publishable key**, nunca a `service_role`: a chave fica dentro do
 instalador e pode ser extraída. As policies acima limitam o que ela consegue
-fazer.
+fazer: gravar e consultar dumps apenas na pasta `sistema_estetica`.
 
 ## 2. Configuração no app (para a cliente)
 
@@ -138,15 +147,45 @@ dumps locais em `%LOCALAPPDATA%\SistemaEstetica\backups`.
 
 ## 3. Restaurar
 
-Baixe o `.dump` do bucket (Storage → `backups` → `sistema_estetica` →
-`<id-da-maquina>`) e, com o app **fechado**, rode no Prompt de Comando:
+### Forma recomendada: pelo próprio sistema
+
+1. Baixe o `.dump` do bucket (Storage → `backups` → `sistema_estetica` →
+   `<id-da-maquina>`) ou pegue um dos dumps locais em
+   `%LOCALAPPDATA%\SistemaEstetica\backups`.
+2. Com o sistema **aberto**, use o menu **Arquivo → Restaurar backup...**
+   (ou `Ctrl+Shift+R`).
+3. Selecione o arquivo e confirme.
+
+O app faz, nessa ordem:
+
+- gera um dump de segurança dos dados atuais antes de mexer em nada;
+- para o backend para liberar as conexões com o banco;
+- roda o `pg_restore` usando a senha salva, sem pedir senha para ninguém;
+- ajusta o dono do banco, reinicia o backend e recarrega a janela.
+
+Não é preciso fechar o app nem saber a senha do Postgres. O procedimento antigo
+mandava fechar o app e rodar `pg_restore` na mão, mas ao fechar o app o
+`shutdown()` desliga o Postgres e o comando não conecta na porta 5433.
+
+### Plano B: restauração manual
+
+Se precisar fazer na mão, com o app **fechado** inicie o Postgres e rode os
+comandos (substitua `<instalação>` pela pasta escolhida no instalador):
 
 ```bat
-"<pasta de instalação>\resources\java\postgresql\bin\pg_restore.exe" -h 127.0.0.1 -p 5433 -U postgres -d sistema_estetica NomeDoArquivo.dump
+"<instalação>\resources\java\postgresql\bin\pg_ctl.exe" -D "%LOCALAPPDATA%\SistemaEstetica\postgresql\data" -l "%LOCALAPPDATA%\SistemaEstetica\postgresql\postgres.log" -o "-p 5433 -h 127.0.0.1" -w start
 ```
 
-A pasta de instalação é a que você escolheu no instalador. Se preferir, use
-qualquer `pg_restore.exe` do PostgreSQL 18. A senha pedida é a senha do usuário
-`postgres` criada pelo próprio app (a mesma usada internamente para o dump).
+```bat
+"<instalação>\resources\java\postgresql\bin\pg_restore.exe" -h 127.0.0.1 -p 5433 -U postgres -d postgres -C --clean --if-exists --exit-on-error "C:\backup\arquivo.dump"
+```
 
-Se o banco estiver vazio, use `-C` para recriá-lo.
+```bat
+"<instalação>\resources\java\postgresql\bin\pg_ctl.exe" -D "%LOCALAPPDATA%\SistemaEstetica\postgresql\data" -m fast -w stop
+```
+
+O `-C` recria o banco, por isso a conexão é com `-d postgres` — conectar em
+`-d sistema_estetica` falha, porque é o banco que será apagado. A senha pedida
+é a do usuário `postgres`, gerada aleatoriamente na primeira instalação e
+guardada criptografada em `database-credentials.json`; ela não é exibida em
+nenhum lugar. Por isso o menu do app é a forma recomendada.
