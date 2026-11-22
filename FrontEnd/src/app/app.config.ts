@@ -10,6 +10,7 @@ import localePt from '@angular/common/locales/pt';
 
 import { authInterceptor } from './interceptors/auth.interceptor';
 import { PopupErrorHandler } from './services/notificacao/error-popup.service';
+import { provideNgxMask } from 'ngx-mask';
 
 registerLocaleData(localePt, 'pt-BR');
 
@@ -22,6 +23,12 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([authInterceptor])
     ),
-    { provide: LOCALE_ID, useValue: 'pt-BR' }
+    { provide: LOCALE_ID, useValue: 'pt-BR' },
+    provideNgxMask({
+      dropSpecialCharacters: true,
+      validation: false,
+      thousandSeparator: '.',
+      decimalMarker: ','
+    })
   ]
 };

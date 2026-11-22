@@ -22,7 +22,22 @@
                         }
                     </label>
 
-                   @if (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type === 'date') {
+                   @if (field.mask) {
+                    <input
+                        type="text"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [mask]="field.mask"
+                        [prefix]="field.prefix || ''"
+                        [readOnly]="field.readonly === true"
+                        [disabled]="field.readonly === true"
+                        [attr.tabindex]="field.readonly ? -1 : null"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.bg-gray-100]="field.readonly"
+                        [class.cursor-not-allowed]="field.readonly" />
+                    }
+
+                    @if (!field.mask && (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type === 'date')) {
                     <input
                         [type]="field.type"
                         [formControlName]="field.name"

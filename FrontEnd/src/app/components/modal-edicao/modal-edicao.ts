@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxMaskDirective } from 'ngx-mask';
 import { ModalField } from '../modal-cadastro/modal-cadastro';
 import { ModalCores } from '../modal-cores/modal-cores';
 
@@ -9,6 +10,7 @@ import { ModalCores } from '../modal-cores/modal-cores';
   imports: [
     ReactiveFormsModule,
     MatIconModule,
+    NgxMaskDirective,
     ModalCores
   ],
   templateUrl: './modal-edicao.html',

@@ -39,19 +39,20 @@ export class Cliente implements OnInit {
 
   columns = [
     { title: 'Nome', field: 'nome' },
+    { title: 'CPF', field: 'cpf', mask: '000.000.000-00' },
     { title: 'E-mail', field: 'email' },
-    { title: 'Telefone', field: 'telefone' },
+    { title: 'Telefone', field: 'telefone', mask: '(00) 00000-0000' },
     { title: 'Cidade', field: 'cidade' },
     { title: 'Estado', field: 'estado' }
   ];
 
   clientFields: ModalField[] = [
-    { name: 'cpf', label: 'CPF', type: 'text', required: true },
+    { name: 'cpf', label: 'CPF', type: 'text', required: true, mask: '000.000.000-00' },
     { name: 'dataNasc', label: 'Data de Nascimento', type: 'date' },
     { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
     { name: 'email', label: 'E-mail', type: 'email', required: true, colSpan: 2 },
-    { name: 'cep', label: 'CEP', type: 'text' },
-    { name: 'telefone', label: 'Telefone', type: 'text', required: true },
+    { name: 'cep', label: 'CEP', type: 'text', mask: '00000-000' },
+    { name: 'telefone', label: 'Telefone', type: 'text', required: true, mask: '(00) 00000-0000' },
     { name: 'logradouro', label: 'Logradouro', type: 'text' },
     { name: 'numero', label: 'Número', type: 'number' },
     { name: 'cidade', label: 'Cidade', type: 'text' },

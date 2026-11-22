@@ -32,12 +32,19 @@
                         
                     </label>
 
-                    @if (
+                    @if (field.mask) {
+                    <input type="text" [formControlName]="field.name" [placeholder]="field.placeholder || ''"
+                        [mask]="field.mask"
+                        [prefix]="field.prefix || ''"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs bg-gray-100 text-gray-600 cursor-default outline-none" />
+                    }
+
+                    @if (!field.mask && (
                     field.type === 'text' ||
                     field.type === 'email' ||
                     field.type === 'number' ||
                     field.type === 'date'
-                    ) {
+                    )) {
 
                     <input [type]="field.type" [formControlName]="field.name" [placeholder]="field.placeholder || ''" class="w-full h-8 px-2 border border-gray-300 rounded text-xs bg-gray-100 text-gray-600 cursor-default outline-none" />
                     }

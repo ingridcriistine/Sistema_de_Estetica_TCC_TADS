@@ -3,6 +3,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { ModalExclusao } from '../modal-exclusao/modal-exclusao';
 import { ChangeDetectorRef } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
+import { NgxMaskPipe } from 'ngx-mask';
 
 export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime' | 'boolean';
 
@@ -11,6 +12,7 @@ export interface TableColumn {
   field: string;
   type?: TableColumnType;
   sortable?: boolean;
+  mask?: string;
   displayConfig?: {
     labelField?: string;
     colorField?: string;
@@ -19,7 +21,7 @@ export interface TableColumn {
 
 @Component({
   selector: 'app-table',
-  imports: [MatIconModule, ModalExclusao, CurrencyPipe, DatePipe],
+  imports: [MatIconModule, ModalExclusao, CurrencyPipe, DatePipe, NgxMaskPipe],
   templateUrl: './table.html',
   styleUrl: './table.css',
 })

@@ -275,7 +275,7 @@ export class Produtos {
         this.fecharModalAdicionarProduto();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Erro ao cadastrar produto.');
+        mostrarErro(erro);
       }
     });
   }
@@ -288,7 +288,7 @@ export class Produtos {
         this.fecharModalAdicionarTipo();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Não foi possível cadastrar o tipo.');
+        mostrarErro(erro);
       }
     });
   }
@@ -307,7 +307,7 @@ export class Produtos {
         this.fecharModalEdicaoProduto();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Erro ao editar produto.');
+        mostrarErro(erro);
       }
     });
   }
@@ -319,7 +319,7 @@ export class Produtos {
         this.carregarProdutos();
       },
       error: (erro) => {
-        mostrarErro(erro, 'Erro ao excluir produto.');
+        mostrarErro(erro);
       }
     });
   }

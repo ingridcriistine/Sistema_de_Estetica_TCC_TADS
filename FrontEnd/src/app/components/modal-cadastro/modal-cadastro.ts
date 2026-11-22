@@ -2,6 +2,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { NgxMaskDirective } from 'ngx-mask';
 import { ModalCores } from '../modal-cores/modal-cores';
 import { ViaCepService } from '../../services/via-cep/via-cep.service';
 
@@ -17,11 +18,13 @@ export interface ModalField {
   }[];
   colSpan?: 1 | 2;
   readonly?: boolean;
+  mask?: string;
+  prefix?: string;
 }
 
 @Component({
   selector: 'app-modal-cadastro',
-  imports: [ReactiveFormsModule, MatIconModule, ModalCores],
+  imports: [ReactiveFormsModule, MatIconModule, NgxMaskDirective, ModalCores],
   templateUrl: './modal-cadastro.html',
   styleUrl: './modal-cadastro.css',
 })
