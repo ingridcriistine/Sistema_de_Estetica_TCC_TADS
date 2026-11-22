@@ -40,7 +40,13 @@ export class AgendaMes {
   }
 
   getAgendamentos(data: Date): AgendaResponseDTO[] {
-    return this.agendamentos.filter(agendamento => this.mesmoDia(agendamento.data, data));
+    return this.agendamentos
+        .filter(agendamento => {
+            return this.mesmoDia(agendamento.data, data);
+        })
+        .sort((a, b) =>
+            a.horaInicio.localeCompare(b.horaInicio)
+        );
   }
 
   mesmoDia(dataAgendamento: string, dataComparacao: Date): boolean {
