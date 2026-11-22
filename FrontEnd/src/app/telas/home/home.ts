@@ -12,6 +12,7 @@ import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
 import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
 import { EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
 import { mostrarErro } from '../../services/notificacao/error-popup.service';
+import { avaliarEstoque } from '../../utils/alertas-estoque';
 
 interface AgendamentoHoje {
   id: number;
@@ -173,58 +174,36 @@ export class Home implements OnInit {
     produtos: EstoqueResumoResponseDTO[]
   ): AlertaEstoque[] {
 
-    const hoje = new Date();
-    hoje.setHours(0, 0, 0, 0);
-
-    const limiteVencimento = new Date(hoje);
-    limiteVencimento.setDate(limiteVencimento.getDate() + 30);
-
     const alertas: AlertaEstoque[] = [];
 
     produtos.forEach(produto => {
 
-      const estoqueBaixo =
-        produto.quantidadeTotal <= produto.estoqueMin;
-
-      let vencido = false;
-      let proximoVencimento = false;
-      let dataFormatada = '';
-
-      if (produto.proximoVencimento) {
-        const data = new Date(
-          `${produto.proximoVencimento}T00:00:00`
-        );
-
-        vencido = data < hoje;
-        proximoVencimento = data >= hoje && data <= limiteVencimento;
-
-        dataFormatada = data.toLocaleDateString('pt-BR');
-      }
+      const status = avaliarEstoque(produto);
 
       // Ignora produtos sem alertas
-      if (!estoqueBaixo && !vencido && !proximoVencimento) {
+      if (!status.temAlerta) {
         return;
       }
 
       const mensagens: string[] = [];
 
-      if (estoqueBaixo) {
+      if (status.estoqueBaixo) {
         mensagens.push(
           `Restam ${produto.quantidadeTotal} unidades (mínimo: ${produto.estoqueMin})`
         );
       }
 
-      if (vencido) {
-        mensagens.push(`Produto vencido em ${dataFormatada}`);
-      } else if (proximoVencimento) {
-        mensagens.push(`Vence em ${dataFormatada}`);
+      if (status.statusValidade === 'vencido') {
+        mensagens.push(`Produto vencido em ${status.dataValidadeFormatada}`);
+      } else if (status.statusValidade === 'proximo') {
+        mensagens.push(`Vence em ${status.dataValidadeFormatada}`);
       }
 
       let tipo: AlertaEstoque['tipo'] = 'quantidade';
 
-      if (estoqueBaixo && (vencido || proximoVencimento)) {
+      if (status.estoqueBaixo && status.statusValidade !== 'ok') {
         tipo = 'ambos';
-      } else if (vencido || proximoVencimento) {
+      } else if (status.statusValidade !== 'ok') {
         tipo = 'vencimento';
       }
 
