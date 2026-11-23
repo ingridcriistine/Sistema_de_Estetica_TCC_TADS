@@ -16,15 +16,9 @@ export class Menu {
   constructor(private router: Router, private authService: AuthService,) { }
 
   menuPerfilAberto = false;
-  modalPerfilAberto = false;
 
   alternarMenuPerfil(): void {
     this.menuPerfilAberto = !this.menuPerfilAberto;
-  }
-
-  abrirModalPerfil(): void {
-    this.menuPerfilAberto = false;
-    this.modalPerfilAberto = true;
   }
 
   sair(): void {
