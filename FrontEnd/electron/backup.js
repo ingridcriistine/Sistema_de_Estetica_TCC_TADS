@@ -10,6 +10,13 @@ const defaults = require('./backup-defaults');
 
 const execFileAsync = promisify(execFile);
 
+// O renderer tem um mostrarErro próprio; aqui no processo principal ele não
+// existe, então esta versão só registra o problema no console.
+function mostrarErro(contexto, detalhe) {
+  const mensagem = detalhe ? `${contexto} ${detalhe}` : String(contexto);
+  console.error('[backup]', mensagem);
+}
+
 const CONFIG_FILE = 'backup-config.json';
 const INSTALL_ID_FILE = 'install-id.json';
 const DEFAULT_RETENTION = 5;
@@ -220,6 +227,7 @@ function stopScheduler() {
 module.exports = {
   loadConfig,
   runBackup,
+  createDump,
   startScheduler,
   stopScheduler
 };

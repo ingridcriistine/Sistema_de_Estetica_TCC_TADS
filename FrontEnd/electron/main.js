@@ -1,5 +1,11 @@
 
-const { app, BrowserWindow, dialog, safeStorage } = require('electron');
+const {
+  app,
+  BrowserWindow,
+  dialog,
+  Menu,
+  safeStorage
+} = require('electron');
 
 const path = require('path');
 const fs = require('fs');
@@ -14,10 +20,32 @@ const execFileAsync = promisify(execFile);
 
 let backendProcess = null;
 let mainWindow = null;
+let progressWindow = null;
 let postgresStarted = false;
 let isQuitting = false;
+let credentials = null;
+let backupConfig = null;
 let backupRunner = null;
+let backupInFlight = null;
 let shutdownPromise = null;
+let isRestoring = false;
+
+// O mostrarErro do Angular vive no renderer; no processo principal ele não
+// existe, então as chamadas abaixo precisam desta implementação local.
+function mostrarErro(contexto, detalhe) {
+  const mensagem = detalhe ? `${contexto}\n\n${detalhe}` : String(contexto);
+  console.error('[Sistema de Estética]', mensagem);
+
+  if (app.isReady() && !isQuitting) {
+    dialog.showErrorBox('Sistema de Estética', mensagem.slice(0, 1000));
+  }
+}
+
+function getIconPath() {
+  return app.isPackaged
+    ? path.join(process.resourcesPath, 'icon.ico')
+    : path.join(__dirname, 'icon.ico');
+}
 
 const PORT = 8080;
 const POSTGRES_PORT = 5433;
@@ -73,6 +101,7 @@ function getPostgresPaths() {
     pgCtl: path.join(bin, 'pg_ctl.exe'),
     psql: path.join(bin, 'psql.exe'),
     pgDump: path.join(bin, 'pg_dump.exe'),
+    pgRestore: path.join(bin, 'pg_restore.exe'),
     dataDir,
     logPath: path.join(
       app.getPath('userData'),
@@ -343,6 +372,11 @@ async function startPostgres() {
 async function configureDatabase(credentials) {
   const pg = getPostgresPaths();
 
+  // ensurePostgres() devolve `password` (senha da app); o objeto salvo em disco
+  // usa `appPassword`. Aceitar os dois evita trocar a senha por "undefined"
+  // quando o restore chama esta função com as credenciais globais.
+  const appPassword = credentials.appPassword || credentials.password;
+
   const environment = {
     ...process.env,
     PGPASSWORD: credentials.adminPassword
@@ -356,10 +390,10 @@ async function configureDatabase(credentials) {
         WHERE rolname = '${DB_USERNAME}'
       ) THEN
         CREATE ROLE ${DB_USERNAME} LOGIN
-        PASSWORD '${credentials.appPassword}';
+        PASSWORD '${appPassword}';
       ELSE
         ALTER ROLE ${DB_USERNAME} WITH LOGIN
-        PASSWORD '${credentials.appPassword}';
+        PASSWORD '${appPassword}';
       END IF;
     END
     $$;
@@ -488,6 +522,7 @@ async function ensurePostgres() {
   return {
     username: DB_USERNAME,
     password: credentials.appPassword,
+    appPassword: credentials.appPassword,
     adminPassword: credentials.adminPassword
   };
 }
@@ -598,6 +633,38 @@ function startBackend(credentials) {
   return backendProcess;
 }
 
+function stopBackend() {
+  if (!backendProcess || backendProcess.exitCode !== null) {
+    backendProcess = null;
+    return Promise.resolve();
+  }
+
+  const processo = backendProcess;
+
+  return new Promise((resolve) => {
+    let finalizado = false;
+    const timer = setTimeout(finish, 5000);
+
+    function finish() {
+      if (finalizado) return;
+      finalizado = true;
+      clearTimeout(timer);
+      processo.removeListener('exit', finish);
+      resolve();
+    }
+
+    processo.once('exit', finish);
+    processo.kill();
+  }).then(() => {
+    backendProcess = null;
+  });
+}
+
+async function restartBackend() {
+  const processo = startBackend(credentials);
+  await waitForBackend(processo);
+}
+
 function waitForBackend(processo, timeout = 60000) {
   return new Promise((resolve, reject) => {
     let finished = false;
@@ -659,27 +726,8 @@ function waitForBackend(processo, timeout = 60000) {
   });
 }
 
-function createWindow() {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.focus();
-    return;
-  }
-
-  const iconPath = app.isPackaged
-    ? path.join(process.resourcesPath, 'icon.ico')
-    : path.join(__dirname, 'icon.ico');
-
-  mainWindow = new BrowserWindow({
-    width: 1280,
-    height: 800,
-    icon: iconPath,
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false
-    }
-  });
-
-  const frontendPath = app.isPackaged
+function getFrontendPath() {
+  return app.isPackaged
     ? path.join(
       app.getAppPath(),
       'dist',
@@ -687,16 +735,283 @@ function createWindow() {
       'browser',
       'index.html'
     )
-    : path.join(
-      __dirname,
-      '../dist/FrontEnd/browser/index.html'
-    );
+    : path.join(__dirname, '../dist/FrontEnd/browser/index.html');
+}
 
-  mainWindow.loadFile(frontendPath);
+function createWindow() {
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.focus();
+    return;
+  }
+
+  mainWindow = new BrowserWindow({
+    width: 1280,
+    height: 800,
+    icon: getIconPath(),
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false
+    }
+  });
+
+  mainWindow.loadFile(getFrontendPath());
 
   mainWindow.on('closed', () => {
     mainWindow = null;
   });
+}
+
+// ---------- janela de progresso ----------
+
+function escapeHtml(texto) {
+  return String(texto).replace(/[&<>"']/g, (caractere) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[caractere]);
+}
+
+let progressMessage = '';
+
+function setProgress(mensagem) {
+  progressMessage = mensagem;
+
+  if (!progressWindow || progressWindow.isDestroyed()) return;
+
+  progressWindow.webContents
+    .executeJavaScript(
+      `var el = document.getElementById('msg'); ` +
+        `if (el) el.textContent = ${JSON.stringify(mensagem)};`
+    )
+    .catch(() => {});
+}
+
+function showProgress(titulo, mensagem) {
+  progressMessage = mensagem;
+
+  if (progressWindow && !progressWindow.isDestroyed()) {
+    setProgress(mensagem);
+    return;
+  }
+
+  const html = `<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>${escapeHtml(titulo)}</title>
+<style>
+  body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 26px 28px;
+         color: #263238; background: #fafafa; }
+  h2 { margin: 0 0 12px; font-size: 17px; }
+  #msg { font-size: 13px; color: #546e7a; }
+</style>
+</head>
+<body>
+  <h2>${escapeHtml(titulo)}</h2>
+  <div id="msg">${escapeHtml(mensagem)}</div>
+</body>
+</html>`;
+
+  progressWindow = new BrowserWindow({
+    width: 440,
+    height: 170,
+    resizable: false,
+    minimizable: false,
+    maximizable: false,
+    icon: getIconPath(),
+    parent: mainWindow && !mainWindow.isDestroyed() ? mainWindow : undefined,
+    webPreferences: { nodeIntegration: false, contextIsolation: true }
+  });
+
+  progressWindow.setMenu(null);
+  progressWindow.on('closed', () => {
+    progressWindow = null;
+  });
+  progressWindow.webContents.once('did-finish-load', () => {
+    setProgress(progressMessage);
+  });
+  progressWindow.loadURL(
+    'data:text/html;charset=utf-8,' + encodeURIComponent(html)
+  );
+}
+
+function closeProgress() {
+  if (progressWindow && !progressWindow.isDestroyed()) {
+    progressWindow.close();
+  }
+  progressWindow = null;
+}
+
+// ---------- restaurar backup ----------
+
+async function restoreBackup() {
+  if (isRestoring || isQuitting || !credentials) return;
+
+  isRestoring = true;
+  setMenuState();
+
+  try {
+    const selecao = await dialog.showOpenDialog(mainWindow, {
+      title: 'Selecionar backup para restaurar',
+      filters: [{ name: 'Backup do banco (.dump)', extensions: ['dump'] }],
+      properties: ['openFile']
+    });
+
+    if (selecao.canceled || !selecao.filePaths.length) return;
+    const dumpPath = selecao.filePaths[0];
+
+    const confirmacao = await dialog.showMessageBox(mainWindow, {
+      type: 'warning',
+      buttons: ['Cancelar', 'Restaurar'],
+      defaultId: 0,
+      cancelId: 0,
+      title: 'Restaurar backup',
+      message: 'Restaurar este backup vai APAGAR todos os dados atuais do sistema.',
+      detail:
+        'Antes de restaurar, será gerado automaticamente um backup de segurança ' +
+        'dos dados atuais. Deseja continuar?'
+    });
+
+    if (confirmacao.response !== 1) return;
+
+    const pg = getPostgresPaths();
+
+    if (!fs.existsSync(pg.pgRestore)) {
+      throw new Error(
+        `pg_restore.exe não encontrado em ${pg.pgRestore}. Verifique a pasta runtime\\postgresql\\bin.`
+      );
+    }
+
+    showProgress('Restaurando backup', 'Preparando o banco de dados...');
+
+    backup.stopScheduler();
+
+    if (backupInFlight) {
+      setProgress('Aguardando o backup em andamento terminar...');
+      await backupInFlight;
+    }
+
+    await stopBackend();
+
+    setProgress('Gerando backup de segurança dos dados atuais...');
+    await backup.createDump({
+      pg,
+      port: POSTGRES_PORT,
+      dbName: DB_NAME,
+      adminPassword: credentials.adminPassword,
+      userData: app.getPath('userData')
+    });
+
+    setProgress('Restaurando o backup selecionado...');
+    await execFileAsync(
+      pg.pgRestore,
+      [
+        '-h', '127.0.0.1',
+        '-p', String(POSTGRES_PORT),
+        '-U', 'postgres',
+        '-d', 'postgres',
+        '-C',
+        '--clean',
+        '--if-exists',
+        '--exit-on-error',
+        dumpPath
+      ],
+      {
+        env: { ...process.env, PGPASSWORD: credentials.adminPassword },
+        windowsHide: true,
+        maxBuffer: 10 * 1024 * 1024
+      }
+    );
+
+    setProgress('Ajustando o banco e reiniciando o sistema...');
+    await configureDatabase(credentials);
+    await restartBackend();
+
+    if (mainWindow && !mainWindow.isDestroyed()) {
+      mainWindow.loadFile(getFrontendPath());
+    }
+
+    closeProgress();
+
+    await dialog.showMessageBox(mainWindow, {
+      type: 'info',
+      title: 'Backup restaurado',
+      message: 'O backup foi restaurado com sucesso.',
+      buttons: ['OK']
+    });
+  } catch (error) {
+    closeProgress();
+
+    dialog.showErrorBox(
+      'Não foi possível restaurar o backup',
+      error.message || String(error)
+    );
+
+    if (!backendProcess) {
+      try {
+        await restartBackend();
+      } catch (restartError) {
+        mostrarErro(
+          'O backend não voltou a rodar após a falha no restore:',
+          restartError.message
+        );
+      }
+    }
+  } finally {
+    if (backupConfig && backupConfig.configured && backupRunner) {
+      backup.startScheduler(backupConfig.intervalMinutes, backupRunner);
+    }
+
+    isRestoring = false;
+    setMenuState();
+  }
+}
+
+// ---------- menu ----------
+
+function setMenuState() {
+  const menu = Menu.getApplicationMenu();
+  if (!menu) return;
+
+  const restoreItem = menu.getMenuItemById('restore');
+  if (restoreItem) {
+    restoreItem.enabled = !!credentials && !isRestoring && !isQuitting;
+  }
+}
+
+function buildAppMenu() {
+  const template = [
+    {
+      label: 'Arquivo',
+      submenu: [
+        {
+          id: 'restore',
+          label: 'Restaurar backup...',
+          accelerator: 'Ctrl+Shift+R',
+          click: () => {
+            void restoreBackup();
+          }
+        },
+        { type: 'separator' },
+        { label: 'Sair', click: () => app.quit() }
+      ]
+    }
+  ];
+
+  if (!app.isPackaged) {
+    template.push({
+      label: 'Desenvolvimento',
+      submenu: [
+        { role: 'reload', label: 'Recarregar' },
+        { role: 'toggleDevTools', label: 'Ferramentas do desenvolvedor' }
+      ]
+    });
+  }
+
+  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+  setMenuState();
 }
 
 async function shutdown() {
@@ -734,7 +1049,7 @@ if (gotSingleInstanceLock) {
       await checkPort(PORT);
 
       console.log('Preparando banco de dados...');
-      const credentials = await ensurePostgres();
+      credentials = await ensurePostgres();
 
       console.log('Iniciando Spring Boot...');
       const processo = startBackend(credentials);
@@ -744,7 +1059,6 @@ if (gotSingleInstanceLock) {
       console.log('Sistema disponível!');
       createWindow();
 
-      let backupConfig;
       try {
         backupConfig = backup.loadConfig(app.getPath('userData'));
       } catch (error) {
@@ -752,15 +1066,24 @@ if (gotSingleInstanceLock) {
         backupConfig = { configured: false };
       }
 
-      backupRunner = () =>
-        backup.runBackup({
-          config: backupConfig,
-          pg: getPostgresPaths(),
-          port: POSTGRES_PORT,
-          dbName: DB_NAME,
-          adminPassword: credentials.adminPassword,
-          userData: app.getPath('userData')
-        });
+      backupRunner = () => {
+        if (!backupInFlight) {
+          backupInFlight = backup
+            .runBackup({
+              config: backupConfig,
+              pg: getPostgresPaths(),
+              port: POSTGRES_PORT,
+              dbName: DB_NAME,
+              adminPassword: credentials.adminPassword,
+              userData: app.getPath('userData')
+            })
+            .finally(() => {
+              backupInFlight = null;
+            });
+        }
+
+        return backupInFlight;
+      };
 
       if (backupConfig.configured) {
         backup.startScheduler(backupConfig.intervalMinutes, backupRunner);
@@ -769,8 +1092,10 @@ if (gotSingleInstanceLock) {
           void backupRunner();
         }
       }
+
+      buildAppMenu();
     } catch (error) {
-      mostrarErro(error);
+      console.error('[Sistema de Estética] falha na inicialização:', error);
 
       await shutdown();
 
@@ -789,6 +1114,7 @@ if (gotSingleInstanceLock) {
 
     event.preventDefault();
     isQuitting = true;
+    setMenuState();
 
     shutdown().finally(() => {
       app.quit();

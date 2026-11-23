@@ -188,6 +188,13 @@ Instale em outro PC, abra o app e entre com o admin. Num banco novo ele é criad
 
 ---
 
+## Restaurar backup no PC da cliente
+
+Com o sistema aberto: **Arquivo → Restaurar backup...** (ou `Ctrl+Shift+R`),
+escolha o `.dump` e confirme. O app gera um dump de segurança, desliga o
+backend, restaura usando a senha salva e reinicia sozinho. Detalhes e plano B
+manual em `FrontEnd/BACKUP.md`.
+
 ## Login inicial
 
 ```
