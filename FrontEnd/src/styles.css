@@ -4,6 +4,11 @@
 html, body { height: 100%; }
 body { margin: 0; font-family: 'Poppins', "Helvetica Neue", sans-serif; }
 
+button, a,select, [role="button"], label[for] 
+{
+    cursor: pointer;
+}
+
 .select-scroll {
     background-color: white !important;
     max-height: 200px !important;
