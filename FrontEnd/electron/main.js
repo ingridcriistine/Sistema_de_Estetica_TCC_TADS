@@ -747,6 +747,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
+    fullscreen: true,
     icon: getIconPath(),
     webPreferences: {
       contextIsolation: true,
@@ -993,6 +994,12 @@ function buildAppMenu() {
           click: () => {
             void restoreBackup();
           }
+        },
+        { type: 'separator' },
+        {
+          role: 'togglefullscreen',
+          label: 'Alternar tela cheia',
+          accelerator: 'F11'
         },
         { type: 'separator' },
         { label: 'Sair', click: () => app.quit() }
