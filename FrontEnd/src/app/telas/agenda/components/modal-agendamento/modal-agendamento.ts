@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 
+import { SelectPesquisa, SelectPesquisaOption } from '../../../../components/select-pesquisa/select-pesquisa';
+
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
 import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
@@ -27,7 +29,8 @@ interface Sessao {
     CommonModule,
     ReactiveFormsModule,
     MatIconModule,
-    NgxMaskDirective
+    NgxMaskDirective,
+    SelectPesquisa
   ],
   templateUrl: './modal-agendamento.html',
   styleUrl: './modal-agendamento.css'
@@ -54,13 +57,27 @@ export class ModalAgendamento implements OnInit {
   servicos: ServicoResponseDTO[] = [];
   servicoSelecionado: ServicoResponseDTO | null = null;
 
+  get opcoesClientes(): SelectPesquisaOption[] {
+    return this.clientes.map(cliente => ({
+      label: cliente.nome,
+      value: cliente.idCliente
+    }));
+  }
+
+  get opcoesServicos(): SelectPesquisaOption[] {
+    return this.servicos.map(servico => ({
+      label: servico.nome,
+      value: servico.idServico
+    }));
+  }
+
   tentouSalvar = false;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
     idServico: new FormControl<number | null>(null, Validators.required),
 
-    descricao: new FormControl('', Validators.required),
+    descricao: new FormControl(''),
 
     data: new FormControl('', Validators.required),
     horaInicio: new FormControl('', Validators.required),
@@ -244,7 +261,6 @@ export class ModalAgendamento implements OnInit {
       const camposObrigatorios = [
         'idCliente',
         'idServico',
-        'descricao',
         'data',
         'horaInicio',
         'horaFim'
@@ -291,13 +307,11 @@ export class ModalAgendamento implements OnInit {
     if (this.tipoAgendamento === 'pacote') {
       this.form.controls.idCliente.markAsTouched();
       this.form.controls.idServico.markAsTouched();
-      this.form.controls.descricao.markAsTouched();
       this.form.controls.quantidadeSessoes.markAsTouched();
 
       if (
         this.form.controls.idCliente.invalid ||
         this.form.controls.idServico.invalid ||
-        this.form.controls.descricao.invalid ||
         this.form.controls.quantidadeSessoes.invalid
       ) {
         this.abaAtual = 'informacoes';

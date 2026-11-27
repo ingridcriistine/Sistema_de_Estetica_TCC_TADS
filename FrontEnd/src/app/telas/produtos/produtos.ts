@@ -94,7 +94,7 @@ export class Produtos {
 
   tipoColumns: TableColumn[] = [
     {
-      title: 'Descrição do Tipo',
+      title: 'Descrição do tipo',
       field: 'descricao'
     },
     {
@@ -133,7 +133,6 @@ export class Produtos {
       name: 'descricao',
       label: 'Descrição',
       type: 'textarea',
-      required: true,
       colSpan: 2
     }
   ];

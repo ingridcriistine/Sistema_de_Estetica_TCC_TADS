@@ -5,6 +5,8 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 
+import { SelectPesquisa, SelectPesquisaOption } from '../../../../components/select-pesquisa/select-pesquisa';
+
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { AgendaResponseDTO } from '../../../../models/agenda/agenda-response.dto';
 
@@ -19,7 +21,7 @@ import { mostrarErro } from '../../../../services/notificacao/error-popup.servic
 @Component({
   selector: 'app-modal-editar-agendamento',
   standalone: true,
-  imports: [ReactiveFormsModule, MatIconModule, DatePipe, CurrencyPipe, NgxMaskDirective],
+  imports: [ReactiveFormsModule, MatIconModule, DatePipe, CurrencyPipe, NgxMaskDirective, SelectPesquisa],
   templateUrl: './modal-editar-agendamento.html',
   styleUrl: './modal-editar-agendamento.css'
 })
@@ -42,6 +44,20 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   servicoSelecionado: ServicoResponseDTO | null = null;
   sessoesPacote: AgendaResponseDTO[] = [];
+
+  get opcoesClientes(): SelectPesquisaOption[] {
+    return this.clientes.map(cliente => ({
+      label: cliente.nome,
+      value: cliente.idCliente
+    }));
+  }
+
+  get opcoesServicos(): SelectPesquisaOption[] {
+    return this.servicos.map(servico => ({
+      label: servico.nome,
+      value: servico.idServico
+    }));
+  }
 
   abaAtiva: 'informacoes' | 'sessoes' = 'informacoes';
 

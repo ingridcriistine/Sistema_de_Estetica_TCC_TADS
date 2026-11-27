@@ -1,0 +1,41 @@
+<div class="relative select-pesquisa">
+    <button type="button" (click)="alternar()" [disabled]="disabled"
+        class="w-full h-8 px-2 bg-white border rounded text-xs outline-none flex items-center justify-between cursor-pointer"
+        [class.border-red-500]="invalid" [class.border-gray-300]="!invalid" [class.opacity-60]="disabled"
+        [class.cursor-not-allowed]="disabled">
+
+        <span class="truncate"
+            [class.text-gray-400]="valor === null || valor === undefined || valor === ''">
+            {{ labelSelecionado }}
+        </span>
+
+        <mat-icon class="!text-[18px] !w-[18px] !h-[18px] text-gray-500">expand_more</mat-icon>
+    </button>
+
+    @if (aberto) {
+    <div class="absolute left-0 right-0 z-[60] mt-1 bg-white border border-gray-300 rounded shadow-lg">
+        <div class="p-2 border-b border-gray-100">
+            <input type="text" [placeholder]="searchPlaceholder" [value]="termo"
+                (input)="termo = $any($event.target).value" (keydown.enter)="$event.preventDefault()"
+                class="w-full h-7 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500" />
+        </div>
+
+        <div class="max-h-48 overflow-auto py-1">
+            <button type="button" (click)="selecionar(null)"
+                class="w-full px-3 py-1.5 text-left text-xs text-gray-500 hover:bg-gray-50 cursor-pointer">
+                {{ placeholder }}
+            </button>
+
+            @for (opcao of opcoesFiltradas; track $index) {
+            <button type="button" (click)="selecionar(opcao.value)"
+                class="w-full px-3 py-1.5 text-left text-xs hover:bg-gray-50 cursor-pointer"
+                [class.opcao-selecionada]="valoresIguais(opcao.value, valor)">
+                {{ opcao.label }}
+            </button>
+            } @empty {
+            <p class="px-3 py-2 text-xs text-gray-500">Nenhum resultado encontrado.</p>
+            }
+        </div>
+    </div>
+    }
+</div>

@@ -134,12 +134,6 @@ public class ServicoService {
             );
         }
 
-        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
-            throw new IllegalArgumentException(
-                "A descrição do serviço é obrigatória."
-            );
-        }
-
         if (dto.getPreco() == null ||
             dto.getPreco().compareTo(BigDecimal.ZERO) < 0) {
             throw new IllegalArgumentException(

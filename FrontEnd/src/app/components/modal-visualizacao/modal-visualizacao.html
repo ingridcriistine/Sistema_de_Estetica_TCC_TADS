@@ -36,6 +36,8 @@
                     <input type="text" [formControlName]="field.name" [placeholder]="field.placeholder || ''"
                         [mask]="field.mask"
                         [prefix]="field.prefix || ''"
+                        [thousandSeparator]="field.thousandSeparator || '.'"
+                        [decimalMarker]="field.decimalMarker || ','"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs bg-gray-100 text-gray-600 cursor-default outline-none" />
                     }
 

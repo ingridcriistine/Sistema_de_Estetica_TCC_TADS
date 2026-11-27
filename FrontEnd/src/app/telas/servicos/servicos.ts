@@ -85,7 +85,8 @@ export class Servicos implements OnInit {
     },
     {
       title: 'Preço',
-      field: 'preco'
+      field: 'preco',
+      type: 'currency'
     },
     {
       title: 'Categoria',
@@ -100,13 +101,13 @@ export class Servicos implements OnInit {
 
   columnsCategorias: TableColumn[] = [
     {
+      title: 'Descrição da categoria',
+      field: 'descricao'
+    },
+    {
       title: 'Cor de identificação',
       field: 'cor',
       type: 'color'
-    },
-    {
-      title: 'Descrição',
-      field: 'descricao'
     }
   ];
 
@@ -157,7 +158,15 @@ export class Servicos implements OnInit {
       },
       { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
       { name: 'descricao', label: 'Descrição', type: 'textarea', colSpan: 2 },
-      { name: 'preco', label: 'Preço', type: 'number', required: true, colSpan: 2 }
+      {
+        name: 'preco',
+        label: 'Preço',
+        type: 'number',
+        mask: 'separator.2',
+        prefix: 'R$ ',
+        required: true,
+        colSpan: 2
+      }
     ];
   }
 

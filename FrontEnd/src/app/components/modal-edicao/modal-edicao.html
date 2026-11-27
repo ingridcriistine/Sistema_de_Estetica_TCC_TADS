@@ -29,6 +29,8 @@
                         [placeholder]="field.placeholder || ''"
                         [mask]="field.mask"
                         [prefix]="field.prefix || ''"
+                        [thousandSeparator]="field.thousandSeparator || '.'"
+                        [decimalMarker]="field.decimalMarker || ','"
                         [readOnly]="field.readonly === true"
                         [disabled]="field.readonly === true"
                         [attr.tabindex]="field.readonly ? -1 : null"
@@ -51,18 +53,8 @@
                     }
 
                     @if (field.type === 'select') {
-                    <select [formControlName]="field.name"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option value="">
-                            Selecione
-                        </option>
-
-                        @for (option of field.options; track option.value) {
-                        <option [ngValue]="option.value">
-                            {{ option.label }}
-                        </option>
-                        }
-                    </select>
+                    <app-select-pesquisa [formControlName]="field.name" [options]="field.options || []"
+                        placeholder="Selecione" searchPlaceholder="Pesquisar..."></app-select-pesquisa>
                     }
 
                     @if (field.type === 'textarea') {
