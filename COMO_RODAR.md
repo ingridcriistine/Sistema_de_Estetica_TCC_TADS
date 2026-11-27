@@ -44,6 +44,46 @@ Crie o banco `sistema_estetica` no PostgreSQL na porta **5432**, usuário `postg
 
 Se o PostgreSQL estiver na porta 5433, comente a linha da `#milena` e descomente a da `#ingrid` nesse arquivo.
 
+#### Usando o PostgreSQL 18 instalado no Windows
+
+O serviço `postgresql-x64-18` já vem configurado na porta **5433** com usuário `postgres` e senha `root` (o mesmo do `application.properties`). Antes de subir o backend, **feche o app Electron**: ele usa a porta 5433 com um PostgreSQL próprio e a 8080 com o jar antigo.
+
+Inicie o PostgreSQL 18 (funciona sem administrador):
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe' `
+  -D 'C:\Program Files\PostgreSQL\18\data' `
+  -l "$env:TEMP\pg18.log" `
+  -o '-p 5433 -h 127.0.0.1' -w start
+```
+
+Ou, em um PowerShell **como administrador**:
+
+```powershell
+Start-Service postgresql-x64-18
+```
+
+O banco `sistema_estetica` já existe; se precisar criar:
+
+```powershell
+$env:PGPASSWORD = 'root'
+& 'C:\Program Files\PostgreSQL\18\bin\psql.exe' -h 127.0.0.1 -p 5433 -U postgres -d postgres `
+  -c 'CREATE DATABASE sistema_estetica OWNER postgres;'
+Remove-Item Env:PGPASSWORD
+```
+
+Para desligar depois:
+
+```powershell
+& 'C:\Program Files\PostgreSQL\18\bin\pg_ctl.exe' `
+  -D 'C:\Program Files\PostgreSQL\18\data' -m fast -w stop
+```
+
+> **Atenção:** o Electron também usa 5433 (com um PostgreSQL próprio, em
+> `%LOCALAPPDATA%\SistemaEstetica\postgresql\data`) e 8080. Para alternar para
+> o Modo 2, pare o backend local (`Ctrl+C`) e desligue o PostgreSQL 18 acima.
+> Os dados dos dois bancos são separados — um não apaga o outro.
+
 ### 2. Backend
 
 ```powershell
