@@ -56,31 +56,16 @@
                 <div class="col-span-2">
                     <label class="block text-xs text-gray-700 mb-1">Cliente *</label>
 
-                    <select formControlName="idCliente"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option [ngValue]="null">Selecione o cliente</option>
-
-                        @for (cliente of clientes; track cliente.idCliente) {
-                        <option [ngValue]="cliente.idCliente">
-                            {{ cliente.nome }}
-                        </option>
-                        }
-                    </select>
+                    <app-select-pesquisa formControlName="idCliente" [options]="opcoesClientes"
+                        placeholder="Selecione o cliente"></app-select-pesquisa>
                 </div>
 
                 <div class="col-span-2">
                     <label class="block text-xs text-gray-700 mb-1">Serviço *</label>
 
-                    <select formControlName="idServico" (change)="atualizarServicoSelecionado()"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500">
-                        <option [ngValue]="null">Selecione o serviço</option>
-
-                        @for (servico of servicos; track servico.idServico) {
-                        <option [ngValue]="servico.idServico">
-                            {{ servico.nome }}
-                        </option>
-                        }
-                    </select>
+                    <app-select-pesquisa formControlName="idServico" [options]="opcoesServicos"
+                        placeholder="Selecione o serviço"
+                        (selecionado)="atualizarServicoSelecionado()"></app-select-pesquisa>
                 </div>
 
                 @if (servicoSelecionado) {

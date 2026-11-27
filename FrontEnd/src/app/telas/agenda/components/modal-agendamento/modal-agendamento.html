@@ -40,22 +40,8 @@
                         Cliente
                     </label>
 
-                    <select formControlName="idCliente"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
-                        [class.border-red-500]="campoInvalido('idCliente')"
-                        [class.border-gray-300]="!campoInvalido('idCliente')">
-
-                        <option [ngValue]="null">
-                            Selecione
-                        </option>
-
-                        @for (cliente of clientes; track cliente.idCliente) {
-                        <option [ngValue]="cliente.idCliente">
-                            {{ cliente.nome }}
-                        </option>
-                        }
-
-                    </select>
+                    <app-select-pesquisa formControlName="idCliente" [options]="opcoesClientes"
+                        placeholder="Selecione" [invalid]="campoInvalido('idCliente')"></app-select-pesquisa>
 
                     @if (campoInvalido('idCliente')) {
                     <p class="text-[10px] text-red-500 mt-1">
@@ -69,22 +55,9 @@
                         Serviço
                     </label>
 
-                    <select formControlName="idServico" (change)="atualizarServicoSelecionado()"
-                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
-                        [class.border-red-500]="campoInvalido('idServico')"
-                        [class.border-gray-300]="!campoInvalido('idServico')">
-
-                        <option [ngValue]="null">
-                            Selecione
-                        </option>
-
-                        @for (servico of servicos; track servico.idServico) {
-                        <option [ngValue]="servico.idServico">
-                            {{ servico.nome }}
-                        </option>
-                        }
-
-                    </select>
+                    <app-select-pesquisa formControlName="idServico" [options]="opcoesServicos"
+                        placeholder="Selecione" [invalid]="campoInvalido('idServico')"
+                        (selecionado)="atualizarServicoSelecionado()"></app-select-pesquisa>
                     @if (campoInvalido('idServico')) {
                     <p class="text-[10px] text-red-500 mt-1">
                         {{ mensagemErro('idServico') }}

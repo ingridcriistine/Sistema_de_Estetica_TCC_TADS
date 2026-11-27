@@ -4,6 +4,7 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 import { ModalCores } from '../modal-cores/modal-cores';
+import { SelectPesquisa } from '../select-pesquisa/select-pesquisa';
 import { ViaCepService } from '../../services/via-cep/via-cep.service';
 
 export interface ModalField {
@@ -26,7 +27,7 @@ export interface ModalField {
 
 @Component({
   selector: 'app-modal-cadastro',
-  imports: [ReactiveFormsModule, MatIconModule, NgxMaskDirective, ModalCores],
+  imports: [ReactiveFormsModule, MatIconModule, NgxMaskDirective, ModalCores, SelectPesquisa],
   templateUrl: './modal-cadastro.html',
   styleUrl: './modal-cadastro.css',
 })

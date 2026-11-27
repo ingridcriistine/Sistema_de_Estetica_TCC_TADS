@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 import { ModalField } from '../modal-cadastro/modal-cadastro';
 import { ModalCores } from '../modal-cores/modal-cores';
+import { SelectPesquisa } from '../select-pesquisa/select-pesquisa';
 
 @Component({
   selector: 'app-modal-edicao',
@@ -11,7 +12,8 @@ import { ModalCores } from '../modal-cores/modal-cores';
     ReactiveFormsModule,
     MatIconModule,
     NgxMaskDirective,
-    ModalCores
+    ModalCores,
+    SelectPesquisa
   ],
   templateUrl: './modal-edicao.html',
   styleUrl: './modal-edicao.css',

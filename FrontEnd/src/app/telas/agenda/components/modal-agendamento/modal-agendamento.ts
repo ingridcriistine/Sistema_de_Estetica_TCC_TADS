@@ -4,6 +4,8 @@ import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { NgxMaskDirective } from 'ngx-mask';
 
+import { SelectPesquisa, SelectPesquisaOption } from '../../../../components/select-pesquisa/select-pesquisa';
+
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
 import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
@@ -27,7 +29,8 @@ interface Sessao {
     CommonModule,
     ReactiveFormsModule,
     MatIconModule,
-    NgxMaskDirective
+    NgxMaskDirective,
+    SelectPesquisa
   ],
   templateUrl: './modal-agendamento.html',
   styleUrl: './modal-agendamento.css'
@@ -53,6 +56,20 @@ export class ModalAgendamento implements OnInit {
   clientes: ClienteResponseDTO[] = [];
   servicos: ServicoResponseDTO[] = [];
   servicoSelecionado: ServicoResponseDTO | null = null;
+
+  get opcoesClientes(): SelectPesquisaOption[] {
+    return this.clientes.map(cliente => ({
+      label: cliente.nome,
+      value: cliente.idCliente
+    }));
+  }
+
+  get opcoesServicos(): SelectPesquisaOption[] {
+    return this.servicos.map(servico => ({
+      label: servico.nome,
+      value: servico.idServico
+    }));
+  }
 
   tentouSalvar = false;
 
