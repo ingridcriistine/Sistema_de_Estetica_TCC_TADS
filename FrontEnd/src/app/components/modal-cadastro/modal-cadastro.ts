@@ -20,6 +20,8 @@ export interface ModalField {
   readonly?: boolean;
   mask?: string;
   prefix?: string;
+  thousandSeparator?: string;
+  decimalMarker?: '.' | ',' | ['.', ','];
 }
 
 @Component({

@@ -29,6 +29,8 @@
                         [placeholder]="field.placeholder || ''"
                         [mask]="field.mask"
                         [prefix]="field.prefix || ''"
+                        [thousandSeparator]="field.thousandSeparator || '.'"
+                        [decimalMarker]="field.decimalMarker || ','"
                         [readOnly]="field.readonly === true"
                         [disabled]="field.readonly === true"
                         [attr.tabindex]="field.readonly ? -1 : null"

@@ -29,6 +29,8 @@
                         [placeholder]="field.placeholder || ''"
                         [mask]="field.mask"
                         [prefix]="field.prefix || ''"
+                        [thousandSeparator]="field.thousandSeparator || '.'"
+                        [decimalMarker]="field.decimalMarker || ','"
                         (input)="aoDigitarCampo(field)"
                         (blur)="aoSairDoCampo(field)"
                         class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500" />
