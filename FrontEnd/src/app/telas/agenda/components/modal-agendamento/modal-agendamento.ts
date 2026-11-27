@@ -77,7 +77,7 @@ export class ModalAgendamento implements OnInit {
     idCliente: new FormControl<number | null>(null, Validators.required),
     idServico: new FormControl<number | null>(null, Validators.required),
 
-    descricao: new FormControl('', Validators.required),
+    descricao: new FormControl(''),
 
     data: new FormControl('', Validators.required),
     horaInicio: new FormControl('', Validators.required),
@@ -261,7 +261,6 @@ export class ModalAgendamento implements OnInit {
       const camposObrigatorios = [
         'idCliente',
         'idServico',
-        'descricao',
         'data',
         'horaInicio',
         'horaFim'
@@ -308,13 +307,11 @@ export class ModalAgendamento implements OnInit {
     if (this.tipoAgendamento === 'pacote') {
       this.form.controls.idCliente.markAsTouched();
       this.form.controls.idServico.markAsTouched();
-      this.form.controls.descricao.markAsTouched();
       this.form.controls.quantidadeSessoes.markAsTouched();
 
       if (
         this.form.controls.idCliente.invalid ||
         this.form.controls.idServico.invalid ||
-        this.form.controls.descricao.invalid ||
         this.form.controls.quantidadeSessoes.invalid
       ) {
         this.abaAtual = 'informacoes';

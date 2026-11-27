@@ -133,7 +133,6 @@ export class Produtos {
       name: 'descricao',
       label: 'Descrição',
       type: 'textarea',
-      required: true,
       colSpan: 2
     }
   ];
