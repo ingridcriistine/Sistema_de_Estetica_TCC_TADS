@@ -101,13 +101,13 @@ export class Servicos implements OnInit {
 
   columnsCategorias: TableColumn[] = [
     {
+      title: 'Descrição da categoria',
+      field: 'descricao'
+    },
+    {
       title: 'Cor de identificação',
       field: 'cor',
       type: 'color'
-    },
-    {
-      title: 'Descrição',
-      field: 'descricao'
     }
   ];
 

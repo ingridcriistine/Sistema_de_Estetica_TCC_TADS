@@ -94,7 +94,7 @@ export class Produtos {
 
   tipoColumns: TableColumn[] = [
     {
-      title: 'Descrição do Tipo',
+      title: 'Descrição do tipo',
       field: 'descricao'
     },
     {
