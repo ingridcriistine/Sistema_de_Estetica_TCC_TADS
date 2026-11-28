@@ -1,6 +1,5 @@
 import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 import { Menu } from '../../components/menu/menu';
 import { Table, TableColumn } from '../../components/table/table';
@@ -17,7 +16,6 @@ import { ServicoDTO } from '../../models/servico/servico.dto';
 @Component({
   selector: 'app-servicos',
   imports: [
-    CommonModule,
     Menu,
     Table,
     TitleFilter,
@@ -302,8 +300,6 @@ export class Servicos implements OnInit {
       },
       error: (erro) => {
         mostrarErro(erro);
-
-        mostrarErro(erro);
       }
     });
   }
@@ -347,8 +343,6 @@ export class Servicos implements OnInit {
         );
       },
       error: (erro) => {
-        mostrarErro(erro);
-
         mostrarErro(erro);
       }
     });

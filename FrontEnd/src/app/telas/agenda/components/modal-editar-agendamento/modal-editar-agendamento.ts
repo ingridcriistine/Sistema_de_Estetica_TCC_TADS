@@ -61,7 +61,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   abaAtiva: 'informacoes' | 'sessoes' = 'informacoes';
 
-  private idPacoteCarregado: string | null = null;
 
   form = new FormGroup({
     idCliente: new FormControl<number | null>(null, Validators.required),
@@ -118,8 +117,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
           );
         }
 
-        console.log('Clientes carregados:', this.clientes);
-        console.log('Cliente selecionado:', this.form.controls.idCliente.value);
       },
       error: (erro) => mostrarErro('Erro ao buscar clientes:', erro)
     });
@@ -138,7 +135,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
         this.atualizarServicoSelecionado();
 
-        console.log('Serviço selecionado:', this.servicoSelecionado);
       },
       error: (erro) => mostrarErro('Erro ao buscar serviços:', erro)
     });
@@ -147,7 +143,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   preencherFormulario(): void {
     if (!this.agendamento) return;
 
-    console.log('Agendamento recebido para edição:', this.agendamento);
 
     this.form.patchValue({
       idCliente: Number(this.agendamento.idCliente),
@@ -177,7 +172,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
         servico => Number(servico.idServico) === Number(idServico)
       ) ?? null;
 
-    console.log('Serviço selecionado após atualização:', this.servicoSelecionado);
   }
 
   get ehPacote(): boolean {
@@ -203,16 +197,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
     return servico?.preco ?? 0;
   }
 
-  get descontoAtual(): number {
-    return Number(this.agendamento?.desconto ?? 0);
-  }
-
-  get precoBase(): number {
-    return this.ehPacote
-      ? this.valorIndividual * this.quantidadeSessoes
-      : this.valorIndividual;
-  }
-
   get precoFinal(): number {
     const preco = this.valorIndividual;
 
@@ -229,12 +213,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
   get numeroSessaoAtual(): number {
     return this.agendamento?.numeroSessao ?? 0;
-  }
-
-  get descontoExibido(): number {
-    return this.ehPacote
-      ? this.descontoAtual
-      : (this.form.controls.desconto.value ?? 0);
   }
 
   salvar(): void {
@@ -292,11 +270,8 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
     if (!idPacote) {
       this.sessoesPacote = [];
-      this.idPacoteCarregado = null;
       return;
     }
-
-    this.idPacoteCarregado = idPacote;
 
     this.agendaService.buscarPorPacote(idPacote).subscribe({
       next: (sessoes) => {

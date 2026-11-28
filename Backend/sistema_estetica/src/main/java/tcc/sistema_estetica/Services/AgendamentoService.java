@@ -113,7 +113,6 @@ public class AgendamentoService {
         String nomeClienteHistorico = cliente.getNome();
         String nomeServicoHistorico = servico.getNome();
 
-        // O valor vem do preço cadastrado no serviço.
         BigDecimal valor = servico.getPreco();
 
         verificarConflito(dto.getData(), dto.getHoraInicio(), dto.getHoraFim(), null, dto.getConfirmarConflito());
@@ -178,10 +177,6 @@ public class AgendamentoService {
 
         BigDecimal valor = servico.getPreco();
 
-        /*
-         * O idPacote serve somente para identificar
-         * quais sessões pertencem ao mesmo pacote.
-         */
         Long idPacote = gerarIdPacote();
 
         int quantidadeSessoes = dto.getSessoes().size();
@@ -333,7 +328,6 @@ public class AgendamentoService {
         }
     }
 
-    // BUSCAR ENTIDADE
     private Agendamento buscarEntidadePorId(Long id) {
 
         return agendamentoRepository.findById(id)
@@ -342,14 +336,12 @@ public class AgendamentoService {
                                 "Agendamento não encontrado."));
     }
 
-    // GERAR ID DO PACOTE
     private Long gerarIdPacote() {
 
         return UUID.randomUUID()
                 .getMostSignificantBits() & Long.MAX_VALUE;
     }
 
-    // CONVERTER PARA RESPONSE DTO
     private AgendamentoResponseDTO toResponseDTO(
             Agendamento agendamento) {
 
@@ -405,7 +397,6 @@ public class AgendamentoService {
         }
     }
 
-    // VERIFICAR CONFLITOS ENTRE SESSÕES DO MESMO PACOTE
     private boolean existeConflitoEntreSessoes(List<SessaoDTO> sessoes) {
 
         for (int i = 0; i < sessoes.size(); i++) {

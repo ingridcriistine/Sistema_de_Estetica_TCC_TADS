@@ -10,8 +10,6 @@ const defaults = require('./backup-defaults');
 
 const execFileAsync = promisify(execFile);
 
-// O renderer tem um mostrarErro próprio; aqui no processo principal ele não
-// existe, então esta versão só registra o problema no console.
 function mostrarErro(contexto, detalhe) {
   const mensagem = detalhe ? `${contexto} ${detalhe}` : String(contexto);
   console.error('[backup]', mensagem);

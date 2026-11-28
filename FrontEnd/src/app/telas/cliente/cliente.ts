@@ -1,6 +1,5 @@
 import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 import { Menu } from '../../components/menu/menu';
 import { Table } from '../../components/table/table';
@@ -14,11 +13,10 @@ import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal
 import { ModalVisualizacao } from '../../components/modal-visualizacao/modal-visualizacao';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 
-import { ViaCepService } from '../../services/via-cep/via-cep.service';
 
 @Component({
   selector: 'app-cliente',
-  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
+  imports: [Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
   templateUrl: './cliente.html',
   styleUrl: './cliente.css',
 })
@@ -31,7 +29,6 @@ export class Cliente implements OnInit {
   clientes: ClienteResponseDTO[] = [];
   clienteSelecionado: ClienteResponseDTO | null = null;
 
-  dadosCadastro: Partial<ClienteDTO> = {};
 
   exclusaoEmAndamento = false;
   exclusaoConcluida = false;
@@ -59,7 +56,7 @@ export class Cliente implements OnInit {
     { name: 'estado', label: 'Estado', type: 'text' }
   ];
 
-  constructor(private clienteService: ClienteService, private viaCepService: ViaCepService) { }
+  constructor(private clienteService: ClienteService) { }
 
   ngOnInit(): void {
     this.listarClientes();
@@ -68,7 +65,6 @@ export class Cliente implements OnInit {
   listarClientes(): void {
     this.clienteService.listar().subscribe({
       next: (clientes) => {
-        console.log('Clientes recebidos:', clientes);
         this.clientes = clientes;
       },
       error: (erro) => {
@@ -85,7 +81,6 @@ export class Cliente implements OnInit {
 
     this.clienteService.buscarPorNome(nome).subscribe({
       next: (clientes) => {
-        console.log('Clientes encontrados:', clientes);
         this.clientes = clientes;
       },
       error: (erro) => {
@@ -102,19 +97,7 @@ export class Cliente implements OnInit {
 
     this.clienteService.buscarPorCpf(cpf).subscribe({
       next: (cliente) => {
-        console.log('Cliente encontrado:', cliente);
         this.clientes = [cliente];
-      },
-      error: (erro) => {
-        mostrarErro('Erro ao buscar cliente:', erro);
-      }
-    });
-  }
-
-  buscarPorId(id: number): void {
-    this.clienteService.buscarPorId(id).subscribe({
-      next: (cliente) => {
-        this.clienteSelecionado = cliente;
       },
       error: (erro) => {
         mostrarErro('Erro ao buscar cliente:', erro);
@@ -141,8 +124,7 @@ export class Cliente implements OnInit {
 
   adicionarCliente(cliente: ClienteDTO): void {
     this.clienteService.cadastrar(cliente).subscribe({
-      next: (novoCliente) => {
-        console.log('Cliente cadastrado:', novoCliente);
+      next: () => {
         mostrarSucesso('Cliente cadastrado com sucesso.');
         this.fecharModalAdicionarCliente();
         this.listarClientes();
@@ -160,8 +142,7 @@ export class Cliente implements OnInit {
     }
 
     this.clienteService.atualizar(this.clienteSelecionado.idCliente, cliente).subscribe({
-      next: (clienteAtualizado) => {
-        console.log('Cliente atualizado:', clienteAtualizado);
+      next: () => {
         mostrarSucesso('Cliente atualizado com sucesso.');
         this.fecharModalEdicao();
         this.listarClientes();
@@ -184,7 +165,6 @@ export class Cliente implements OnInit {
 
     this.clienteService.excluir(cliente.idCliente).subscribe({
       next: () => {
-        console.log('Cliente excluído com sucesso.');
         mostrarSucesso('Cliente excluído com sucesso.');
 
         this.exclusaoEmAndamento = false;
@@ -205,41 +185,6 @@ export class Cliente implements OnInit {
     });
   }
 
-
-  buscarCep(evento: { name: string; value: any }): void {
-
-    if (evento.name !== 'cep') {
-      return;
-    }
-
-    const cep = String(evento.value).replace(/\D/g, '');
-
-    if (cep.length !== 8) {
-      return;
-    }
-
-    this.viaCepService.buscarPorCep(cep).subscribe({
-      next: (endereco) => {
-
-        if (endereco.erro) {
-          mostrarErro('CEP não encontrado.');
-          return;
-        }
-
-        this.dadosCadastro = {
-          ...this.dadosCadastro,
-          cep: endereco.cep,
-          logradouro: endereco.logradouro,
-          cidade: endereco.localidade,
-          estado: endereco.uf
-        };
-      },
-
-      error: (erro) => {
-        mostrarErro('Erro ao consultar ViaCEP:', erro);
-      }
-    });
-  }
 
   abrirModalAdicionarCliente() {
     this.modalAdicionarAberto = true;

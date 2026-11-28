@@ -5,7 +5,7 @@ import { ChangeDetectorRef } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { NgxMaskPipe } from 'ngx-mask';
 
-export type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime' | 'boolean';
+type TableColumnType = 'text' | 'number' | 'color' | 'badge' | 'currency' | 'date' | 'datetime' | 'boolean';
 
 export interface TableColumn {
   title: string;
@@ -64,7 +64,6 @@ export class Table implements AfterViewInit, OnDestroy {
   @Output() visualizar = new EventEmitter<any>();
   @Output() editar = new EventEmitter<any>();
   @Output() excluir = new EventEmitter<any>();
-  @Output() ordenar = new EventEmitter<string>();
   @Output() abrirExclusao = new EventEmitter<any>();
 
   @ViewChild('tableContainer') tableContainer!: ElementRef<HTMLDivElement>;

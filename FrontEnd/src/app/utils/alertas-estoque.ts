@@ -1,10 +1,10 @@
 import { EstoqueResumoResponseDTO } from '../models/estoque/estoque.response.dto';
 
-export const DIAS_ALERTA_VALIDADE = 30;
+const DIAS_ALERTA_VALIDADE = 30;
 
 export type StatusValidade = 'vencido' | 'proximo' | 'ok';
 
-export interface StatusEstoque {
+interface StatusEstoque {
   estoqueBaixo: boolean;
   statusValidade: StatusValidade;
   dataValidadeFormatada: string;

@@ -55,7 +55,6 @@ public class HistoricoAgendamentoService {
                     "Exclusão";
             };
 
-            // Se for uma exclusão, recupera os dados da última revisão
             if (tipo == RevisionType.DEL) {
                 List<Number> revisoesAgendamento = auditReader.getRevisions(
                         Agendamento.class,
