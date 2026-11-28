@@ -1,20 +1,19 @@
 
-<div class="min-h-screen w-full flex overflow-hidden">
-    <app-menu></app-menu>
+<div class="h-screen w-full flex overflow-hidden">
 
-    <main class="bg-[rgb(244,244,253)] min-h-screen w-full flex flex-col p-6 px-8 overflow-y-auto">
+    <app-menu class="shrink-0"></app-menu>
 
-        <div class="w-full min-h-full bg-white rounded-lg p-5 shadow-md flex flex-col gap-2">
+    <main class="bg-[rgb(244,244,253)] flex-1 min-w-0 h-screen flex flex-col p-8 px-12 overflow-y-auto overflow-x-hidden">
 
-            <!-- Cabeçalho -->
-            <div class="flex items-center gap-2">
+        <div class="w-full min-h-full bg-white rounded-lg p-5 shadow-md flex flex-col gap-4 overflow-x-hidden">
+
+            <div class="flex items-center gap-2 shrink-0">
                 <h2 class="text-[20px] font-semibold text-gray-900">Financeiro</h2>
                 <span class="text-gray-400">→</span>
                 <h2 class="text-lg font-medium text-gray-700">Dashboard</h2>
             </div>
 
-            <!-- Filtros -->
-            <section class="w-full border border-gray-100 rounded-lg p-4">
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
                 <div class="mb-3">
                     <p class="text-sm text-gray-500">
                         Selecione o período e a categoria que deseja consultar.
@@ -28,8 +27,7 @@
                 </app-filtro-financeiro>
             </section>
 
-            <!-- Gráfico por serviço -->
-            <section class="w-full border border-gray-100 rounded-lg p-4">
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
                 <div class="mb-3">
                     <h3 class="text-lg font-semibold text-gray-800">
                         Faturamento por serviço
@@ -46,8 +44,7 @@
                 </div>
             </section>
 
-            <!-- Gráfico mensal por categoria -->
-            <section class="w-full border border-gray-100 rounded-lg p-4">
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
                 <div class="mb-3">
                     <h3 class="text-lg font-semibold text-gray-800">
                         Faturamento por mês e categoria.
