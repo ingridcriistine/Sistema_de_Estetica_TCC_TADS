@@ -1,5 +1,4 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
 interface CalendarDay {
@@ -10,7 +9,7 @@ interface CalendarDay {
 
 @Component({
   selector: 'app-modal-calendario',
-  imports: [CommonModule, MatIconModule],
+  imports: [MatIconModule],
   templateUrl: './modal-calendario.html',
   styleUrl: './modal-calendario.css'
 })

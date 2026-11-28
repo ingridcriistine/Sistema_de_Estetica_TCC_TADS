@@ -1,6 +1,5 @@
 import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 import { Menu } from '../../components/menu/menu';
 import { Table, TableColumn } from '../../components/table/table';
@@ -17,7 +16,6 @@ import { ProdutoDTO } from '../../models/produto/produto.dto';
 @Component({
   selector: 'app-produtos',
   imports: [
-    CommonModule,
     Menu,
     Table,
     TitleFilter,
@@ -169,18 +167,6 @@ export class Produtos {
     return this.tipoColumns;
   }
 
-  get tituloBotao() {
-    return this.abaSelecionada === 'produtos'
-      ? 'Adicionar produto'
-      : 'Adicionar tipo';
-  }
-
-  get descricaoTabela() {
-    return this.abaSelecionada === 'produtos'
-      ? 'Lista completa de produtos cadastrados.'
-      : 'Lista completa de categorias cadastradas.';
-  }
-
   get produtosFiltrados() {
     const termo = this.busca.trim().toLowerCase();
 
@@ -290,10 +276,6 @@ export class Produtos {
         mostrarErro(erro);
       }
     });
-  }
-
-  visualizarProduto(item: any) {
-    console.log('Visualizar produto:', item);
   }
 
   editarProduto(produto: ProdutoDTO) {

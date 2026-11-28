@@ -23,8 +23,6 @@ public class FinanceiroService {
         this.agendamentoRepository = agendamentoRepository;
     }
 
-    // FATURAMENTO POR SERVIÇO
-
     public List<FaturamentoPorServicoResponseDTO> faturamentoPorServico(
             LocalDate dataInicial,
             LocalDate dataFim) {
@@ -53,8 +51,6 @@ public class FinanceiroService {
                 ))
                 .toList();
     }
-
-    // FATURAMENTO POR MÊS E CATEGORIA
 
     public List<FaturamentoPorMesCategoriaResponseDTO> faturamentoPorMesCategoria(
             LocalDate dataInicial,

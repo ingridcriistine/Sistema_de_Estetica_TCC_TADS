@@ -1,4 +1,4 @@
-export interface SessaoDTO {
+interface SessaoDTO {
   data: string;
   horaInicio: string;
   horaFim: string;

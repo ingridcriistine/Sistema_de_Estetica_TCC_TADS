@@ -82,7 +82,6 @@ public class AgendamentoController {
         return agendamentoService.cadastrar(dto);
     }
 
-    // CADASTRAR PACOTE DE SESSÕES
     @PostMapping("/pacote")
     public List<AgendamentoResponseDTO> cadastrarPacote(
             @RequestBody AgendamentoPacoteDTO dto) {
@@ -90,7 +89,6 @@ public class AgendamentoController {
         return agendamentoService.cadastrarPacote(dto);
     }
 
-    // ATUALIZAR
     @PutMapping("/{id}")
     public AgendamentoResponseDTO atualizar(
             @PathVariable Long id,
@@ -99,7 +97,6 @@ public class AgendamentoController {
         return agendamentoService.atualizar(id, dto);
     }
 
-    // EXCLUIR
     @DeleteMapping("/{id}")
     public void excluir(
             @PathVariable Long id) {

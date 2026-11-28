@@ -14,7 +14,7 @@ const MENSAGENS_POR_STATUS: Record<number, string> = {
   503: 'O servidor está indisponível no momento. Tente novamente mais tarde.'
 };
 
-export type TipoToast = 'erro' | 'sucesso';
+type TipoToast = 'erro' | 'sucesso';
 
 export interface ToastNotificacao {
   id: number;

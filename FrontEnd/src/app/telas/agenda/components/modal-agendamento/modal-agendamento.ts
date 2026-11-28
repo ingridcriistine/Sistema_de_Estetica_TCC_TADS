@@ -9,7 +9,6 @@ import { SelectPesquisa, SelectPesquisaOption } from '../../../../components/sel
 import { AgendaDTO } from '../../../../models/agenda/agenda.dto';
 import { ClienteResponseDTO } from '../../../../models/cliente/cliente-response.dto';
 import { ServicoResponseDTO } from '../../../../models/servico/servico-response.dto';
-import { ServicoDTO } from '../../../../models/servico/servico.dto';
 
 import { ClienteService } from '../../../../services/cliente/cliente.service';
 import { ServicoService } from '../../../../services/servico/servico.service';
@@ -123,7 +122,6 @@ export class ModalAgendamento implements OnInit {
   listarClientes(): void {
     this.clienteService.listar().subscribe({
       next: (clientes) => {
-        console.log('Clientes recebidos:', clientes);
         this.clientes = clientes;
       },
       error: (erro) => {
@@ -135,7 +133,6 @@ export class ModalAgendamento implements OnInit {
   listarServicos(): void {
     this.servicoService.listar().subscribe({
       next: (servicos) => {
-        console.log('Serviços recebidos:', servicos);
         this.servicos = servicos;
 
         this.atualizarServicoSelecionado();
@@ -294,7 +291,6 @@ export class ModalAgendamento implements OnInit {
         confirmarConflito: this.confirmarConflito
       };
 
-      console.log('Enviando agendamento único:', agendamento);
 
       this.save.emit({
         tipo: 'unico',
@@ -338,7 +334,6 @@ export class ModalAgendamento implements OnInit {
         confirmarConflito: this.confirmarConflito
       };
 
-      console.log('Enviando pacote:', pacote);
 
       this.save.emit({
         tipo: 'pacote',
@@ -355,12 +350,6 @@ export class ModalAgendamento implements OnInit {
   campoInvalido(campo: string): boolean {
     const control = this.form.get(campo);
     return !!control && control.invalid && control.touched;
-  }
-
-  classeCampo(campo: string): string {
-    return this.campoInvalido(campo)
-      ? 'border-red-500 focus:border-red-500'
-      : 'border-gray-300 focus:border-gray-500';
   }
 
   mensagemErro(campo: string): string {

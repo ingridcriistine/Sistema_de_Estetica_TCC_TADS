@@ -100,7 +100,6 @@ export class ModalCadastro {
 
     const cep = String(this.form.get('cep')?.value ?? '').replace(/\D/g, '');
 
-    // Se o CEP foi apagado, limpa os campos de endereço
     if (!cep) {
       this.form.patchValue({
         logradouro: '',

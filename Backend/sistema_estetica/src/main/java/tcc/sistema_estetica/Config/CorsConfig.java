@@ -13,8 +13,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class CorsConfig {
 
-    // "null" e "file://" sao as origens enviadas pelo Chromium quando o
-    // Angular e carregado via loadFile() no Electron.
     private static final List<String> ALLOWED_ORIGINS = List.of(
             "http://localhost:4200",
             "null",

@@ -3,13 +3,12 @@ import { Menu } from '../../../components/menu/menu';
 import { Table, TableColumn } from '../../../components/table/table';
 import { HistoricoAgendamentoResponseDTO } from '../../../models/historico/historico.agendamento.response.dto';
 import { HistoricoAgendamentoService } from '../../../services/historico/historico.agendamento.service';
-import { FormsModule } from '@angular/forms';
 import { TitleFilter } from '../../../components/title-filter/title-filter';
 import { mostrarErro } from '../../../services/notificacao/error-popup.service';
 
 @Component({
   selector: 'app-historico-agendamento',
-  imports: [Menu, Table, FormsModule, TitleFilter],
+  imports: [Menu, Table, TitleFilter],
   templateUrl: './historico-agendamento.html',
   styleUrl: './historico-agendamento.css',
 })
@@ -38,7 +37,6 @@ export class HistoricoAgendamento implements OnInit {
         this.historico = dados;
         this.historicoFiltrado = dados;
         
-        console.log('Histórico filtrado:', this.historicoFiltrado);
       },
       error: (erro) => {
         mostrarErro('Erro ao carregar histórico:', erro);

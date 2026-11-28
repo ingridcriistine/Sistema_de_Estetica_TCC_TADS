@@ -8,11 +8,6 @@ export interface EstoqueBaixaDTO {
   quantidade: number;
 }
 
-export interface ProdutoEstoqueOption {
-  id: number;
-  nome: string;
-}
-
 export interface EntradaEstoqueForm {
   idProduto: number;
   quantidade: number;
