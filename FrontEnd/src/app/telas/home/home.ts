@@ -1,5 +1,4 @@
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
 import { Menu } from '../../components/menu/menu';
@@ -36,7 +35,6 @@ interface AlertaEstoque {
   selector: 'app-home',
   standalone: true,
   imports: [
-    CommonModule,
     Menu,
     MatIconModule
   ],
@@ -94,8 +92,6 @@ export class Home implements OnInit {
     return `${ano}-${mes}-${dia}`;
   }
 
-  // AGENDAMENTOS
-
   buscarAgendamentosHoje(): void {
     this.carregandoAgendamentos = true;
     this.erroAgendamentos = false;
@@ -150,8 +146,6 @@ export class Home implements OnInit {
       .sort((a, b) => a.horario.localeCompare(b.horario));
   }
 
-  // ESTOQUE
-
   buscarAlertasEstoque(): void {
     this.carregandoEstoque = true;
     this.erroEstoque = false;
@@ -180,7 +174,6 @@ export class Home implements OnInit {
 
       const status = avaliarEstoque(produto);
 
-      // Ignora produtos sem alertas
       if (!status.temAlerta) {
         return;
       }

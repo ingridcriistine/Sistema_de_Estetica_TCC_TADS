@@ -6,7 +6,6 @@ import { TabelaEstoque } from './components/tabela-estoque/tabela-estoque';
 import { Menu } from '../../components/menu/menu';
 import { ModalBaixaEstoque } from './components/modal-baixa/modal-baixa';
 import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
-import { ModalExclusao } from '../../components/modal-exclusao/modal-exclusao';
 import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
 import { EstoqueService } from '../../services/estoque/estoque.service';
 import { ProdutoService } from '../../services/produto/produto.service';
@@ -25,7 +24,6 @@ import { HistoricoService } from '../../services/historico/historico.estoque.ser
     Menu,
     ModalBaixaEstoque,
     ModalCadastro,
-    ModalExclusao,
     ModalEdicao
   ],
   templateUrl: './estoque.html',
@@ -152,7 +150,6 @@ export class Estoque implements OnInit {
     this.estoqueService.listarPorProduto(idProduto).subscribe({
       next: (entradas) => {
         this.entradas = entradas;
-        console.log('Entradas do produto:', entradas);
       },
       error: (erro) => {
         mostrarErro(erro);
@@ -203,10 +200,6 @@ export class Estoque implements OnInit {
     });
 
     this.modalEntradaAberto = false;
-  }
-
-  buscar(valor: string) {
-    console.log('Busca:', valor);
   }
 
   abrirDarBaixa(lote: EstoqueResponseDTO) {

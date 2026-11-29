@@ -63,8 +63,7 @@ export class Financeiro implements OnInit {
       next: (dados) => {
         this.categorias = dados;
       },
-      error: (erro) => {
-      }
+      error: () => {}
     });
 
     this.dashboardFinanceiroService.buscarPorServico(

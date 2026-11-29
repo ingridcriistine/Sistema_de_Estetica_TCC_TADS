@@ -62,7 +62,6 @@ export const routes: Routes = [
         ]
     },
 
-    // Qualquer endereço desconhecido volta para o login
     {
         path: '**',
         redirectTo: ''

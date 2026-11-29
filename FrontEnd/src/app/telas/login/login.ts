@@ -1,7 +1,6 @@
 import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 
 import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +9,7 @@ import { AuthService } from '../../services/login/auth.service';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule],
+  imports: [ReactiveFormsModule, MatIconModule],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })

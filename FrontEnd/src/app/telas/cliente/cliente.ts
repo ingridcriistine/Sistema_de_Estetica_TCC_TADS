@@ -1,6 +1,5 @@
 import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
 import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 
 import { Menu } from '../../components/menu/menu';
 import { Table } from '../../components/table/table';
@@ -18,7 +17,7 @@ import { ViaCepService } from '../../services/via-cep/via-cep.service';
 
 @Component({
   selector: 'app-cliente',
-  imports: [CommonModule, Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
+  imports: [Menu, Table, TitleFilter, ModalCadastro, ModalVisualizacao, ModalEdicao],
   templateUrl: './cliente.html',
   styleUrl: './cliente.css',
 })
@@ -68,7 +67,6 @@ export class Cliente implements OnInit {
   listarClientes(): void {
     this.clienteService.listar().subscribe({
       next: (clientes) => {
-        console.log('Clientes recebidos:', clientes);
         this.clientes = clientes;
       },
       error: (erro) => {
@@ -85,7 +83,6 @@ export class Cliente implements OnInit {
 
     this.clienteService.buscarPorNome(nome).subscribe({
       next: (clientes) => {
-        console.log('Clientes encontrados:', clientes);
         this.clientes = clientes;
       },
       error: (erro) => {
@@ -102,7 +99,6 @@ export class Cliente implements OnInit {
 
     this.clienteService.buscarPorCpf(cpf).subscribe({
       next: (cliente) => {
-        console.log('Cliente encontrado:', cliente);
         this.clientes = [cliente];
       },
       error: (erro) => {
@@ -141,8 +137,7 @@ export class Cliente implements OnInit {
 
   adicionarCliente(cliente: ClienteDTO): void {
     this.clienteService.cadastrar(cliente).subscribe({
-      next: (novoCliente) => {
-        console.log('Cliente cadastrado:', novoCliente);
+      next: () => {
         mostrarSucesso('Cliente cadastrado com sucesso.');
         this.fecharModalAdicionarCliente();
         this.listarClientes();
@@ -160,8 +155,7 @@ export class Cliente implements OnInit {
     }
 
     this.clienteService.atualizar(this.clienteSelecionado.idCliente, cliente).subscribe({
-      next: (clienteAtualizado) => {
-        console.log('Cliente atualizado:', clienteAtualizado);
+      next: () => {
         mostrarSucesso('Cliente atualizado com sucesso.');
         this.fecharModalEdicao();
         this.listarClientes();
@@ -184,7 +178,6 @@ export class Cliente implements OnInit {
 
     this.clienteService.excluir(cliente.idCliente).subscribe({
       next: () => {
-        console.log('Cliente excluído com sucesso.');
         mostrarSucesso('Cliente excluído com sucesso.');
 
         this.exclusaoEmAndamento = false;

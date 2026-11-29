@@ -30,8 +30,6 @@ let backupInFlight = null;
 let shutdownPromise = null;
 let isRestoring = false;
 
-// O mostrarErro do Angular vive no renderer; no processo principal ele não
-// existe, então as chamadas abaixo precisam desta implementação local.
 function mostrarErro(contexto, detalhe) {
   const mensagem = detalhe ? `${contexto}\n\n${detalhe}` : String(contexto);
   console.error('[Sistema de Estética]', mensagem);
@@ -74,8 +72,6 @@ function getCredentialsPath() {
 }
 
 function getPostgresBin() {
-  // POSTGRES_BIN aponta para a pasta que contém initdb.exe, pg_ctl.exe, etc.
-  // Ex.: C:\Program Files\PostgreSQL\18\bin
   if (process.env.POSTGRES_BIN) {
     return path.resolve(process.env.POSTGRES_BIN);
   }
@@ -372,9 +368,6 @@ async function startPostgres() {
 async function configureDatabase(credentials) {
   const pg = getPostgresPaths();
 
-  // ensurePostgres() devolve `password` (senha da app); o objeto salvo em disco
-  // usa `appPassword`. Aceitar os dois evita trocar a senha por "undefined"
-  // quando o restore chama esta função com as credenciais globais.
   const appPassword = credentials.appPassword || credentials.password;
 
   const environment = {
@@ -561,7 +554,6 @@ async function stopPostgres() {
 }
 
 function getJavaPath() {
-  // JAVA_BIN aponta direto para o java.exe; JAVA_HOME aponta para a raiz do JDK.
   if (process.env.JAVA_BIN) {
     return path.resolve(process.env.JAVA_BIN);
   }
@@ -1027,7 +1019,6 @@ async function shutdown() {
   shutdownPromise = (async () => {
     backup.stopScheduler();
 
-    // O backup precisa do PostgreSQL rodando, por isso vem antes do stop.
     if (backupRunner) {
       await backupRunner();
     }

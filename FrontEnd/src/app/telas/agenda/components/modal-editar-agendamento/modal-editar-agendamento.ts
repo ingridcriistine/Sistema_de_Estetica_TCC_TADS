@@ -118,8 +118,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
           );
         }
 
-        console.log('Clientes carregados:', this.clientes);
-        console.log('Cliente selecionado:', this.form.controls.idCliente.value);
       },
       error: (erro) => mostrarErro('Erro ao buscar clientes:', erro)
     });
@@ -138,7 +136,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
 
         this.atualizarServicoSelecionado();
 
-        console.log('Serviço selecionado:', this.servicoSelecionado);
       },
       error: (erro) => mostrarErro('Erro ao buscar serviços:', erro)
     });
@@ -147,7 +144,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
   preencherFormulario(): void {
     if (!this.agendamento) return;
 
-    console.log('Agendamento recebido para edição:', this.agendamento);
 
     this.form.patchValue({
       idCliente: Number(this.agendamento.idCliente),
@@ -177,7 +173,6 @@ export class ModalEditarAgendamento implements OnInit, OnChanges {
         servico => Number(servico.idServico) === Number(idServico)
       ) ?? null;
 
-    console.log('Serviço selecionado após atualização:', this.servicoSelecionado);
   }
 
   get ehPacote(): boolean {

@@ -2,10 +2,7 @@ package tcc.sistema_estetica.DTOs;
 
 public class CategoriaDTO {
 
-    // @NotBlank(message = "A descrição da categoria é obrigatória.")
     private String descricao;
-        
-    // @NotBlank(message = "A cor da categoria é obrigatória.")
     private String cor;
 
     public CategoriaDTO() {

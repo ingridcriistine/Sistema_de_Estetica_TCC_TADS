@@ -5,7 +5,6 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -27,7 +26,6 @@ import tcc.sistema_estetica.Models.Sessao;
 import tcc.sistema_estetica.Repositories.AgendamentoRepository;
 import tcc.sistema_estetica.Repositories.ClienteRepository;
 import tcc.sistema_estetica.Repositories.ServicoRepository;
-import tcc.sistema_estetica.Repositories.SessaoRepository;
 
 @Service
 public class AgendamentoService {
@@ -35,18 +33,18 @@ public class AgendamentoService {
     private final AgendamentoRepository agendamentoRepository;
     private final ClienteRepository clienteRepository;
     private final ServicoRepository servicoRepository;
-    private final SessaoRepository sessaoRepository;
+    private final SessaoService sessaoService;
 
     public AgendamentoService(
             AgendamentoRepository agendamentoRepository,
             ClienteRepository clienteRepository,
             ServicoRepository servicoRepository,
-            SessaoRepository sessaoRepository) {
+            SessaoService sessaoService) {
 
         this.agendamentoRepository = agendamentoRepository;
         this.clienteRepository = clienteRepository;
         this.servicoRepository = servicoRepository;
-        this.sessaoRepository = sessaoRepository;
+        this.sessaoService = sessaoService;
     }
 
     public List<AgendamentoResponseDTO> listarTodos() {
@@ -113,7 +111,6 @@ public class AgendamentoService {
         String nomeClienteHistorico = cliente.getNome();
         String nomeServicoHistorico = servico.getNome();
 
-        // O valor vem do preço cadastrado no serviço.
         BigDecimal valor = servico.getPreco();
 
         verificarConflito(dto.getData(), dto.getHoraInicio(), dto.getHoraFim(), null, dto.getConfirmarConflito());
@@ -142,12 +139,7 @@ public class AgendamentoService {
     @Transactional
     public List<AgendamentoResponseDTO> cadastrarPacote(AgendamentoPacoteDTO dto) {
 
-        if (dto.getSessoes() == null || dto.getSessoes().isEmpty()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "O pacote deve possuir pelo menos uma sessão."
-            );
-        }
+        sessaoService.validarQuantidadeSessoes(dto.getSessoes());
 
         Cliente cliente = clienteRepository.findById(dto.getIdCliente())
                 .orElseThrow(()
@@ -159,12 +151,7 @@ public class AgendamentoService {
                         -> new ServicoNotFoundException(
                                 "Serviço não encontrado."));
 
-        if (existeConflitoEntreSessoes(dto.getSessoes())) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT,
-                    "As sessões do mesmo pacote não podem possuir horários sobrepostos. Altere os horários para continuar."
-            );
-        }
+        sessaoService.validarHorariosSessoes(dto.getSessoes());
 
         for (SessaoDTO sessao : dto.getSessoes()) {
             verificarConflito(
@@ -178,11 +165,7 @@ public class AgendamentoService {
 
         BigDecimal valor = servico.getPreco();
 
-        /*
-         * O idPacote serve somente para identificar
-         * quais sessões pertencem ao mesmo pacote.
-         */
-        Long idPacote = gerarIdPacote();
+        Long idPacote = sessaoService.gerarIdPacote();
 
         int quantidadeSessoes = dto.getSessoes().size();
 
@@ -192,7 +175,7 @@ public class AgendamentoService {
 
             SessaoDTO sessaoDTO = dto.getSessoes().get(i);
 
-            Sessao sessao = new Sessao(
+            Sessao sessao = sessaoService.criarSessao(
                     quantidadeSessoes,
                     i + 1,
                     idPacote
@@ -215,7 +198,7 @@ public class AgendamentoService {
             agendamento.setNomeClienteHistorico(cliente.getNome());
             agendamento.setNomeServicoHistorico(servico.getNome());
 
-            sessao.setAgendamento(agendamento);
+            sessaoService.vincularAgendamento(sessao, agendamento);
 
             Agendamento salvo = agendamentoRepository.save(agendamento);
 
@@ -285,9 +268,7 @@ public class AgendamentoService {
 
         agendamentoRepository.delete(agendamento);
 
-        if (sessao != null) {
-            sessaoRepository.delete(sessao);
-        }
+        sessaoService.excluir(sessao);
     }
 
     @Transactional
@@ -327,13 +308,10 @@ public class AgendamentoService {
 
             agendamentoRepository.delete(agendamento);
 
-            if (sessao != null) {
-                sessaoRepository.delete(sessao);
-            }
+            sessaoService.excluir(sessao);
         }
     }
 
-    // BUSCAR ENTIDADE
     private Agendamento buscarEntidadePorId(Long id) {
 
         return agendamentoRepository.findById(id)
@@ -342,14 +320,6 @@ public class AgendamentoService {
                                 "Agendamento não encontrado."));
     }
 
-    // GERAR ID DO PACOTE
-    private Long gerarIdPacote() {
-
-        return UUID.randomUUID()
-                .getMostSignificantBits() & Long.MAX_VALUE;
-    }
-
-    // CONVERTER PARA RESPONSE DTO
     private AgendamentoResponseDTO toResponseDTO(
             Agendamento agendamento) {
 
@@ -403,34 +373,6 @@ public class AgendamentoService {
                     "Já existe um agendamento nesse horário. Deseja confirmar mesmo assim?"
             );
         }
-    }
-
-    // VERIFICAR CONFLITOS ENTRE SESSÕES DO MESMO PACOTE
-    private boolean existeConflitoEntreSessoes(List<SessaoDTO> sessoes) {
-
-        for (int i = 0; i < sessoes.size(); i++) {
-
-            SessaoDTO sessaoAtual = sessoes.get(i);
-
-            for (int j = i + 1; j < sessoes.size(); j++) {
-
-                SessaoDTO proximaSessao = sessoes.get(j);
-
-                if (!sessaoAtual.getData().equals(proximaSessao.getData())) {
-                    continue;
-                }
-
-                boolean sobrepoe
-                        = sessaoAtual.getHoraInicio().isBefore(proximaSessao.getHoraFim())
-                        && sessaoAtual.getHoraFim().isAfter(proximaSessao.getHoraInicio());
-
-                if (sobrepoe) {
-                    return true;
-                }
-            }
-        }
-
-        return false;
     }
 
     public List<AgendamentoResponseDTO> buscarPorPacote(Long idPacote) {
