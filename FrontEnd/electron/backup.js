@@ -20,6 +20,11 @@ const INSTALL_ID_FILE = 'install-id.json';
 const DEFAULT_RETENTION = 5;
 const DEFAULT_INTERVAL_MINUTES = 60;
 
+// Esta versão do instalador NÃO envia dados para a nuvem. Enquanto for true,
+// nenhum backup-config.json nem variável de ambiente consegue reativar o envio.
+// O dump local de segurança usado antes de restaurar (createDump) continua ativo.
+const CLOUD_BACKUP_DISABLED = true;
+
 function asBoolean(value, fallback) {
   if (value === undefined || value === null || value === '') return fallback;
   if (typeof value === 'string') return value.toLowerCase() === 'true';
@@ -68,10 +73,21 @@ function loadConfig(userData) {
     )
   };
 
-  return {
-    ...config,
-    configured: Boolean(config.url && config.bucket && config.key)
-  };
+  const configured = Boolean(config.url && config.bucket && config.key);
+
+  if (CLOUD_BACKUP_DISABLED) {
+    return {
+      url: '',
+      bucket: '',
+      key: '',
+      retention: config.retention,
+      intervalMinutes: config.intervalMinutes,
+      backupOnStartup: false,
+      configured: false
+    };
+  }
+
+  return { ...config, configured };
 }
 
 function timestamp(date = new Date()) {
@@ -174,8 +190,8 @@ function pruneLocalBackups(backupsDir, retention) {
 async function runBackup(options) {
   const { config } = options;
 
-  if (!config.configured) {
-    console.log('[backup] Supabase não configurado; backup ignorado.');
+  if (CLOUD_BACKUP_DISABLED || !config.configured) {
+    console.log('[backup] Backup em nuvem desativado nesta versão; ignorado.');
     return { ok: false, skipped: true };
   }
 

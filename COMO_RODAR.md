@@ -162,7 +162,7 @@ O Electron faz o resto:
 
 Portas **8080** e **5433** precisam estar livres — se o backend do Modo 1 estiver rodando, pare ele antes.
 
-O backup no Supabase é opcional: sem configuração o app abre e funciona normal. Se quiser configurar, siga o `FrontEnd/BACKUP.md`.
+O backup em nuvem está desativado nesta versão (`CLOUD_BACKUP_DISABLED = true` em `FrontEnd/electron/backup.js`): o app abre e funciona normal e não envia dados, mesmo que exista um `backup-config.json` na máquina. Para reativar, veja o `FrontEnd/BACKUP.md`.
 
 ---
 
@@ -203,9 +203,9 @@ runtime/
 
 ### 3. Backup no Supabase
 
-O `FrontEnd/electron/backup-defaults.js` **já vem com a URL e a publishable key preenchidas**, então o instalador gerado já sai com backup automático — a cliente não precisa criar arquivo nem rodar `.cmd`. Se existir um `%LOCALAPPDATA%\SistemaEstetica\backup-config.json` na máquina, ele continua tendo prioridade sobre os valores embutidos.
+O instalador gerado **não faz backup em nuvem**: `FrontEnd/electron/backup-defaults.js` está vazio e `FrontEnd/electron/backup.js` define `CLOUD_BACKUP_DISABLED = true`, que ignora qualquer `backup-config.json` ou variável de ambiente. A cliente não precisa criar arquivo nem rodar `.cmd`.
 
-A entrega antiga usava um `Instalar BioCris.cmd` para gravar esse JSON e renomear o instalador para `setup.exe`. Com os valores embutidos, ele não é mais necessário. Se quiser manter exatamente o fluxo antigo, use o `.cmd` e renomeie o `.exe` para `setup.exe`.
+A entrega antiga usava um `Instalar BioCris.cmd` para gravar o JSON de configuração e renomear o instalador para `setup.exe`. Esse fluxo não é mais necessário. Se precisar reativar o backup, veja o `FrontEnd/BACKUP.md`.
 
 ### 4. Gerar
 

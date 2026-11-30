@@ -1,5 +1,12 @@
 # Backup automático em nuvem (Supabase Storage)
 
+> **Desativado nesta versão:** `FrontEnd/electron/backup.js` define
+> `CLOUD_BACKUP_DISABLED = true`, então o instalador não envia nada para o
+> Supabase, mesmo que exista um `backup-config.json` ou variáveis de ambiente
+> na máquina. O resto deste documento descreve como reativar (mude a constante
+> para `false` e preencha `backup-defaults.js`). O dump local de segurança
+> gerado antes de uma restauração continua funcionando normalmente.
+
 O Electron gera um dump lógico (`pg_dump -Fc`) do banco local e envia para o
 Supabase Storage. O backup roda:
 

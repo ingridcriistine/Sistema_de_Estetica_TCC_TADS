@@ -739,13 +739,14 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
     height: 800,
-    fullscreen: true,
     icon: getIconPath(),
     webPreferences: {
       contextIsolation: true,
       nodeIntegration: false
     }
   });
+
+  mainWindow.maximize();
 
   mainWindow.loadFile(getFrontendPath());
 
