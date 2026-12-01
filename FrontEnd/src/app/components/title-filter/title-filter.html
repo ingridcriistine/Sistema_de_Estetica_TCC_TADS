@@ -12,10 +12,12 @@
             }
         </div>
 
+        @if (mostrarBotao) {
         <button type="button" (click)="onBotaoClick()"
-            class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md hover:bg-[#acadf3] transition cursor-pointer">
+            class="px-4 py-2 bg-[#c1c2f1] rounded-md shadow-md font-semibold hover:bg-[#acadf3] transition cursor-pointer">
             {{ tituloBotao }}
         </button>
+        }
     </div>
 
     <div class="flex items-center gap-3 mt-7">
@@ -27,21 +29,23 @@
 
         @if (mostrarFiltro) {
         <div class="relative w-64">
-            <select [value]="filtro" (change)="onFiltroChange($event)" class="appearance-none w-full border border-gray-300
-                           rounded-md px-4 py-2.5 pr-10
-                           text-gray-500 bg-white
-                           focus:outline-none focus:ring-1 focus:ring-gray-400">
-                <option value="">
+
+            <mat-select [value]="filtro" (selectionChange)="onFiltroChange($event)" disableOptionCentering panelClass="select-scroll" class="filtro-select w-full border border-gray-300 rounded-md px-4 py-2.5 pr-10
+                   text-gray-500 bg-white
+                   focus:outline-none focus:ring-1 focus:ring-gray-400">
+
+                <mat-option value="">
                     {{ placeholderFiltro }}
-                </option>
+                </mat-option>
 
                 @for (opcao of opcoesFiltro; track opcao.value) {
-                <option [value]="opcao.value">
+                <mat-option [value]="opcao.value">
                     {{ opcao.label }}
-                </option>
+                </mat-option>
                 }
-            </select>
-            <mat-icon class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-gray-700">keyboard_arrow_down</mat-icon>
+
+            </mat-select>
+
         </div>
         }
     </div>

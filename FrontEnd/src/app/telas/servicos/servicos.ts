@@ -1,0 +1,368 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
+import { Component, OnInit } from '@angular/core';
+
+import { Menu } from '../../components/menu/menu';
+import { Table, TableColumn } from '../../components/table/table';
+import { TitleFilter } from '../../components/title-filter/title-filter';
+import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
+import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
+import { CategoriaService } from '../../services/categoria/categoria.service';
+import { CategoriaResponseDTO } from '../../models/categoria/categoria-response.dto';
+import { CategoriaDTO } from '../../models/categoria/categoria.dto';
+import { ServicoService } from '../../services/servico/servico.service';
+import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
+import { ServicoDTO } from '../../models/servico/servico.dto';
+
+@Component({
+  selector: 'app-servicos',
+  imports: [
+    Menu,
+    Table,
+    TitleFilter,
+    ModalCadastro,
+    ModalEdicao
+  ],
+  templateUrl: './servicos.html',
+  styleUrl: './servicos.css',
+})
+export class Servicos implements OnInit {
+
+  constructor(
+    private categoriaService: CategoriaService,
+    private servicoService: ServicoService
+  ) {}
+
+  ngOnInit(): void {
+    this.carregarCategorias();
+    this.carregarServicos();
+  }
+
+  carregarCategorias(): void {
+    this.categoriaService.listar().subscribe({
+      next: (categorias) => {
+        this.categorias = categorias;
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  carregarServicos(): void {
+    this.servicoService.listar().subscribe({
+      next: (servicos) => {
+        this.servicos = servicos;
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  abaSelecionada: 'servicos' | 'categorias' = 'servicos';
+
+  modalAdicionarServicoAberto = false;
+  modalEdicaoServicoAberto = false;
+  modalAdicionarCategoriaAberto = false;
+  modalEdicaoCategoriaAberto = false;
+
+  servicoSelecionado: any = null;
+  categoriaSelecionada: any = null;
+  
+  busca = '';
+  filtro = '';
+
+  columnsServicos: TableColumn[] = [
+    {
+      title: 'Nome',
+      field: 'nome'
+    },
+    {
+      title: 'Descrição',
+      field: 'descricao'
+    },
+    {
+      title: 'Preço',
+      field: 'preco',
+      type: 'currency'
+    },
+    {
+      title: 'Categoria',
+      field: 'categoria',
+      type: 'badge',
+      displayConfig: {
+        labelField: 'categoria',
+        colorField: 'corCategoria'
+      }
+    }
+  ];
+
+  columnsCategorias: TableColumn[] = [
+    {
+      title: 'Descrição da categoria',
+      field: 'descricao'
+    },
+    {
+      title: 'Cor de identificação',
+      field: 'cor',
+      type: 'color'
+    }
+  ];
+
+  get servicosFiltrados() {
+    return this.servicos.filter(servico => {
+      const termo = this.busca.trim().toLowerCase();
+
+      const correspondeBusca =
+        !termo ||
+        servico.nome.toLowerCase().includes(termo) ||
+        servico.categoria.toLowerCase().includes(termo);
+
+      const correspondeCategoria =
+        !this.filtro ||
+        servico.categoria === this.filtro;
+
+      return correspondeBusca && correspondeCategoria;
+    });
+  }
+
+  get categoriasFiltradas() {
+    const termo = this.busca.trim().toLowerCase();
+
+    if (!termo) {
+      return this.categorias;
+    }
+
+    return this.categorias.filter(categoria =>
+      categoria.descricao.toLowerCase().includes(termo)
+    );
+  }
+
+  categorias: CategoriaResponseDTO[] = [];
+  servicos: ServicoResponseDTO[] = [];
+
+  get servicoFields(): ModalField[] {
+    return [
+      {
+        name: 'idCategoria',
+        label: 'Categoria',
+        type: 'select',
+        required: true,
+        options: this.categorias.map(categoria => ({
+          label: categoria.descricao,
+          value: categoria.idCategoria
+        })),
+        colSpan: 2
+      },
+      { name: 'nome', label: 'Nome', type: 'text', required: true, colSpan: 2 },
+      { name: 'descricao', label: 'Descrição', type: 'textarea', colSpan: 2 },
+      {
+        name: 'preco',
+        label: 'Preço',
+        type: 'number',
+        mask: 'separator.2',
+        prefix: 'R$ ',
+        required: true,
+        colSpan: 2
+      }
+    ];
+  }
+
+  categoriaFields: ModalField[] = [
+    {
+      name: 'descricao',
+      label: 'Descrição',
+      type: 'text',
+      required: true,
+      colSpan: 2
+    },
+    {
+      name: 'cor',
+      label: 'Cor de identificação',
+      type: 'color',
+      required: true,
+      colSpan: 2
+    }
+  ];
+
+  selecionarAba(aba: 'servicos' | 'categorias') {
+    this.abaSelecionada = aba;
+  }
+
+  filtrar(valor: string) {
+    this.filtro = valor;
+  }
+
+  get opcoesFiltro() {
+    return this.categorias.map(categoria => ({
+      label: categoria.descricao,
+      value: categoria.descricao
+    }));
+  }
+
+  abrirModalAdicionarServico() {
+    this.modalAdicionarServicoAberto = true;
+  }
+
+  fecharModalAdicionarServico() {
+    this.modalAdicionarServicoAberto = false;
+  }
+
+  abrirModalAdicionarCategoria() {
+    this.modalAdicionarCategoriaAberto = true;
+  }
+
+  fecharModalAdicionarCategoria() {
+    this.modalAdicionarCategoriaAberto = false;
+  }
+
+  adicionarServico(servico: ServicoDTO): void {
+    const novoServico: ServicoDTO = {
+      ...servico,
+      idCategoria: Number(servico.idCategoria),
+      preco: Number(servico.preco)
+    };
+
+    this.servicoService.cadastrar(novoServico).subscribe({
+      next: (servicoCadastrado) => {
+        mostrarSucesso('Serviço cadastrado com sucesso.');
+        this.servicos.push(servicoCadastrado);
+        this.fecharModalAdicionarServico();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+}
+
+  adicionarCategoria(categoria: CategoriaDTO) {
+    this.categoriaService.cadastrar(categoria).subscribe({
+      next: (categoriaCadastrada) => {
+        mostrarSucesso('Categoria cadastrada com sucesso.');
+        this.categorias.push(categoriaCadastrada);
+        this.fecharModalAdicionarCategoria();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  abrirModalEdicaoServico(item: any) {
+    this.servicoSelecionado = item;
+    this.modalEdicaoServicoAberto = true;
+  }
+
+  fecharModalEdicaoServico() {
+    this.modalEdicaoServicoAberto = false;
+    this.servicoSelecionado = null;
+  }
+
+  abrirModalEdicaoCategoria(item: CategoriaResponseDTO): void {
+    this.categoriaSelecionada = item;
+    this.modalEdicaoCategoriaAberto = true;
+  }
+
+  fecharModalEdicaoCategoria() {
+    this.modalEdicaoCategoriaAberto = false;
+    this.categoriaSelecionada = null;
+  }
+
+  editarItem(item: any) {
+    if (this.abaSelecionada === 'servicos') {
+      this.editarServico(item);
+    } else {
+      this.editarCategoria(item);
+    }
+  }
+
+  editarServico(servico: ServicoDTO): void {
+    const id = this.servicoSelecionado?.idServico;
+
+    if (id == null) {
+      return;
+    }
+
+    const servicoAtualizado: ServicoDTO = {
+      ...servico,
+      idCategoria: Number(servico.idCategoria),
+      preco: Number(servico.preco)
+    };
+
+    this.servicoService.atualizar(id, servicoAtualizado).subscribe({
+      next: (servicoAtualizado) => {
+        mostrarSucesso('Serviço atualizado com sucesso.');
+        this.servicos = this.servicos.map(item =>
+          item.idServico === id ? servicoAtualizado : item
+        );
+
+        this.fecharModalEdicaoServico();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  editarCategoria(categoria: CategoriaDTO): void {
+    const id = this.categoriaSelecionada?.idCategoria;
+
+    if (id == null) {
+      return;
+    }
+
+    this.categoriaService.atualizar(id, categoria).subscribe({
+      next: (categoriaAtualizada) => {
+        mostrarSucesso('Categoria atualizada com sucesso.');
+        this.categorias = this.categorias.map(item =>
+          item.idCategoria === id ? categoriaAtualizada : item
+        );
+
+        this.fecharModalEdicaoCategoria();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+}
+
+  excluirItem(item: any) {
+    if (this.abaSelecionada === 'servicos') {
+      this.excluirServico(item);
+    } else {
+      this.excluirCategoria(item);
+    }
+  }
+  
+  excluirServico(servico: ServicoResponseDTO): void {
+    this.servicoService.excluir(servico.idServico).subscribe({
+      next: () => {
+        mostrarSucesso('Serviço excluído com sucesso.');
+        this.servicos = this.servicos.filter(
+          item => item.idServico !== servico.idServico
+        );
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  excluirCategoria(categoria: CategoriaResponseDTO): void {
+    this.categoriaService.excluir(categoria.idCategoria).subscribe({
+      next: () => {
+        mostrarSucesso('Categoria excluída com sucesso.');
+        this.categorias = this.categorias.filter(
+          item => item.idCategoria !== categoria.idCategoria
+        );
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  buscar(valor: string) {
+    this.busca = valor;
+  }
+}

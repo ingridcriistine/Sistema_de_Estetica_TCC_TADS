@@ -1,74 +1,213 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit } from '@angular/core';
+import { MatIconModule } from '@angular/material/icon';
+
 import { Menu } from '../../components/menu/menu';
-import { Table } from "../../components/table/table";
-import { TitleFilter } from "../../components/title-filter/title-filter";
+
+import { AgendaService } from '../../services/agenda/agenda.service';
+import { ServicoService } from '../../services/servico/servico.service';
+import { EstoqueService } from '../../services/estoque/estoque.service';
+
+import { AgendaResponseDTO } from '../../models/agenda/agenda-response.dto';
+import { ServicoResponseDTO } from '../../models/servico/servico-response.dto';
+import { EstoqueResumoResponseDTO } from '../../models/estoque/estoque.response.dto';
+import { mostrarErro } from '../../services/notificacao/error-popup.service';
+import { avaliarEstoque } from '../../utils/alertas-estoque';
+
+interface AgendamentoHoje {
+  id: number;
+  horario: string;
+  cliente: string;
+  servico: string;
+  categoria: {
+    nome: string;
+    cor: string;
+  };
+}
+
+interface AlertaEstoque {
+  id: number;
+  produto: string;
+  mensagem: string;
+  tipo: 'quantidade' | 'vencimento' | 'ambos';
+}
 
 @Component({
   selector: 'app-home',
-  imports: [CommonModule, Menu, Table, TitleFilter],
+  standalone: true,
+  imports: [
+    Menu,
+    MatIconModule
+  ],
   templateUrl: './home.html',
   styleUrl: './home.css',
 })
-export class Home {
+export class Home implements OnInit {
 
-  modalAberto = false;
+  nomeUsuario = 'Admin';
 
-  columns = [
-  {
-    title: 'Nome',
-    field: 'nome'
-  },
-  {
-    title: 'E-mail',
-    field: 'email'
-  },
-  {
-    title: 'Telefone',
-    field: 'telefone'
-  },
-  {
-    title: 'Cidade',
-    field: 'cidade'
-  },
-  {
-    title: 'Estado',
-    field: 'estado'
-  }
-];
+  dataAtual = new Intl.DateTimeFormat('pt-BR', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long'
+  }).format(new Date());
 
-  clientes = [
-    { nome: 'Cliente 1', email: 'cliente1@email.com', telefone: '(11) 1234-5678', cidade: 'São Paulo', estado: 'SP' },
-    { nome: 'Cliente 2', email: 'cliente2@email.com', telefone: '(22) 9876-5432', cidade: 'Rio de Janeiro', estado: 'RJ' },
-    { nome: 'Cliente 3', email: 'cliente3@email.com', telefone: '(33) 4567-8901', cidade: 'Brasília', estado: 'DF' },
-    { nome: 'Cliente 4', email: 'cliente4@email.com', telefone: '(44) 3210-9876', cidade: 'Salvador', estado: 'BA' },
-    { nome: 'Cliente 5', email: 'cliente5@email.com', telefone: '(55) 7890-1234', cidade: 'Fortaleza', estado: 'CE' },
-    { nome: 'Cliente 6', email: 'cliente6@email.com', telefone: '(66) 6543-2109', cidade: 'Manaus', estado: 'AM' },
-    { nome: 'Cliente 7', email: 'cliente7@email.com', telefone: '(77) 9876-5432', cidade: 'Curitiba', estado: 'PR' },
-    { nome: 'Cliente 8', email: 'cliente8@email.com', telefone: '(88) 1234-5678', cidade: 'Recife', estado: 'PE' },
-    { nome: 'Cliente 9', email: 'cliente9@email.com', telefone: '(99) 4567-8901', cidade: 'Porto Alegre', estado: 'RS' },
-    { nome: 'Cliente 10', email: 'cliente10@email.com', telefone: '(00) 3210-9876', cidade: 'Belo Horizonte', estado: 'MG' },
-    { nome: 'Cliente 11', email: 'cliente11@email.com', telefone: '(11) 7890-1234', cidade: 'Goiânia', estado: 'GO' },
-    { nome: 'Cliente 12', email: 'cliente12@email.com', telefone: '(22) 6543-2109', cidade: 'Campinas', estado: 'SP' }
-  ];
+  agendamentosHoje: AgendamentoHoje[] = [];
+  alertasEstoque: AlertaEstoque[] = [];
 
-  visualizarCliente(cliente: any) {
-    console.log('Visualizar cliente:', cliente);
+  private agendamentos: AgendaResponseDTO[] = [];
+  private servicos: ServicoResponseDTO[] = [];
+
+  carregandoAgendamentos = false;
+  carregandoEstoque = false;
+
+  erroAgendamentos = false;
+  erroEstoque = false;
+
+  constructor(
+    private agendaService: AgendaService,
+    private servicoService: ServicoService,
+    private estoqueService: EstoqueService
+  ) {}
+
+  ngOnInit(): void {
+    this.buscarAgendamentosHoje();
+    this.buscarAlertasEstoque();
   }
 
-  editarCliente(cliente: any) {
-    console.log('Editar cliente:', cliente);
+  get quantidadeAgendamentos(): number {
+    return this.agendamentosHoje.length;
   }
 
-  excluirCliente(cliente: any) {
-    console.log('Excluir cliente:', cliente);
+  get quantidadeAlertas(): number {
+    return this.alertasEstoque.length;
   }
 
-  adicionarCliente() {
-    console.log('Adicionar cliente');
+  private obterDataHoje(): string {
+    const hoje = new Date();
+
+    const ano = hoje.getFullYear();
+    const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+    const dia = String(hoje.getDate()).padStart(2, '0');
+
+    return `${ano}-${mes}-${dia}`;
   }
 
-  buscarClientes(valor: string) {
-    console.log('Buscar:', valor);
+  buscarAgendamentosHoje(): void {
+    this.carregandoAgendamentos = true;
+    this.erroAgendamentos = false;
+
+    this.agendaService.buscarPorData(this.obterDataHoje()).subscribe({
+      next: (dados) => {
+        this.agendamentos = dados;
+
+        this.servicoService.listar().subscribe({
+          next: (servicos) => {
+            this.servicos = servicos;
+            this.atualizarAgendamentosHome();
+            this.carregandoAgendamentos = false;
+          },
+          error: (erro) => {
+            mostrarErro('Erro ao buscar serviços:', erro);
+
+            this.atualizarAgendamentosHome();
+            this.erroAgendamentos = true;
+            this.carregandoAgendamentos = false;
+          }
+        });
+      },
+      error: (erro) => {
+        mostrarErro('Erro ao buscar agendamentos de hoje:', erro);
+
+        this.erroAgendamentos = true;
+        this.carregandoAgendamentos = false;
+      }
+    });
+  }
+
+  private atualizarAgendamentosHome(): void {
+    this.agendamentosHoje = this.agendamentos
+      .map(agendamento => {
+
+        const servico = this.servicos.find(
+          item => item.idServico === agendamento.idServico
+        );
+
+        return {
+          id: agendamento.idAgendamento,
+          horario: agendamento.horaInicio?.slice(0, 5) ?? '',
+          cliente: agendamento.cliente,
+          servico: agendamento.servico,
+          categoria: {
+            nome: servico?.categoria || 'Sem categoria',
+            cor: servico?.corCategoria || '#D1D5DB'
+          }
+        };
+      })
+      .sort((a, b) => a.horario.localeCompare(b.horario));
+  }
+
+  buscarAlertasEstoque(): void {
+    this.carregandoEstoque = true;
+    this.erroEstoque = false;
+
+    this.estoqueService.listarResumo().subscribe({
+      next: (dados) => {
+        this.alertasEstoque = this.gerarAlertasEstoque(dados);
+        this.carregandoEstoque = false;
+      },
+      error: (erro) => {
+        mostrarErro('Erro ao buscar alertas de estoque:', erro);
+
+        this.erroEstoque = true;
+        this.carregandoEstoque = false;
+      }
+    });
+  }
+
+  private gerarAlertasEstoque(
+    produtos: EstoqueResumoResponseDTO[]
+  ): AlertaEstoque[] {
+
+    const alertas: AlertaEstoque[] = [];
+
+    produtos.forEach(produto => {
+
+      const status = avaliarEstoque(produto);
+
+      if (!status.temAlerta) {
+        return;
+      }
+
+      const mensagens: string[] = [];
+
+      if (status.estoqueBaixo) {
+        mensagens.push(
+          `Restam ${produto.quantidadeTotal} unidades (mínimo: ${produto.estoqueMin})`
+        );
+      }
+
+      if (status.statusValidade === 'vencido') {
+        mensagens.push(`Produto vencido em ${status.dataValidadeFormatada}`);
+      } else if (status.statusValidade === 'proximo') {
+        mensagens.push(`Vence em ${status.dataValidadeFormatada}`);
+      }
+
+      let tipo: AlertaEstoque['tipo'] = 'quantidade';
+
+      if (status.estoqueBaixo && status.statusValidade !== 'ok') {
+        tipo = 'ambos';
+      } else if (status.statusValidade !== 'ok') {
+        tipo = 'vencimento';
+      }
+
+      alertas.push({
+        id: produto.idProduto,
+        produto: produto.produto,
+        mensagem: mensagens.join(' • '),
+        tipo
+      });
+    });
+
+    return alertas;
   }
 }

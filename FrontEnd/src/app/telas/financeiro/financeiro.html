@@ -1,0 +1,66 @@
+
+<div class="h-screen w-full flex overflow-hidden">
+
+    <app-menu class="shrink-0"></app-menu>
+
+    <main class="bg-[rgb(244,244,253)] flex-1 min-w-0 h-screen flex flex-col p-8 px-12 overflow-y-auto overflow-x-hidden">
+
+        <div class="w-full min-h-full bg-white rounded-lg p-5 shadow-md flex flex-col gap-4 overflow-x-hidden">
+
+            <div class="flex items-center gap-2 shrink-0">
+                <h2 class="text-[20px] font-semibold text-gray-900">Financeiro</h2>
+                <span class="text-gray-400">→</span>
+                <h2 class="text-lg font-medium text-gray-700">Dashboard</h2>
+            </div>
+
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
+                <div class="mb-3">
+                    <p class="text-sm text-gray-500">
+                        Selecione o período e a categoria que deseja consultar.
+                    </p>
+                </div>
+
+                <app-filtro-financeiro
+                    [categorias]="categorias"
+                    [idCategoriaSelecionada]="idCategoriaSelecionada"
+                    (aplicarFiltros)="aplicarFiltros($event)">
+                </app-filtro-financeiro>
+            </section>
+
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
+                <div class="mb-3">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Faturamento por serviço
+                    </h3>
+                    <p class="text-sm text-gray-500">
+                        Valores recebidos por serviço no período selecionado.
+                    </p>
+                </div>
+
+                <div class="w-full min-h-[190px]">
+                    <app-grafico-servicos
+                        [dados]="servicosFiltrados">
+                    </app-grafico-servicos>
+                </div>
+            </section>
+
+            <section class="w-full border border-gray-100 rounded-lg p-4 shrink-0">
+                <div class="mb-3">
+                    <h3 class="text-lg font-semibold text-gray-800">
+                        Faturamento por mês e categoria.
+                    </h3>
+                    <p class="text-sm text-gray-500">
+                        Distribuição mensal dos valores recebidos por categoria.
+                    </p>
+                </div>
+
+                <div class="w-full min-h-[190px]">
+                    <app-grafico-mensal-categoria
+                        [dados]="dadosMensaisFiltrados">
+                    </app-grafico-mensal-categoria>
+                </div>
+            </section>
+
+        </div>
+    </main>
+</div>

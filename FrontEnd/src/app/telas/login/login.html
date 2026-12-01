@@ -1,0 +1,96 @@
+<div class="min-h-screen w-full flex items-center justify-center bg-[rgb(244,244,253)] p-5">
+
+    <div class="w-full max-w-[430px] flex flex-col items-center">
+        
+        <div class="w-full bg-white rounded-xl shadow-md p-8">
+            <div class="flex flex-col items-center justify-center mb-7">
+                <h2 class="text-[#6366F1] mt-4 mb-12 font-bold text-2xl">BioCris Estética</h2>
+                
+                <div class="mb-7 flex flex-col items-center ">
+                    <h2 class="text-sm font-semibold text-gray-800">
+                        Bem-vinda!
+                    </h2>
+    
+                    <p class="text-sm text-gray-500 mt-2">
+                        Acesse sua conta para continuar.
+                    </p>
+                </div>
+            </div>
+
+            <form [formGroup]="form" (ngSubmit)="entrar()" class="flex flex-col gap-5">
+
+                <div class="flex flex-col gap-2">
+                    <label for="email" class="text-sm text-gray-700">
+                        E-mail
+                    </label>
+
+                    <div class="relative">
+
+                        <input id="email" type="email" formControlName="email" placeholder="seuemail@exemplo.com"
+                            autocomplete="username"
+                            class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.border-red-400]="form.controls.email.invalid && form.controls.email.touched">
+                    </div>
+
+                    @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+                    <span class="text-xs text-red-500">Informe seu e-mail.</span>
+                    } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+                    <span class="text-xs text-red-500">Informe um e-mail válido.</span>
+                    }
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="senha" class="text-sm text-gray-700">
+                        Senha
+                    </label>
+
+                    <div class="relative">
+                        <input id="senha" [type]="mostrarSenha ? 'text' : 'password'" formControlName="senha"
+                            placeholder="Digite sua senha" autocomplete="current-password"
+                            class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                            [class.border-red-400]="form.controls.senha.invalid && form.controls.senha.touched">
+
+                        <button type="button" (click)="alternarVisibilidadeSenha()"
+                            class="flex items-center absolute right-3 top-2 text-gray-400 hover:text-[#6366F1]">
+                            <mat-icon class="!text-[18px] hover:cursor-pointer">
+                                {{ mostrarSenha ? 'visibility_off' : 'visibility' }}
+                            </mat-icon>
+                        </button>
+                    </div>
+
+                    @if (form.controls.senha.touched && form.controls.senha.hasError('required')) {
+                    <span class="text-xs text-red-500">Informe sua senha.</span>
+                    } @else if (form.controls.senha.touched && form.controls.senha.hasError('minlength')) {
+                    <span class="text-xs text-red-500">A senha deve ter pelo menos 6 caracteres.</span>
+                    }
+                </div>
+
+                @if (erroLogin) {
+                <div class="flex items-start gap-2 rounded-lg bg-red-50 border border-red-100 p-3">
+                    <mat-icon class="!text-[18px] text-red-500">error_outline</mat-icon>
+                    <span class="text-xs text-red-600">{{ erroLogin }}</span>
+                </div>
+                }
+
+                <button type="submit" [disabled]="carregando"
+                    class="w-full h-12 mt-1 rounded-lg bg-[#6366F1] opacity-80 hover:opacity-100 hover:cursor-pointer text-white text-sm font-semibold tracking-wide transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+
+                    @if (carregando) {
+                    <mat-icon class="animate-spin !text-[20px]">autorenew</mat-icon>
+                    Entrando...
+                    } @else {
+                    ENTRAR
+                    }
+                </button>
+
+            </form>
+
+            <div class="border-t border-gray-100 mt-7 pt-5">
+                <p class="text-xs text-center text-gray-400">
+                    Sistema de gestão • BioCris Estética
+                </p>
+            </div>
+
+        </div>
+    </div>
+</div>

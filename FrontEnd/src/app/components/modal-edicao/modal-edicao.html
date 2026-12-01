@@ -1,0 +1,94 @@
+<div class="fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+    <div class="bg-white rounded-xl shadow-lg w-[600px] max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between px-8 pt-6 pb-6">
+            <div class="flex items-center gap-2">
+                <mat-icon class="!text-[20px] !w-[20px] !h-[20px]">{{ icon }}</mat-icon>
+                <h2 class="font-semibold text-sm">{{ title }}</h2>
+            </div>
+
+            <button type="button" (click)="fecharModal()" class="cursor-pointer">
+                <mat-icon class="!text-[20px]">close</mat-icon>
+            </button>
+        </div>
+
+        <form [formGroup]="form" (ngSubmit)="onSave()" class="px-8 pb-6">
+            <div class="grid grid-cols-2 gap-x-3 gap-y-4">
+                @for (field of fields; track field.name) {
+                <div [class]="getFieldClass(field)">
+                    <label class="block text-xs text-gray-700 mb-1">
+                        {{ field.label }}
+                        @if (field.required) {
+                        <span>*</span>
+                        }
+                    </label>
+
+                   @if (field.mask) {
+                    <input
+                        type="text"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [mask]="field.mask"
+                        [prefix]="field.prefix || ''"
+                        [thousandSeparator]="field.thousandSeparator || '.'"
+                        [decimalMarker]="field.decimalMarker || ','"
+                        [readOnly]="field.readonly === true"
+                        [disabled]="field.readonly === true"
+                        [attr.tabindex]="field.readonly ? -1 : null"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.bg-gray-100]="field.readonly"
+                        [class.cursor-not-allowed]="field.readonly" />
+                    }
+
+                    @if (!field.mask && (field.type === 'text' || field.type === 'email' || field.type === 'number' || field.type === 'date')) {
+                    <input
+                        [type]="field.type"
+                        [formControlName]="field.name"
+                        [placeholder]="field.placeholder || ''"
+                        [readOnly]="field.readonly === true"
+                        [disabled]="field.readonly === true"
+                        [attr.tabindex]="field.readonly ? -1 : null"
+                        class="w-full h-8 px-2 border border-gray-300 rounded text-xs outline-none focus:border-gray-500"
+                        [class.bg-gray-100]="field.readonly"
+                        [class.cursor-not-allowed]="field.readonly" />
+                    }
+
+                    @if (field.type === 'select') {
+                    <app-select-pesquisa [formControlName]="field.name" [options]="field.options || []"
+                        placeholder="Selecione" searchPlaceholder="Pesquisar..."></app-select-pesquisa>
+                    }
+
+                    @if (field.type === 'textarea') {
+                    <textarea [formControlName]="field.name" [placeholder]="field.placeholder || ''"
+                        class="w-full h-20 px-2 py-1 border border-gray-300 rounded text-xs resize-none outline-none focus:border-gray-500"></textarea>
+                    }
+
+                    @if (field.type === 'color') {
+                    <div class="flex items-center gap-3">
+
+                        <div class="w-8 h-8 rounded-full border border-gray-300"
+                            [style.background-color]="getCorSelecionada(field)"></div>
+
+                        <button type="button" (click)="abrirModalCor(field)"
+                            class="text-[10px] text-gray-600 border border-gray-300 rounded px-3 py-1.5 cursor-pointer hover:bg-gray-50">
+                            Escolher cor
+                        </button>
+
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+
+            <div class="flex justify-center items-center mt-6">
+                <button type="submit" [disabled]="!houveAlteracao || form.invalid"
+                    class="w-[196px] h-8 bg-[#6cc5b0] opacity-75 rounded text-[10px] font-semibold hover:opacity-100 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                    {{ buttonText }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<app-modal-cores [isOpen]="mostrarModalCor"
+    [corSelecionada]="campoCorAtual ? getCorSelecionada(campoCorAtual) : '#7FE6E1'" (fechar)="fecharModalCor()"
+    (confirmar)="receberCor($event)"></app-modal-cores>

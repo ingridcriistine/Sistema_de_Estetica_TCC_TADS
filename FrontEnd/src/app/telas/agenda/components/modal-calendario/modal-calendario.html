@@ -1,0 +1,87 @@
+<div class="absolute left-0 top-full mt-1 z-50">
+
+  <div
+    class="fixed inset-0 z-40 cursor-pointer"
+    (click)="fecharModal()">
+  </div>
+
+  <div
+    class="relative z-50 w-[350px] bg-white rounded-md shadow-lg border border-gray-200 p-4"
+    (click)="$event.stopPropagation()">
+
+    <div class="flex items-center justify-between mb-3">
+
+      <button
+        type="button"
+        (click)="mesAnterior()"
+        class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 cursor-pointer">
+
+        <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">
+          chevron_left
+        </mat-icon>
+
+      </button>
+
+      <span class="text-xs font-semibold capitalize">
+        {{ nomeMes() }}
+      </span>
+
+      <button
+        type="button"
+        (click)="proximoMes()"
+        class="w-7 h-7 flex items-center justify-center rounded hover:bg-gray-100 cursor-pointer">
+
+        <mat-icon class="!text-[18px] !w-[18px] !h-[18px]">
+          chevron_right
+        </mat-icon>
+
+      </button>
+
+    </div>
+
+    <div class="grid grid-cols-7 mb-1">
+
+      @for (dia of ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']; track dia) {
+
+        <div class="h-7 flex items-center justify-center text-[9px] text-gray-500 font-semibold">
+          {{ dia }}
+        </div>
+
+      }
+
+    </div>
+
+    <div class="flex flex-col">
+
+      @for (semana of semanas; track $index) {
+
+        <button
+          type="button"
+          (click)="selecionarSemana(semana)"
+          [class.bg-[#c1c2f1]]="semanaSelecionada(semana)"
+          [class.hover:bg-gray-100]="!semanaSelecionada(semana)"
+          class="grid grid-cols-7 w-full rounded-md cursor-pointer transition">
+
+          @for (dia of semana; track dia.date.getTime()) {
+
+            <div
+              [class.text-gray-300]="!dia.currentMonth"
+              [class.text-gray-800]="dia.currentMonth"
+              [class.font-semibold]="hoje(dia.date)"
+              class="h-7 flex items-center justify-center text-[10px]">
+
+              {{ dia.day }}
+
+            </div>
+
+          }
+
+        </button>
+
+      }
+
+    </div>
+
+  </div>
+
+</div>

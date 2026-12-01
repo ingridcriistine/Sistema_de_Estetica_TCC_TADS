@@ -1,5 +1,8 @@
 package tcc.sistema_estetica.Models;
 
+import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -8,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+@Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
 @Entity
 @Table(name = "produtos")
 public class Produto {
@@ -24,6 +28,9 @@ public class Produto {
     @JoinColumn(name = "tipo_id", nullable = false)
     private Tipo tipo;
 
+    public Produto() {
+    }
+    
     public Produto(String nome, String descricao, int estoqueMin, Tipo tipo) {
         this.nome = nome;
         this.descricao = descricao;

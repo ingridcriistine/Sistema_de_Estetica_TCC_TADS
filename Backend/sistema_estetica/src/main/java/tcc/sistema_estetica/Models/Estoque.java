@@ -3,6 +3,7 @@ package tcc.sistema_estetica.Models;
 import java.time.LocalDate;
 
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,9 +27,10 @@ public class Estoque {
     private LocalDate dataValidade;
 
     @ManyToOne
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @JoinColumn(name = "produto_id", nullable = false)
     private Produto produto;
-
+    
     public Estoque(LocalDate dataEntrada, int quantidade, LocalDate dataValidade, Produto produto) {
         this.dataEntrada = dataEntrada;
         this.quantidade = quantidade;
@@ -69,5 +71,13 @@ public class Estoque {
 
     public void setDataValidade(LocalDate dataValidade) {
         this.dataValidade = dataValidade;
+    }
+
+    public Produto getProduto() {
+        return produto;
+    }
+
+    public void setProduto(Produto produto) {
+        this.produto = produto;
     }
 }

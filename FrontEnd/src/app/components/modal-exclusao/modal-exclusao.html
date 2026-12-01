@@ -1,24 +1,91 @@
 @if (isOpen) {
-<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-6" (click)="fecharModal()">
-    <div class="bg-white rounded-lg shadow-lg p-8 w-full max-w-md" (click)="$event.stopPropagation()">
-        <div class="flex items-center gap-4 mb-8">
-            <mat-icon class="!text-red-500 ">delete</mat-icon>
-            <h2 class="text-lg font-semibold">{{ titulo }}</h2>
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="w-full max-w-md rounded-xl bg-white p-6 shadow-xl">
+
+        <div class="mb-4 flex items-center gap-3">
+            <mat-icon class="text-red-500">delete</mat-icon>
+            <h2 class="text-lg font-semibold text-gray-800">{{ titulo }}</h2>
         </div>
 
-        <p class="mb-12 text-gray-700">{{ mensagem }}</p>
+        <p class="mb-4 text-sm text-gray-600">{{ mensagem }}</p>
 
-        <div class="flex justify-end gap-4">
+        @if (detalhes.length > 0) {
+        <div class="mb-4 rounded-lg bg-gray-50 p-3">
+            @for (detalhe of detalhes; track detalhe.label) {
+            <div class="flex justify-between gap-3 py-1 text-sm">
+                <span class="text-gray-500">{{ detalhe.label }}</span>
+                <span class="text-right font-medium text-gray-700">{{ detalhe.valor }}</span>
+            </div>
+            }
+        </div>
+        }
+
+        @if (erroExclusao) {
+        <div class="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {{ erroExclusao }}
+        </div>
+        }
+
+        @if (mostrarOpcoesPacote) {
+        <p class="mb-3 text-sm font-medium text-gray-700">
+            O que deseja excluir?
+        </p>
+
+        <div class="flex flex-col gap-3">
+
+            <div>
+                <button type="button" (click)="confirmarExclusao()" [disabled]="bloquearExclusao"
+                    class="w-full rounded-lg px-4 py-3 text-sm font-medium transition" [disabled]="bloquearExclusao || desabilitarConfirmacao" [ngClass]="bloquearExclusao
+                ? 'cursor-not-allowed bg-gray-100 text-gray-400'
+                : 'bg-red-50 text-red-600 hover:bg-red-100'">
+                    Excluir somente esta sessão
+                </button>
+
+                @if (bloquearExclusao && motivoBloqueio) {
+                <p class="mt-1 text-xs text-red-600">{{ motivoBloqueio }}</p>
+                }
+            </div>
+
+            <div>
+                <button type="button" (click)="confirmarExclusaoPacote()" [disabled]="bloquearExclusaoPacote"
+                    class="w-full rounded-lg px-4 py-3 text-sm font-medium transition" [disabled]="bloquearExclusao || desabilitarConfirmacao" [ngClass]="bloquearExclusaoPacote
+                ? 'cursor-not-allowed bg-gray-100 text-gray-400'
+                : 'bg-red-600 text-white hover:bg-red-700'">
+                    Excluir pacote completo
+                </button>
+
+                @if (bloquearExclusaoPacote && motivoBloqueioPacote) {
+                <p class="mt-1 text-xs text-red-600">{{ motivoBloqueioPacote }}</p>
+                }
+            </div>
+
+        </div>
+
+        <button type="button" (click)="fecharModal()"
+            class="mt-4 w-full rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
+            Cancelar
+        </button>
+
+        } @else {
+        <div class="mt-6 flex justify-end gap-3">
             <button type="button" (click)="fecharModal()"
-                class="px-4 py-2 bg-gray-300 text-gray-700 rounded hover:bg-gray-400 cursor-pointer">
+                class="rounded-lg border border-gray-300 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50">
                 Cancelar
             </button>
 
-            <button type="button" (click)="confirmarExclusao()"
-                class="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-600 cursor-pointer">
+            <button type="button" (click)="confirmarExclusao()" [disabled]="bloquearExclusao"
+                class="rounded-lg px-4 py-2 text-sm font-medium transition" [ngClass]="bloquearExclusao
+              ? 'cursor-not-allowed bg-gray-200 text-gray-400'
+              : 'bg-red-600 text-white hover:bg-red-700'">
                 {{ textoBotao }}
             </button>
         </div>
+
+        @if (bloquearExclusao && motivoBloqueio) {
+        <p class="mt-2 text-xs text-red-600">{{ motivoBloqueio }}</p>
+        }
+        }
+
     </div>
 </div>
 }

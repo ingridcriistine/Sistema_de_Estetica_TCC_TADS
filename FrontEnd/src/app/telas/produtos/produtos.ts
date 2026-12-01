@@ -1,0 +1,338 @@
+import { mostrarErro, mostrarSucesso } from '../../services/notificacao/error-popup.service';
+import { Component } from '@angular/core';
+
+import { Menu } from '../../components/menu/menu';
+import { Table, TableColumn } from '../../components/table/table';
+import { TitleFilter } from '../../components/title-filter/title-filter';
+import { ModalCadastro, ModalField } from '../../components/modal-cadastro/modal-cadastro';
+import { ModalEdicao } from '../../components/modal-edicao/modal-edicao';
+import { TipoService } from '../../services/tipo/tipo.service';
+import { TipoResponseDTO } from '../../models/tipo/tipo-response.dto';
+import { TipoDTO } from '../../models/tipo/tipo.dto';
+import { ProdutoService } from '../../services/produto/produto.service';
+import { ProdutoResponseDTO } from '../../models/produto/produto.response.dto';
+import { ProdutoDTO } from '../../models/produto/produto.dto';
+
+@Component({
+  selector: 'app-produtos',
+  imports: [
+    Menu,
+    Table,
+    TitleFilter,
+    ModalCadastro,
+    ModalEdicao
+  ],
+  templateUrl: './produtos.html',
+  styleUrl: './produtos.css'
+})
+export class Produtos {
+
+  abaSelecionada: 'produtos' | 'tipos' = 'produtos';
+
+  busca = '';
+  filtro = '';
+
+  modalAdicionarProdutoAberto = false;
+  modalEdicaoProdutoAberto = false;
+  modalAdicionarTipoAberto = false;
+  modalEdicaoTipoAberto = false;
+
+  produtoSelecionado: any = null;
+  tipoSelecionado: any = null;
+
+  produtos: ProdutoResponseDTO[] = [];
+  tipos: TipoResponseDTO[] = [];
+
+  constructor(
+    private tipoService: TipoService,
+    private produtoService: ProdutoService
+  ) { }
+
+  ngOnInit(): void {
+    this.carregarTipos();
+    this.carregarProdutos();
+  }
+
+  carregarTipos(): void {
+    this.tipoService.listar().subscribe({
+      next: (tipos) => {
+        this.tipos = tipos;
+      },
+      error: (erro) => {
+        mostrarErro('Erro ao listar tipos:', erro);
+      }
+    });
+  }
+
+  carregarProdutos(): void {
+    this.produtoService.listar().subscribe({
+      next: (produtos) => {
+        this.produtos = produtos;
+      },
+      error: (erro) => {
+        mostrarErro('Erro ao carregar produtos:', erro);
+      }
+    });
+  }
+
+  produtoColumns: TableColumn[] = [
+    { title: 'Nome', field: 'nome' },
+    { title: 'Descrição', field: 'descricao' },
+    { title: 'Quantidade Mínima', field: 'estoqueMin' },
+    {
+      title: 'Tipo',
+      field: 'tipo',
+      type: 'badge',
+      displayConfig: {
+        labelField: 'tipo',
+        colorField: 'corTipo'
+      }
+    }
+  ];
+
+  tipoColumns: TableColumn[] = [
+    {
+      title: 'Descrição do tipo',
+      field: 'descricao'
+    },
+    {
+      title: 'Cor de identificação',
+      field: 'cor',
+      type: 'color'
+    }
+  ];
+
+  get produtoFields(): ModalField[] {
+  return [
+    {
+      name: 'idTipo',
+      label: 'Tipo',
+      type: 'select',
+      required: true,
+      colSpan: 2,
+      options: this.tipos.map(tipo => ({
+        label: tipo.descricao,
+        value: tipo.idTipo
+      }))
+    },
+    {
+      name: 'nome',
+      label: 'Nome',
+      type: 'text',
+      required: true
+    },
+    {
+      name: 'estoqueMin',
+      label: 'Quantidade mínima',
+      type: 'number',
+      required: true
+    },
+    {
+      name: 'descricao',
+      label: 'Descrição',
+      type: 'textarea',
+      colSpan: 2
+    }
+  ];
+}
+
+  tipoFields: ModalField[] = [
+    {
+      name: 'descricao',
+      label: 'Descrição',
+      type: 'text',
+      colSpan: 2
+    },
+    {
+      name: 'cor',
+      label: 'Cor de identificação',
+      type: 'color',
+      colSpan: 2
+    }
+  ];
+
+  get itensTabela() {
+    if (this.abaSelecionada === 'produtos') {
+      return this.produtosFiltrados;
+    }
+
+    return this.tiposFiltrados;
+  }
+
+  get colunasTabela() {
+    if (this.abaSelecionada === 'produtos') {
+      return this.produtoColumns;
+    }
+
+    return this.tipoColumns;
+  }
+
+  get produtosFiltrados() {
+    const termo = this.busca.trim().toLowerCase();
+
+    return this.produtos.filter(produto => {
+      const correspondeBusca =
+        !termo ||
+        produto.tipo.toLowerCase().includes(termo) ||
+        produto.nome.toLowerCase().includes(termo);
+
+      const correspondeTipo =
+        !this.filtro ||
+        produto.tipo === this.filtro;
+
+      return correspondeBusca && correspondeTipo;
+    });
+  }
+
+  get tiposFiltrados() {
+    if (!this.busca.trim()) {
+      return this.tipos;
+    }
+
+    const termo = this.busca.toLowerCase();
+
+    return this.tipos.filter(tipo =>
+      tipo.descricao.toLowerCase().includes(termo)
+    );
+  }
+
+  selecionarAba(aba: 'produtos' | 'tipos') {
+    this.abaSelecionada = aba;
+    this.busca = '';
+  }
+
+  buscar(valor: string) {
+    this.busca = valor;
+  }
+
+  filtrar(valor: string) {
+    this.filtro = valor;
+  }
+
+  get opcoesFiltro() {
+    return this.tipos.map(tipo => ({
+      label: tipo.descricao,
+      value: tipo.descricao
+    }));
+  }
+
+  abrirModalAdicionarProduto() {
+    this.modalAdicionarProdutoAberto = true;
+  }
+
+  fecharModalAdicionarProduto() {
+    this.modalAdicionarProdutoAberto = false;
+  }
+
+  abrirModalAdicionarTipo() {
+    this.modalAdicionarTipoAberto = true;
+  }
+
+  fecharModalAdicionarTipo() {
+    this.modalAdicionarTipoAberto = false;
+  }
+
+  abrirModalEdicaoProduto(produto: ProdutoResponseDTO) {
+    this.produtoSelecionado = produto;
+    this.modalEdicaoProdutoAberto = true;
+  }
+
+  fecharModalEdicaoProduto() {
+    this.modalEdicaoProdutoAberto = false;
+    this.produtoSelecionado = null;
+  }
+
+  abrirModalEdicaoTipo(tipo: TipoResponseDTO) {
+    this.tipoSelecionado = tipo;
+    this.modalEdicaoTipoAberto = true;
+  }
+
+  fecharModalEdicaoTipo() {
+    this.modalEdicaoTipoAberto = false;
+    this.tipoSelecionado = null;
+  }
+
+  adicionarProduto(produto: ProdutoDTO) {
+    this.produtoService.cadastrar(produto).subscribe({
+      next: () => {
+        mostrarSucesso('Produto cadastrado com sucesso.');
+        this.carregarProdutos();
+        this.fecharModalAdicionarProduto();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  adicionarTipo(tipo: TipoDTO) {
+    this.tipoService.cadastrar(tipo).subscribe({
+      next: () => {
+        mostrarSucesso('Tipo cadastrado com sucesso.');
+        this.carregarTipos();
+        this.fecharModalAdicionarTipo();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  editarProduto(produto: ProdutoDTO) {
+    const id = this.produtoSelecionado.idProduto;
+
+    this.produtoService.atualizar(id, produto).subscribe({
+      next: () => {
+        mostrarSucesso('Produto atualizado com sucesso.');
+        this.carregarProdutos();
+        this.fecharModalEdicaoProduto();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  excluirProduto(produto: ProdutoResponseDTO) {
+    this.produtoService.excluir(produto.idProduto).subscribe({
+      next: () => {
+        mostrarSucesso('Produto excluído com sucesso.');
+        this.carregarProdutos();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  editarTipo(tipo: TipoDTO) {
+    if (!this.tipoSelecionado) {
+      return;
+    }
+
+    const id = this.tipoSelecionado.idTipo;
+
+    this.tipoService.atualizar(id, tipo).subscribe({
+      next: () => {
+        mostrarSucesso('Tipo atualizado com sucesso.');
+        this.carregarTipos();
+        this.fecharModalEdicaoTipo();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+
+  excluirTipo(tipo: TipoResponseDTO) {
+    this.tipoService.excluir(tipo.idTipo).subscribe({
+      next: () => {
+        mostrarSucesso('Tipo excluído com sucesso.');
+        this.carregarTipos();
+      },
+      error: (erro) => {
+        mostrarErro(erro);
+      }
+    });
+  }
+}

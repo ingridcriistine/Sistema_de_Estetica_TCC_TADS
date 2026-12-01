@@ -23,7 +23,8 @@ public class TipoService {
     private TipoResponseDTO toResponseDTO(Tipo tipo) {
         return new TipoResponseDTO(
             tipo.getIdTipo(),
-            tipo.getDescricao()
+            tipo.getDescricao(),
+            tipo.getCor()
         );
     }
 
@@ -57,10 +58,23 @@ public class TipoService {
 
     public TipoResponseDTO cadastrar(TipoDTO dto) {
 
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição do tipo é obrigatória."
+            );
+        }
+
+        if (dto.getCor() == null || dto.getCor().isBlank()) {
+            throw new IllegalArgumentException(
+                "A cor de identificação é obrigatória."
+            );
+        }
+
         verificarDescricaoDuplicada(dto.getDescricao());
 
         Tipo tipo = new Tipo();
         tipo.setDescricao(dto.getDescricao());
+        tipo.setCor(dto.getCor());
 
         Tipo tipoSalvo = tipoRepository.save(tipo);
 
@@ -71,11 +85,24 @@ public class TipoService {
 
         Tipo tipo = buscarEntidadePorId(id);
 
+        if (dto.getDescricao() == null || dto.getDescricao().isBlank()) {
+            throw new IllegalArgumentException(
+                "A descrição do tipo é obrigatória."
+            );
+        }
+
+        if (dto.getCor() == null || dto.getCor().isBlank()) {
+            throw new IllegalArgumentException(
+                "A cor de identificação é obrigatória."
+            );
+        }
+        
         if (!tipo.getDescricao().equalsIgnoreCase(dto.getDescricao())) {
             verificarDescricaoDuplicada(dto.getDescricao());
         }
 
         tipo.setDescricao(dto.getDescricao());
+        tipo.setCor(dto.getCor());
 
         Tipo tipoAtualizado = tipoRepository.save(tipo);
 

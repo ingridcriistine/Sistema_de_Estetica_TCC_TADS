@@ -3,17 +3,16 @@ package tcc.sistema_estetica.Models;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.util.List;
 
 import org.hibernate.envers.Audited;
+import org.hibernate.envers.RelationTargetAuditMode;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
-import jakarta.persistence.JoinTable;
-import jakarta.persistence.ManyToMany;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
@@ -25,42 +24,64 @@ public class Agendamento {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private Long idAgendamento;
 
     private LocalDate data;
+
     private LocalTime horaInicio;
+
     private LocalTime horaFim;
+
     private String descricao;
+
     private BigDecimal valor;
+
     private boolean finalizado;
+
     private boolean pago;
+
     private BigDecimal desconto;
 
+    private String nomeClienteHistorico;
+    
+    private String nomeServicoHistorico;    
+
     @ManyToOne
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @JoinColumn(name = "cliente_id", nullable = false)
     private Cliente cliente;
 
-    @ManyToMany
-    @JoinTable(
-        name = "agendamento_servico",
-        joinColumns = @JoinColumn(name = "agendamento_id"),
-        inverseJoinColumns = @JoinColumn(name = "servico_id")
-    )
-
-    private List<Servico> servicos;
+    @ManyToOne
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
+    @JoinColumn(name = "servico_id", nullable = false)
+    private Servico servico;
 
     @ManyToOne
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @JoinColumn(name = "faturamento_id")
     private Faturamento faturamento;
 
-    @OneToOne
+    @OneToOne(cascade = CascadeType.PERSIST)
+    @Audited(targetAuditMode = RelationTargetAuditMode.NOT_AUDITED)
     @JoinColumn(name = "sessao_id")
     private Sessao sessao;
 
     public Agendamento() {
     }
 
-    public Agendamento(LocalDate data, LocalTime horaInicio, LocalTime horaFim, String descricao, BigDecimal valor, boolean finalizado, boolean pago, BigDecimal desconto, Cliente cliente, List<Servico> servicos) {
+    public Agendamento(
+            LocalDate data,
+            LocalTime horaInicio,
+            LocalTime horaFim,
+            String descricao,
+            BigDecimal valor,
+            boolean finalizado,
+            boolean pago,
+            BigDecimal desconto,
+            Cliente cliente,
+            Servico servico,
+            Sessao sessao) {
+
         this.data = data;
         this.horaInicio = horaInicio;
         this.horaFim = horaFim;
@@ -70,11 +91,12 @@ public class Agendamento {
         this.pago = pago;
         this.desconto = desconto;
         this.cliente = cliente;
-        this.servicos = servicos;
+        this.servico = servico;
+        this.sessao = sessao;
     }
 
-    public Long getId() {
-        return id;
+    public Long getIdAgendamento() {
+        return idAgendamento;
     }
 
     public LocalDate getData() {
@@ -149,12 +171,12 @@ public class Agendamento {
         this.cliente = cliente;
     }
 
-    public List<Servico> getServicos() {
-        return servicos;
+    public Servico getServico() {
+        return servico;
     }
 
-    public void setServicos(List<Servico> servicos) {
-        this.servicos = servicos;
+    public void setServico(Servico servico) {
+        this.servico = servico;
     }
 
     public Faturamento getFaturamento() {
@@ -171,5 +193,21 @@ public class Agendamento {
 
     public void setSessao(Sessao sessao) {
         this.sessao = sessao;
+    }
+
+    public String getNomeClienteHistorico() {
+        return nomeClienteHistorico;
+    }
+
+    public void setNomeClienteHistorico(String nomeClienteHistorico) {
+        this.nomeClienteHistorico = nomeClienteHistorico;
+    }
+
+    public String getNomeServicoHistorico() {
+        return nomeServicoHistorico;
+    }
+
+    public void setNomeServicoHistorico(String nomeServicoHistorico) {
+        this.nomeServicoHistorico = nomeServicoHistorico;
     }
 }

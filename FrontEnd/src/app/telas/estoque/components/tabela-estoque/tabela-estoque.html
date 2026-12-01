@@ -1,0 +1,214 @@
+<div class="w-full h-full flex flex-col min-h-0 overflow-hidden">
+    <div class="flex-1 min-h-0 w-full overflow-y-auto overflow-x-hidden">
+        <table class="w-full table-fixed text-[0.875rem] text-gray-600">
+            <thead class="text-gray-700 text-[0.8rem] sticky top-0 z-10">
+                <tr class="h-[45px] border-b border-gray-200 shadow-sm bg-gray-100">
+                    <th class="w-[11%] px-6 font-semibold text-left">
+                        Quantidade
+                    </th>
+
+                    <th class="w-[20%] px-6 font-semibold text-left">
+                        Produto
+                    </th>
+
+                    <th class="w-[24%] px-6 font-semibold text-left">
+                        Descrição
+                    </th>
+
+                    <th class="w-[15%] px-6 font-semibold text-left">
+                        Tipo
+                    </th>
+
+                    <th class="w-[12%] px-4 font-semibold text-center">
+                        Qtd mínima
+                    </th>
+
+                    <th class="w-[14%] px-4 font-semibold text-center">
+                        Próximo do Vencimento
+                    </th>
+
+                    <th class="w-[4%]"></th>
+                </tr>
+            </thead>
+
+            <tbody class="bg-white">
+                @for (item of itens; track item.idProduto) {
+                <tr class="h-[55px] border-b border-gray-200 hover:bg-gray-50 transition">
+
+                    <td class="px-6 py-0">
+                        {{ item.quantidadeTotal }}
+                    </td>
+
+                    <td class="px-6 py-0">
+                        <div class="truncate">
+                            {{ item.produto }}
+                        </div>
+                    </td>
+
+                    <td class="px-6 py-0">
+                        <div class="truncate">
+                            {{ item.descricao }}
+                        </div>
+                    </td>
+
+                    <td class="px-6 py-0">
+                        <span class="inline-flex items-center justify-center px-3 py-0.5 rounded-full text-xs"
+                            [style.background-color]="obterCorTipo(item.idProduto)">
+                            {{ item.tipo }}
+                        </span>
+
+                    </td>
+
+                    <td class="px-4 py-0 text-center">
+                        {{ item.estoqueMin }}
+                    </td>
+
+                    <td class="px-4 py-0 text-center">
+
+                       @if (item.proximoVencimento) {
+                        <span
+                            class="inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs"
+                             [ngClass]="classeValidade(item)">
+                            {{ item.proximoVencimento | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
+                        </span>
+
+                        } @else {
+
+                        <span>
+                            0
+                        </span>
+
+                        }
+
+                    </td>
+
+                    <td class="px-2 py-0">
+                        <div class="flex items-center justify-center">
+                            <button type="button" (click)="alternarExpansao(item)"
+                                class="flex items-center justify-center rounded cursor-pointer">
+
+                                <mat-icon class="!text-[20px] !w-[20px] !h-[20px] transition-transform duration-200"
+                                    [class.rotate-180]="estaExpandido(item)">
+                                    keyboard_arrow_down
+                                </mat-icon>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+
+                @if (estaExpandido(item)) {
+                <tr class="border-b border-gray-200">
+                    <td colspan="7" class="px-10 py-3">
+                        <div class="w-full border border-gray-300 rounded-md overflow-hidden">
+                            <table class="w-full table-fixed text-xs text-gray-600">
+                                <thead class="text-gray-700">
+
+                                    <tr class="h-[38px] border-b border-gray-300">
+
+                                        <th class="w-[20%] px-4 font-semibold text-left">
+                                            Produto
+                                        </th>
+
+                                        <th class="w-[20%] px-4 font-semibold text-left">
+                                            Data de entrada
+                                        </th>
+
+                                        <th class="w-[20%] px-4 font-semibold text-left">
+                                            Data de vencimento
+                                        </th>
+
+                                        <th class="w-[15%] px-4 font-semibold text-center">
+                                            Quantidade
+                                        </th>
+
+                                        <th class="w-[25%] px-4 font-semibold text-center">
+                                            Ações
+                                        </th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @for (lote of entradas; track lote.idEstoque) {
+                                    <tr
+                                        class="h-[45px] border-b border-gray-200 last:border-b-0 hover:bg-gray-50 transition">
+
+                                        <td class="px-4 py-0">
+                                            <div class="truncate">
+                                                {{ lote.produto }}
+                                            </div>
+                                        </td>
+
+                                        <td class="px-4 py-0">
+                                            {{ lote.dataEntrada | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
+                                        </td>
+
+                                        <td class="px-4 py-0">
+                                            {{ lote.dataValidade | date:'dd/MM/yyyy':'UTC':'pt-BR' }}
+                                        </td>
+
+                                        <td class="px-4 py-0 text-center">
+                                            {{ lote.quantidade }}
+                                        </td>
+
+                                        <td class="px-4 py-0">
+
+                                            <div class="flex items-center justify-center gap-5">
+
+                                                <button type="button" (click)="darBaixaItem(lote)"
+                                                    class="min-w-[80px] px-3 py-1 rounded bg-blue-300 text-[10px] text-gray-700 hover:bg-blue-400 transition cursor-pointer">
+                                                    Dar baixa
+                                                </button>
+
+                                                <button type="button" (click)="editarItem(lote)"
+                                                    class="flex items-center justify-center rounded cursor-pointer">
+
+                                                    <mat-icon
+                                                        class="!text-[18px] !w-[18px] !h-[18px] !text-blue-500 opacity-60 hover:opacity-100">
+                                                        edit
+                                                    </mat-icon>
+
+                                                </button>
+
+                                                <button type="button" (click)="excluirItem(lote)"
+                                                    class="flex items-center justify-center rounded cursor-pointer">
+
+                                                    <mat-icon
+                                                        class="!text-[18px] !w-[18px] !h-[18px] !text-red-500 opacity-60 hover:opacity-100">
+                                                        delete
+                                                    </mat-icon>
+
+                                                </button>
+
+                                            </div>
+
+                                        </td>
+
+                                    </tr>
+
+                                    }
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                }
+
+                }
+
+            </tbody>
+
+        </table>
+
+
+        <app-modal-exclusao [isOpen]="modalExclusaoAberto" titulo="Excluir lote"
+            mensagem="Esta ação removerá permanentemente este lote do estoque. Tem certeza de que deseja prosseguir?"
+            textoBotao="Excluir lote" (fechar)="fecharModalExclusao()" (confirmar)="confirmarExclusao()">
+        </app-modal-exclusao>
+    </div>
+</div>
