@@ -38,7 +38,7 @@ export class Cliente implements OnInit {
 
   columns = [
     { title: 'Nome', field: 'nome' },
-    { title: 'CPF', field: 'cpf', mask: '000.000.000-00' },
+    // { title: 'CPF', field: 'cpf', mask: '000.000.000-00' },
     { title: 'E-mail', field: 'email' },
     { title: 'Telefone', field: 'telefone', mask: '(00) 00000-0000' },
     { title: 'Cidade', field: 'cidade' },
