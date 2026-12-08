@@ -1,0 +1,10 @@
+:host ::ng-deep app-table.historico-table > div > div {
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+}
+
+:host ::ng-deep app-table.historico-table table {
+    width: 1600px !important;
+    min-width: 1600px !important;
+    table-layout: fixed;
+}
