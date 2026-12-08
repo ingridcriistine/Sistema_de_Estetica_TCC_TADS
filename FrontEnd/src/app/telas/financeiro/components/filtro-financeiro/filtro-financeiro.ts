@@ -1,4 +1,12 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  Output,
+  SimpleChanges
+} from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { DashboardCategoriaDTO } from '../../../../models/financeiro/dashboard.categoria.dto';
 
 export interface FiltroFinanceiro {
@@ -10,14 +18,21 @@ export interface FiltroFinanceiro {
 @Component({
   selector: 'app-filtro-financeiro',
   standalone: true,
-  imports: [],
+  imports: [FormsModule],
   templateUrl: './filtro-financeiro.html',
   styleUrl: './filtro-financeiro.css'
 })
-export class FiltroFinanceiroComponent {
+export class FiltroFinanceiroComponent implements OnChanges {
 
   @Input() categorias: DashboardCategoriaDTO[] = [];
   @Input() idCategoriaSelecionada: number | null = null;
+
+  /** Período atualmente aplicado no dashboard, usado para manter o filtro sincronizado. */
+  @Input() dataInicialAtual = '';
+  @Input() dataFimAtual = '';
+
+  /** Anos que possuem faturamento registrado. */
+  @Input() anosDisponiveis: number[] = [];
 
   @Output() aplicarFiltros = new EventEmitter<FiltroFinanceiro>();
 
@@ -44,10 +59,21 @@ export class FiltroFinanceiroComponent {
     { valor: 12, nome: 'Dezembro' }
   ];
 
-  anos: number[] = Array.from(
-    { length: 6 },
-    (_, i) => new Date().getFullYear() - i
-  );
+  anos: number[] = [];
+
+  constructor() {
+    this.atualizarAnos();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['dataInicialAtual'] || changes['dataFimAtual']) {
+      this.sincronizarPeriodo();
+    }
+
+    if (changes['anosDisponiveis']) {
+      this.atualizarAnos();
+    }
+  }
 
   aplicar(): void {
     let dataInicial: string;
@@ -77,16 +103,16 @@ export class FiltroFinanceiroComponent {
     });
   }
 
-  alterarMes(valor: string): void {
+  alterarMes(valor: number): void {
     this.mesSelecionado = Number(valor);
   }
 
-  alterarAno(valor: string): void {
+  alterarAno(valor: number): void {
     this.anoSelecionado = Number(valor);
   }
 
-  alterarCategoria(valor: string): void {
-    this.idCategoriaSelecionada = valor === 'todas' ? null : Number(valor);
+  alterarCategoria(valor: number | null): void {
+    this.idCategoriaSelecionada = valor;
   }
 
   alternarPeriodoPersonalizado(): void {
@@ -101,6 +127,37 @@ export class FiltroFinanceiroComponent {
         new Date(this.anoSelecionado, this.mesSelecionado, 0)
       );
     }
+  }
+
+  private sincronizarPeriodo(): void {
+    if (!this.dataInicialAtual) {
+      return;
+    }
+
+    const [ano, mes] = this.dataInicialAtual.split('-').map(Number);
+
+    if (!ano || !mes) {
+      return;
+    }
+
+    this.anoSelecionado = ano;
+    this.mesSelecionado = mes;
+
+    this.dataInicialPersonalizada = this.dataInicialAtual;
+    this.dataFimPersonalizada = this.dataFimAtual || this.dataInicialAtual;
+
+    this.atualizarAnos();
+  }
+
+  private atualizarAnos(): void {
+    const anosComFaturamento = this.anosDisponiveis.filter(ano => !!ano);
+
+    const base = anosComFaturamento.length > 0
+      ? anosComFaturamento
+      : Array.from({ length: 6 }, (_, i) => new Date().getFullYear() - i);
+
+    this.anos = [...new Set([...base, this.anoSelecionado])]
+      .sort((a, b) => b - a);
   }
 
   private formatarData(data: Date): string {

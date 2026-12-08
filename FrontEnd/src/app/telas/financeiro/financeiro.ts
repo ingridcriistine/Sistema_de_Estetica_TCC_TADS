@@ -34,25 +34,66 @@ export class Financeiro implements OnInit {
   dataInicial = '';
   dataFim = '';
   idCategoriaSelecionada: number | null = null;
+  anosDisponiveis: number[] = [];
 
   constructor(
     private dashboardFinanceiroService: DashboardFinanceiroService
   ) {}
 
   ngOnInit(): void {
+    this.carregarPeriodoPadrao();
+  }
+
+  private carregarPeriodoPadrao(): void {
+    this.dashboardFinanceiroService.buscarPeriodoPadrao().subscribe({
+      next: (periodo) => {
+        this.dataInicial = periodo.dataInicial;
+        this.dataFim = periodo.dataFim;
+
+        this.definirAnosDisponiveis(
+          periodo.primeiraData,
+          periodo.ultimaData
+        );
+
+        this.carregarDados();
+      },
+      error: () => {
+        this.usarMesAtual();
+        this.carregarDados();
+      }
+    });
+  }
+
+  private usarMesAtual(): void {
     const hoje = new Date();
 
-    this.dataFim = this.formatarData(hoje);
-
-    const primeiroDiaMes = new Date(
-      hoje.getFullYear(),
-      hoje.getMonth(),
-      1
+    this.dataInicial = this.formatarData(
+      new Date(hoje.getFullYear(), hoje.getMonth(), 1)
     );
 
-    this.dataInicial = this.formatarData(primeiroDiaMes);
+    this.dataFim = this.formatarData(
+      new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0)
+    );
 
-    this.carregarDados();
+    this.anosDisponiveis = [];
+  }
+
+  private definirAnosDisponiveis(
+    primeiraData: string | null,
+    ultimaData: string | null
+  ): void {
+    if (!primeiraData || !ultimaData) {
+      this.anosDisponiveis = [];
+      return;
+    }
+
+    const anoInicial = Number(primeiraData.substring(0, 4));
+    const anoFinal = Number(ultimaData.substring(0, 4));
+
+    this.anosDisponiveis = Array.from(
+      { length: anoFinal - anoInicial + 1 },
+      (_, i) => anoFinal - i
+    );
   }
 
   carregarDados(): void {

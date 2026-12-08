@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import tcc.sistema_estetica.DTOs.Response.DashboardCategoriaResponseDTO;
 import tcc.sistema_estetica.DTOs.Response.DashboardMensalCategoriaResponseDTO;
+import tcc.sistema_estetica.DTOs.Response.DashboardPeriodoResponseDTO;
 import tcc.sistema_estetica.DTOs.Response.DashboardServicoResponseDTO;
 import tcc.sistema_estetica.Models.Agendamento;
 import tcc.sistema_estetica.Models.Categoria;
@@ -35,6 +36,21 @@ public class DashboardFinanceiroService {
         this.agendamentoRepository = agendamentoRepository;
         this.categoriaRepository = categoriaRepository;
         this.servicoRepository = servicoRepository;
+    }
+
+    public DashboardPeriodoResponseDTO buscarPeriodoPadrao() {
+        LocalDate primeiraData = agendamentoRepository.findPrimeiraDataPaga();
+        LocalDate ultimaData = agendamentoRepository.findUltimaDataPaga();
+
+        LocalDate referencia = ultimaData != null ? ultimaData : LocalDate.now();
+        YearMonth mesReferencia = YearMonth.from(referencia);
+
+        return new DashboardPeriodoResponseDTO(
+                mesReferencia.atDay(1),
+                mesReferencia.atEndOfMonth(),
+                primeiraData,
+                ultimaData
+        );
     }
 
     public List<DashboardCategoriaResponseDTO> buscarFaturamentoPorCategoria(

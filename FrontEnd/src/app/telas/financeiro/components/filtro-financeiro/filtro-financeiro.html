@@ -9,12 +9,12 @@
 
             <select
                 id="mes"
-                [value]="mesSelecionado"
-                (change)="alterarMes($any($event.target).value)"
+                [ngModel]="mesSelecionado"
+                (ngModelChange)="alterarMes($event)"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
 
                 @for (mes of meses; track mes.valor) {
-                    <option [value]="mes.valor">
+                    <option [ngValue]="mes.valor">
                         {{ mes.nome }}
                     </option>
                 }
@@ -28,12 +28,12 @@
 
             <select
                 id="ano"
-                [value]="anoSelecionado"
-                (change)="alterarAno($any($event.target).value)"
+                [ngModel]="anoSelecionado"
+                (ngModelChange)="alterarAno($event)"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
 
                 @for (ano of anos; track ano) {
-                    <option [value]="ano">
+                    <option [ngValue]="ano">
                         {{ ano }}
                     </option>
                 }
@@ -47,14 +47,14 @@
 
             <select
                 id="categoria"
-                [value]="idCategoriaSelecionada ?? 'todas'"
-                (change)="alterarCategoria($any($event.target).value)"
+                [ngModel]="idCategoriaSelecionada"
+                (ngModelChange)="alterarCategoria($event)"
                 class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-purple-300">
 
-                <option value="todas">Todas as categorias</option>
+                <option [ngValue]="null">Todas as categorias</option>
 
                 @for (categoria of categorias; track categoria.idCategoria) {
-                    <option [value]="categoria.idCategoria">
+                    <option [ngValue]="categoria.idCategoria">
                         {{ categoria.categoria }}
                     </option>
                 }
