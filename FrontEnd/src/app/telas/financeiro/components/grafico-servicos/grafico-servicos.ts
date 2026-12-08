@@ -5,6 +5,18 @@ import { BaseChartDirective } from 'ng2-charts';
 
 Chart.register(...registerables);
 
+const LIMITE_SERVICOS = 10;
+const ALTURA_POR_BARRA = 36;
+const ALTURA_BASE = 90;
+const ALTURA_MINIMA = 220;
+const COR_OUTROS = '#B7B7C9';
+
+interface ItemGrafico {
+  servico: string;
+  faturamento: number;
+  cor: string;
+}
+
 @Component({
   selector: 'app-grafico-servicos',
   standalone: true,
@@ -21,7 +33,12 @@ export class GraficoServicosComponent implements OnChanges {
     datasets: []
   };
 
+  alturaGrafico = ALTURA_MINIMA;
+  quantidadeOculta = 0;
+  semDados = true;
+
   opcoesGrafico: ChartOptions<'bar'> = {
+    indexAxis: 'y',
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
@@ -31,22 +48,29 @@ export class GraficoServicosComponent implements OnChanges {
       tooltip: {
         callbacks: {
           label: (context) => {
-            const valor = context.parsed.y ?? 0;
+            const valor = context.parsed.x ?? 0;
             return `Faturamento: ${this.formatarMoeda(valor)}`;
           }
         }
       }
     },
     scales: {
-      y: {
+      x: {
         beginAtZero: true,
         ticks: {
           callback: (valor) => this.formatarMoeda(Number(valor))
         }
       },
-      x: {
+      y: {
+        grid: {
+          display: false
+        },
         ticks: {
-          autoSkip: false
+          autoSkip: false,
+          callback: (valor) => {
+            const texto = String(valor);
+            return texto.length > 26 ? `${texto.slice(0, 23)}...` : texto;
+          }
         }
       }
     }
@@ -59,16 +83,57 @@ export class GraficoServicosComponent implements OnChanges {
   }
 
   private atualizarGrafico(): void {
+    const comFaturamento = this.dados
+      .filter(item => item.faturamento > 0)
+      .sort((a, b) => b.faturamento - a.faturamento);
+
+    this.semDados = comFaturamento.length === 0;
+
+    if (this.semDados) {
+      this.dadosGrafico = { labels: [], datasets: [] };
+      this.quantidadeOculta = 0;
+      this.alturaGrafico = ALTURA_MINIMA;
+      return;
+    }
+
+    const principais = comFaturamento.slice(0, LIMITE_SERVICOS);
+    const restantes = comFaturamento.slice(LIMITE_SERVICOS);
+
+    const itens: ItemGrafico[] = principais.map(item => ({
+      servico: item.servico,
+      faturamento: item.faturamento,
+      cor: item.cor || '#8B8BA7'
+    }));
+
+    this.quantidadeOculta = restantes.length;
+
+    if (restantes.length > 0) {
+      itens.push({
+        servico: `Outros (${restantes.length} ${restantes.length === 1 ? 'serviço' : 'serviços'})`,
+        faturamento: restantes.reduce(
+          (total, item) => total + item.faturamento,
+          0
+        ),
+        cor: COR_OUTROS
+      });
+    }
+
+    this.alturaGrafico = Math.max(
+      ALTURA_MINIMA,
+      itens.length * ALTURA_POR_BARRA + ALTURA_BASE
+    );
+
     this.dadosGrafico = {
-      labels: this.dados.map(item => item.servico),
+      labels: itens.map(item => item.servico),
       datasets: [
         {
           label: 'Faturamento',
-          data: this.dados.map(item => item.faturamento),
-          backgroundColor: this.dados.map(item => item.cor || '#8B8BA7'),
-          borderColor: this.dados.map(item => item.cor || '#8B8BA7'),
+          data: itens.map(item => item.faturamento),
+          backgroundColor: itens.map(item => item.cor),
+          borderColor: itens.map(item => item.cor),
           borderWidth: 1,
-          borderRadius: 5
+          borderRadius: 5,
+          maxBarThickness: 32
         }
       ]
     };

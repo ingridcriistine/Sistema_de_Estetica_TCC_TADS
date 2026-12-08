@@ -5,6 +5,7 @@ import { DashboardCategoriaDTO } from '../../models/financeiro/dashboard.categor
 import { DashboardServicoDTO } from '../../models/financeiro/dashboard.servico.dto';
 import { environment } from '../../../environments/environment';
 import { DashboardMensalCategoriaDTO } from '../../models/financeiro/dashboard.mensal.categoria.dto';
+import { DashboardPeriodoDTO } from '../../models/financeiro/dashboard.periodo.dto';
 
 @Injectable({
   providedIn: 'root'
@@ -14,6 +15,10 @@ export class DashboardFinanceiroService {
   private http = inject(HttpClient);
 
 private apiUrl = `${environment.apiUrl}/dashboard-financeiro`;
+
+  buscarPeriodoPadrao(): Observable<DashboardPeriodoDTO> {
+    return this.http.get<DashboardPeriodoDTO>(`${this.apiUrl}/periodo-padrao`);
+  }
 
   buscarPorCategoria(dataInicial: string, dataFim: string): Observable<DashboardCategoriaDTO[]> {
 

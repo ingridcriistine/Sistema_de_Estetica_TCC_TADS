@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import tcc.sistema_estetica.DTOs.Response.DashboardCategoriaResponseDTO;
 import tcc.sistema_estetica.DTOs.Response.DashboardMensalCategoriaResponseDTO;
+import tcc.sistema_estetica.DTOs.Response.DashboardPeriodoResponseDTO;
 import tcc.sistema_estetica.DTOs.Response.DashboardServicoResponseDTO;
 import tcc.sistema_estetica.Services.DashboardFinanceiroService;
 
@@ -22,6 +23,11 @@ public class DashboardFinanceiroController {
 
     public DashboardFinanceiroController(DashboardFinanceiroService dashboardFinanceiroService) {
         this.dashboardFinanceiroService = dashboardFinanceiroService;
+    }
+
+    @GetMapping("/periodo-padrao")
+    public DashboardPeriodoResponseDTO buscarPeriodoPadrao() {
+        return dashboardFinanceiroService.buscarPeriodoPadrao();
     }
 
     @GetMapping("/categorias")

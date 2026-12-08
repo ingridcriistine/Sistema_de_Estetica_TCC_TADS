@@ -1,9 +1,14 @@
-
 <div class="w-full h-full min-h-[190px]">
-    <canvas
-        baseChart
-        [type]="'bar'"
-        [data]="dadosGrafico"
-        [options]="opcoesGrafico">
-    </canvas>
+    @if (semDados) {
+        <div class="h-full min-h-[190px] flex items-center justify-center text-sm text-gray-500">
+            Nenhum faturamento registrado no período selecionado.
+        </div>
+    } @else {
+        <canvas
+            baseChart
+            [type]="'bar'"
+            [data]="dadosGrafico"
+            [options]="opcoesGrafico">
+        </canvas>
+    }
 </div>

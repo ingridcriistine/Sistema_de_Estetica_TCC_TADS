@@ -24,6 +24,12 @@ public interface AgendamentoRepository extends JpaRepository<Agendamento, Long> 
 
     List<Agendamento> findByPagoTrueAndDataBetween(LocalDate dataInicial, LocalDate dataFim);
 
+    @Query("SELECT MIN(a.data) FROM Agendamento a WHERE a.pago = true")
+    LocalDate findPrimeiraDataPaga();
+
+    @Query("SELECT MAX(a.data) FROM Agendamento a WHERE a.pago = true")
+    LocalDate findUltimaDataPaga();
+
     @Query("""
         SELECT CASE WHEN COUNT(a) > 0 THEN true ELSE false END
         FROM Agendamento a

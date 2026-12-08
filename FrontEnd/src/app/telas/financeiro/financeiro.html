@@ -23,6 +23,9 @@
                 <app-filtro-financeiro
                     [categorias]="categorias"
                     [idCategoriaSelecionada]="idCategoriaSelecionada"
+                    [dataInicialAtual]="dataInicial"
+                    [dataFimAtual]="dataFim"
+                    [anosDisponiveis]="anosDisponiveis"
                     (aplicarFiltros)="aplicarFiltros($event)">
                 </app-filtro-financeiro>
             </section>

@@ -21,6 +21,8 @@ export class GraficoMensalCategoriaComponent implements OnChanges {
     datasets: []
   };
 
+  semDados = true;
+
   opcoesGrafico: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
@@ -72,25 +74,36 @@ export class GraficoMensalCategoriaComponent implements OnChanges {
           }
         ])
       ).values()
-    ];
+    ].filter(categoria =>
+      meses.some(mes => this.buscarFaturamento(mes, categoria.idCategoria) > 0)
+    );
+
+    this.semDados = categorias.length === 0;
+
+    if (this.semDados) {
+      this.dadosGrafico = { labels: [], datasets: [] };
+      return;
+    }
 
     this.dadosGrafico = {
       labels: meses.map(mes => this.formatarMes(mes)),
       datasets: categorias.map(categoria => ({
         label: categoria.categoria,
-        data: meses.map(mes => {
-          const registro = this.dados.find(item =>
-            item.mes === mes &&
-            item.idCategoria === categoria.idCategoria
-          );
-
-          return registro?.faturamento ?? 0;
-        }),
+        data: meses.map(mes =>
+          this.buscarFaturamento(mes, categoria.idCategoria)
+        ),
         backgroundColor: categoria.cor,
         borderColor: categoria.cor,
         borderWidth: 1
       }))
     };
+  }
+
+  private buscarFaturamento(mes: string, idCategoria: number): number {
+    return this.dados.find(item =>
+      item.mes === mes &&
+      item.idCategoria === idCategoria
+    )?.faturamento ?? 0;
   }
 
   private formatarMes(mes: string): string {
